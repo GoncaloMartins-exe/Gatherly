@@ -1,0 +1,64 @@
+User
+-name
+-pass
+-email (id)
+
+Admin
+-name
+-pass
+-email
+(they can't create or participate in events)
+
+Events
+-id
+-name
+-host
+-date
+-time
+-description
+-bool public (default true)
+-int attendees
+-bool visible
+-int remaining tickets
+
+Messages
+-id
+-time
+-int UP vote
+-int DOWN vote
+
+Attendees
+-id
+-name
+
+Attended
+-id
+-date
+-id Event
+
+Notification
+-id invitation
+-bool read
+-date
+
+Invitation
+-id
+-id Event
+-id User
+-id inviter
+
+
+Pages - distribution
+-Mainpage
+-Create Event
+-Events management
+-Account management
+-Events assigned
+-Contact Us
+-Notifications
+-Favorites
+-Admin Pages
+-Search
+-Catalog
+-User list (for admins)
+-Events p/user (for admins)
