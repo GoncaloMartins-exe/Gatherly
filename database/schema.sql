@@ -1,61 +1,75 @@
+--Types
+CREATE TYPE Priority_message AS ENUM ('normal', 'medium', 'high');
+CREATE TYPE Role_type AS ENUM ('user', 'admin');
+CREATE TYPE Notification_type AS ENUM ('comment', 'poll', 'eventupdate', 'invitation');
+
+--Users
 CREATE TABLE Users (
-    id INT PRIMARY KEY AUTO_INCREMENT,
+    id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
+    profile_picture VARCHAR(255),
+    bio VARCHAR(40),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+--Role
+CREATE TABLE Role (
+    id SERIAL PRIMARY KEY,
+    name Role_type DEFAULT 'user'
+);
+
+--UserRole
+CREATE TABLE UserRole (
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    role_id INT REFERENCES Role(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, role_id)
+);
+
+--PollOption
+CREATE TABLE PollOption (
+    id SERIAL PRIMARY KEY,
+    poll_id INT NOT NULL REFERENCES Poll(id) ON DELETE CASCADE,
+    option_text VARCHAR(255) NOT NULL
+);
+
+--Vote
+CREATE TABLE Vote (
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    option_if INT REFERENCES PollOption(id) ON DELETE CASCADE,
+    voted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, option_id)
+);
+
+--Notification
+CREATE TABLE Notification (
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    
-    INDEX idx_email (email),
+    priority Priority_message DEFAULT 'normal'
 );
 
-CREATE TABLE Admins (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(100) NOT NULL,
-    email VARCHAR(150) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    
-    INDEX idx_email (email),
-    INDEX idx_active (is_active)
+--UpdateNotifications
+CREATE TABLE UpdateNotification (
+    id SERIAL PRIMARY KEY,
+    notification_id INT REFERENCES Notification(id) ON DELETE CASCADE,
+    type Notification_type NOT NULL,
+    message VARCHAR(255),
+
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE,
+    poll_id INT REFERENCES Poll(id) ON DELETE CASCADE,
+    comment_id INT REFERENCES Comment(id) ON DELETE CASCADE,
+    invitation_id INT REFERENCES Invitation(id) ON DELETE CASCADE,
+
+    CHECK (
+        (type = 'eventupdate' AND event_id IS NOT NULL AND poll_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
+        OR (type = 'poll' AND poll_id IS NOT NULL AND event_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
+        OR (type = 'comment' AND comment_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND invitation_id IS NULL)
+        OR (type = 'invitation' AND invitation_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND comment_id IS NULL)
+    )
 );
 
-CREATE TABLE Events (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(200) NOT NULL,
-    host_id INT NOT NULL,
-    event_date DATE NOT NULL,
-    event_time TIME NOT NULL,
-    description TEXT,
-    location VARCHAR(300),
-    is_public BOOLEAN DEFAULT TRUE,
-    is_visible BOOLEAN DEFAULT TRUE,
-    max_attendees INT DEFAULT NULL,
-    available_tickets INT DEFAULT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status ENUM('draft', 'published', 'cancelled', 'completed') DEFAULT 'published',
-    
-    FOREIGN KEY (host_id) REFERENCES Users(id) ON DELETE CASCADE,
-    
-    INDEX idx_host (host_id),
-    INDEX idx_date (event_date),
-    INDEX idx_public_visible (is_public, is_visible),
-    INDEX idx_status (status),
-    
-    CONSTRAINT chk_tickets CHECK (available_tickets >= 0 OR available_tickets IS NULL),
-    CONSTRAINT chk_max_attendees CHECK (max_attendees > 0 OR max_attendees IS NULL)
-);
 
-CREATE TABLE Tags (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    name VARCHAR(50) UNIQUE NOT NULL
-);
 
-CREATE TABLE Event_Tags (
-    event_id INT NOT NULL,
-    tag_id INT NOT NULL,
-    
-    PRIMARY KEY (event_id, tag_id),
-    
-    FOREIGN KEY (event_id) REFERENCES Events(id) ON DELETE CASCADE,
-    FOREIGN KEY (tag_id) REFERENCES Tags(id) ON DELETE CASCADE
-);
