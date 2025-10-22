@@ -1,42 +1,53 @@
-CREATE SCHEMA lbaw25101;
-SET search.path TO lbaw25101;
+--Types
+CREATE TYPE Priority_message AS ENUM ('normal', 'medium', 'high');
+CREATE TYPE Role_type AS ENUM ('user', 'admin');
+CREATE TYPE Notification_type AS ENUM ('comment', 'poll', 'eventupdate', 'invitation');
+CREATE TYPE visibility_enum AS ENUM ('public', 'private');
+CREATE TYPE event_status_enum AS ENUM ('scheduled', 'ongoing', 'finished', 'cancelled');
+CREATE TYPE user_event_status_enum AS ENUM ('scheduled', 'ongoing', 'finished', 'cancelled');
+CREATE TYPE invitation_status_enum AS ENUM ('accepted', 'rejected', 'pending');
+CREATE TYPE payment_method_enum AS ENUM ('credit_card', 'paypal');
+CREATE TYPE transaction_status_enum AS ENUM ('pending', 'completed', 'cancelled');
+CREATE TYPE ticket_status_enum AS ENUM ('used', 'expired');
 
--- Enums
-CREATE TYPE lbaw25101.visibility_enum AS ENUM ('public', 'private');
-CREATE TYPE lbaw25101.event_status_enum AS ENUM ('scheduled', 'ongoing', 'finished', 'cancelled');
-CREATE TYPE lbaw25101.user_event_status_enum AS ENUM ('scheduled', 'ongoing', 'finished', 'cancelled');
-CREATE TYPE lbaw25101.invitation_status_enum AS ENUM ('accepted', 'rejected', 'pending');
-CREATE TYPE lbaw25101.payment_method_enum AS ENUM ('credit_card', 'paypal');
-CREATE TYPE lbaw25101.transaction_status_enum AS ENUM ('pending', 'completed', 'cancelled');
-CREATE TYPE lbaw25101.ticket_status_enum AS ENUM ('used', 'expired');
+--Users
+CREATE TABLE Users (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    profile_picture VARCHAR(255),
+    bio VARCHAR(40),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
 
-CREATE TABLE lbaw25101.Event (
+CREATE TABLE Event (
     id SERIAL PRIMARY KEY,
     title VARCHAR(100) NOT NULL,
     description VARCHAR(255) NOT NULL,
     start_date TIMESTAMP NOT NULL,
     end_date TIMESTAMP NOT NULL,
     location VARCHAR(100) NOT NULL,
-    visibility lbaw25101.visibility_enum NOT NULL,
+    visibility visibility_enum NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status lbaw25101.event_status_enum NOT NULL,
+    status event_status_enum NOT NULL,
     capacity INT NOT NULL,
     price FLOAT NOT NULL
 
     --keys
 );
 
-CREATE TABLE lbaw25101.UserEvent (
+CREATE TABLE UserEvent (
     user_id INT NOT NULL,
     event_id INT NOT NULL,
-    status lbaw25101.user_event_status_enum NOT NULL,
+    status user_event_status_enum NOT NULL,
     joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     is_approved BOOLEAN NOT NULL
 
     --keys
 );
 
-CREATE TABLE lbaw25101.Comment (
+CREATE TABLE Comment (
     id SERIAL PRIMARY KEY,
     content TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
@@ -44,9 +55,9 @@ CREATE TABLE lbaw25101.Comment (
     --keys
 );
 
-CREATE TABLE lbaw25101.Invitation (
+CREATE TABLE Invitation (
     id SERIAL PRIMARY KEY,
-    status lbaw25101.invitation_status_enum NOT NULL,
+    status invitation_status_enum NOT NULL,
     sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 
     --keys
@@ -54,7 +65,64 @@ CREATE TABLE lbaw25101.Invitation (
     --check (sender != receiver)
 );
 
-CREATE TABLE lbaw25101.File (
+--Role
+CREATE TABLE Role (
+    id SERIAL PRIMARY KEY,
+    name Role_type DEFAULT 'user'
+);
+
+--UserRole
+CREATE TABLE UserRole (
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    role_id INT REFERENCES Role(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, role_id)
+);
+
+--PollOption
+CREATE TABLE PollOption (
+    id SERIAL PRIMARY KEY,
+    poll_id INT NOT NULL REFERENCES Poll(id) ON DELETE CASCADE,
+    option_text VARCHAR(255) NOT NULL
+);
+
+--Vote
+CREATE TABLE Vote (
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    option_if INT REFERENCES PollOption(id) ON DELETE CASCADE,
+    voted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, option_id)
+);
+
+--Notification
+CREATE TABLE Notification (
+    id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    priority Priority_message DEFAULT 'normal'
+);
+
+--UpdateNotifications
+CREATE TABLE UpdateNotification (
+    id SERIAL PRIMARY KEY,
+    notification_id INT REFERENCES Notification(id) ON DELETE CASCADE,
+    type Notification_type NOT NULL,
+    message VARCHAR(255),
+
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE,
+    poll_id INT REFERENCES Poll(id) ON DELETE CASCADE,
+    comment_id INT REFERENCES Comment(id) ON DELETE CASCADE,
+    invitation_id INT REFERENCES Invitation(id) ON DELETE CASCADE,
+
+    CHECK (
+        (type = 'eventupdate' AND event_id IS NOT NULL AND poll_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
+        OR (type = 'poll' AND poll_id IS NOT NULL AND event_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
+        OR (type = 'comment' AND comment_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND invitation_id IS NULL)
+        OR (type = 'invitation' AND invitation_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND comment_id IS NULL)
+    )
+);
+
+CREATE TABLE File (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     path TEXT NOT NULL,
@@ -63,7 +131,7 @@ CREATE TABLE lbaw25101.File (
     --keys
 );
 
-CREATE TABLE lbaw25101.Category (
+CREATE TABLE Category (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     description TEXT
@@ -71,7 +139,7 @@ CREATE TABLE lbaw25101.Category (
     --keys
 );
 
-CREATE TABLE lbaw25101.Poll (
+CREATE TABLE Poll (
     id SERIAL PRIMARY KEY,
     content VARCHAR(1024) NOT NULL,
     is_open BOOLEAN DEFAULT TRUE,
@@ -80,24 +148,24 @@ CREATE TABLE lbaw25101.Poll (
     --keys
 );
 
-CREATE TABLE lbaw25101.Transaction (
+CREATE TABLE Transaction (
     id SERIAL PRIMARY KEY,
-    payment_method lbaw25101.payment_method_enum NOT NULL,
-    status lbaw25101.transaction_status_enum NOT NULL,
+    payment_method payment_method_enum NOT NULL,
+    status transaction_status_enum NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 
     --keys
 );
 
-CREATE TABLE lbaw25101.Ticket (
+CREATE TABLE Ticket (
     id SERIAL PRIMARY KEY,
     purchase_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    status lbaw25101.ticket_status_enum NOT NULL
+    status ticket_status_enum NOT NULL
 
     --keys
 );
 
-INSERT INTO lbaw25101.Category (name, description) VALUES
+INSERT INTO Category (name, description) VALUES
 ('Music', 'Concerts, festivals, and live performances'),
 ('Sports', 'Competitive events, matches, and tournaments'),
 ('Technology', 'Tech talks, workshops, and hackathons'),
