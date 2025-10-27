@@ -4,11 +4,12 @@ CREATE TYPE Role_type AS ENUM ('user', 'admin');
 CREATE TYPE Notification_type AS ENUM ('comment', 'poll', 'eventupdate', 'invitation');
 CREATE TYPE visibility_enum AS ENUM ('public', 'private');
 CREATE TYPE event_status_enum AS ENUM ('scheduled', 'ongoing', 'finished', 'cancelled');
-CREATE TYPE user_event_status_enum AS ENUM ('scheduled', 'ongoing', 'finished', 'cancelled');
+CREATE TYPE user_event_status_enum AS ENUM ('pending', 'confirmed', 'cancelled', 'rejected');
 CREATE TYPE invitation_status_enum AS ENUM ('accepted', 'rejected', 'pending');
 CREATE TYPE payment_method_enum AS ENUM ('credit_card', 'paypal');
 CREATE TYPE transaction_status_enum AS ENUM ('pending', 'completed', 'cancelled');
 CREATE TYPE ticket_status_enum AS ENUM ('used', 'expired');
+
 
 --Users
 CREATE TABLE Users (
@@ -39,23 +40,22 @@ CREATE TABLE Event (
 CREATE TABLE UserEvent (
     user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
     event_id INT NOT NULL REFERENCES Event(id) ON DELETE CASCADE,
-    status user_event_status_enum NOT NULL,
+    status user_event_status_enum NOT NULL DEFAULT 'pending',
     joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    is_approved BOOLEAN NOT NULL,
     PRIMARY KEY (user_id, event_id)
 );
 
 CREATE TABLE Comment (
     id SERIAL PRIMARY KEY,
     content TEXT NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     user_id INT REFERENCES Users(id) ON DELETE CASCADE,
     event_id INT REFERENCES Event(id) ON DELETE CASCADE
 );
 
 CREATE TABLE Invitation (
     id SERIAL PRIMARY KEY,
-    sender_id INT REFERENCES User(id) ON DELETE CASCADE,
+    sender_id INT REFERENCES Users(id) ON DELETE CASCADE,
     receiver_id INT REFERENCES Users(id) ON DELETE CASCADE,
     event_id INT REFERENCES Event(id) ON DELETE CASCADE,
     status invitation_status_enum NOT NULL,
@@ -76,21 +76,6 @@ CREATE TABLE UserRole (
     PRIMARY KEY (user_id, role_id)
 );
 
---PollOption
-CREATE TABLE PollOption (
-    id SERIAL PRIMARY KEY,
-    poll_id INT NOT NULL REFERENCES Poll(id) ON DELETE CASCADE,
-    option_text VARCHAR(255) NOT NULL
-);
-
---Vote
-CREATE TABLE Vote (
-    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
-    option_if INT REFERENCES PollOption(id) ON DELETE CASCADE,
-    voted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (user_id, option_id)
-);
-
 --Notification
 CREATE TABLE Notification (
     id SERIAL PRIMARY KEY,
@@ -100,39 +85,19 @@ CREATE TABLE Notification (
     priority Priority_message DEFAULT 'normal'
 );
 
---UpdateNotifications
-CREATE TABLE UpdateNotification (
-    id SERIAL PRIMARY KEY,
-    notification_id INT REFERENCES Notification(id) ON DELETE CASCADE,
-    type Notification_type NOT NULL,
-    message VARCHAR(255),
-
-    event_id INT REFERENCES Event(id) ON DELETE CASCADE,
-    poll_id INT REFERENCES Poll(id) ON DELETE CASCADE,
-    comment_id INT REFERENCES Comment(id) ON DELETE CASCADE,
-    invitation_id INT REFERENCES Invitation(id) ON DELETE CASCADE,
-
-    CHECK (
-        (type = 'eventupdate' AND event_id IS NOT NULL AND poll_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
-        OR (type = 'poll' AND poll_id IS NOT NULL AND event_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
-        OR (type = 'comment' AND comment_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND invitation_id IS NULL)
-        OR (type = 'invitation' AND invitation_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND comment_id IS NULL)
-    )
-);
-
 --File
 CREATE TABLE File (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     path TEXT NOT NULL UNIQUE,
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    event_id INT REFERENCES Event(event_id) ON DELETE CASCADE
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE
 );
 
 --Category
 CREATE TABLE Category (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(255) NOT NULL,
+    name VARCHAR(255) NOT NULL UNIQUE,
     description TEXT
 );
 
@@ -149,27 +114,63 @@ CREATE TABLE Poll (
     id SERIAL PRIMARY KEY,
     content VARCHAR(1024) NOT NULL,
     is_open BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     event_id INT REFERENCES Event(id) ON DELETE CASCADE
 );
 
---Transaction
-CREATE TABLE Transaction (
+--PollOption
+CREATE TABLE PollOption (
     id SERIAL PRIMARY KEY,
+    poll_id INT NOT NULL REFERENCES Poll(id) ON DELETE CASCADE,
+    option_text VARCHAR(255) NOT NULL
+);
+
+--Vote
+CREATE TABLE Vote (
     user_id INT REFERENCES Users(id) ON DELETE CASCADE,
-    event_id INT REFERENCES Event(id) ON DELETE CASCADE,
-    payment_method payment_method_enum NOT NULL,
-    status transaction_status_enum NOT NULL,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    option_id INT REFERENCES PollOption(id) ON DELETE CASCADE,
+    voted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (user_id, option_id)
 );
 
 --Ticket
 CREATE TABLE Ticket (
     id SERIAL PRIMARY KEY,
-    transaction_id INT REFERENCES Transaction(id) ON DELETE CASCADE,
+    user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+    event_id INT NOT NULL REFERENCES Event(id) ON DELETE CASCADE,
     purchase_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status ticket_status_enum NOT NULL
 );
+
+--Transaction
+CREATE TABLE Transaction (
+    id SERIAL PRIMARY KEY,
+    ticket_id INT NOT NULL UNIQUE REFERENCES Ticket(id) ON DELETE CASCADE,
+    payment_method payment_method_enum NOT NULL,
+    status transaction_status_enum NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+--UpdateNotifications
+CREATE TABLE UpdateNotification (
+    id SERIAL PRIMARY KEY,
+    notification_id INT NOT NULL UNIQUE REFERENCES Notification(id) ON DELETE CASCADE,
+    type Notification_type NOT NULL,
+    message VARCHAR(255),
+
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE,
+    poll_id INT REFERENCES Poll(id) ON DELETE CASCADE,
+    comment_id INT REFERENCES Comment(id) ON DELETE CASCADE,
+    invitation_id INT REFERENCES Invitation(id) ON DELETE CASCADE,
+
+    CHECK (
+        (type = 'eventupdate' AND event_id IS NOT NULL AND poll_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
+        OR (type = 'poll' AND poll_id IS NOT NULL AND event_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
+        OR (type = 'comment' AND comment_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND invitation_id IS NULL)
+        OR (type = 'invitation' AND invitation_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND comment_id IS NULL)
+    )
+);
+
 
 INSERT INTO Category (name, description) VALUES
 ('Music', 'Concerts, festivals, and live performances'),
