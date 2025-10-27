@@ -32,37 +32,36 @@ CREATE TABLE Event (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status event_status_enum NOT NULL,
     capacity INT NOT NULL,
-    price FLOAT NOT NULL
-
-    --keys
+    price FLOAT NOT NULL,
+    category_id INT REFERENCES Category(id) ON DELETE SET NULL,
+    creator_id INT REFERENCES Users(id) ON DELETE CASCADE
 );
 
 CREATE TABLE UserEvent (
-    user_id INT NOT NULL,
-    event_id INT NOT NULL,
+    user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+    event_id INT NOT NULL REFERENCES Event(id) ON DELETE CASCADE,
     status user_event_status_enum NOT NULL,
     joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    is_approved BOOLEAN NOT NULL
-
-    --keys
+    is_approved BOOLEAN NOT NULL,
+    PRIMARY KEY (user_id, event_id)
 );
 
 CREATE TABLE Comment (
     id SERIAL PRIMARY KEY,
     content TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
-    --keys
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE
 );
 
 CREATE TABLE Invitation (
     id SERIAL PRIMARY KEY,
+    sender_id INT REFERENCES User(id) ON DELETE CASCADE,
+    receiver_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE,
     status invitation_status_enum NOT NULL,
-    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
-    --keys
-
-    --check (sender != receiver)
+    sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CHECK (sender_id != receiver_id)
 );
 
 --Role
@@ -122,47 +121,55 @@ CREATE TABLE UpdateNotification (
     )
 );
 
+--File
 CREATE TABLE File (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
-    path TEXT NOT NULL,
-    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
-    --keys
+    path TEXT NOT NULL UNIQUE,
+    uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    event_id INT REFERENCES Event(event_id) ON DELETE CASCADE
 );
 
+--Category
 CREATE TABLE Category (
     id SERIAL PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     description TEXT
-
-    --keys
 );
 
+--EventCategory
+-- AVISAR PARA ADICIONAR ESTA TABELA
+CREATE TABLE EventCategory (
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE,
+    category_id INT REFERENCES Category(id) ON DELETE CASCADE,
+    PRIMARY KEY(event_id, category_id)
+);
+
+--Poll
 CREATE TABLE Poll (
     id SERIAL PRIMARY KEY,
     content VARCHAR(1024) NOT NULL,
     is_open BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
-    --keys
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE
 );
 
+--Transaction
 CREATE TABLE Transaction (
     id SERIAL PRIMARY KEY,
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE,
     payment_method payment_method_enum NOT NULL,
     status transaction_status_enum NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-
-    --keys
 );
 
+--Ticket
 CREATE TABLE Ticket (
     id SERIAL PRIMARY KEY,
+    transaction_id INT REFERENCES Transaction(id) ON DELETE CASCADE,
     purchase_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     status ticket_status_enum NOT NULL
-
-    --keys
 );
 
 INSERT INTO Category (name, description) VALUES
