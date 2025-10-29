@@ -257,15 +257,15 @@ CREATE FUNCTION events_search_update() RETURNS TRIGGER AS $$
 BEGIN
  IF TG_OP = 'INSERT' THEN
         NEW.tsvectors = (
-         setweight(to_tsvector('portuguese', coalesce(NEW.title, '')), 'A') ||
-         setweight(to_tsvector('portuguese', coalesce(NEW.description, '')), 'B')
+         setweight(to_tsvector('english', coalesce(NEW.title, '')), 'A') ||
+         setweight(to_tsvector('english', coalesce(NEW.description, '')), 'B')
         );
  END IF;
  IF TG_OP = 'UPDATE' THEN
         IF (NEW.title IS DISTINCT FROM OLD.title OR NEW.description IS DISTINCT FROM OLD.description) THEN
          NEW.tsvectors = (
-          setweight(to_tsvector('portuguese', coalesce(NEW.title, '')), 'A') ||
-          setweight(to_tsvector('portuguese', coalesce(NEW.description, '')), 'B')
+          setweight(to_tsvector('english', coalesce(NEW.title, '')), 'A') ||
+          setweight(to_tsvector('english', coalesce(NEW.description, '')), 'B')
          );
         END IF;
  END IF;
@@ -293,15 +293,15 @@ CREATE FUNCTION users_search_update() RETURNS TRIGGER AS $$
 BEGIN
  IF TG_OP = 'INSERT' THEN
         NEW.tsvectors = (
-         setweight(to_tsvector('portuguese', coalesce(NEW.name, '')), 'A') ||
-         setweight(to_tsvector('portuguese', coalesce(NEW.bio, '')), 'B')
+         setweight(to_tsvector('english', coalesce(NEW.name, '')), 'A') ||
+         setweight(to_tsvector('english', coalesce(NEW.bio, '')), 'B')
         );
  END IF;
  IF TG_OP = 'UPDATE' THEN
         IF (NEW.name IS DISTINCT FROM OLD.name OR NEW.bio IS DISTINCT FROM OLD.bio) THEN
          NEW.tsvectors = (
-          setweight(to_tsvector('portuguese', coalesce(NEW.name, '')), 'A') ||
-          setweight(to_tsvector('portuguese', coalesce(NEW.bio, '')), 'B')
+          setweight(to_tsvector('english', coalesce(NEW.name, '')), 'A') ||
+          setweight(to_tsvector('english', coalesce(NEW.bio, '')), 'B')
          );
         END IF;
  END IF;
