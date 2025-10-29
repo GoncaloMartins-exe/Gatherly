@@ -1,3 +1,47 @@
+-- Drop Triggers & Functions
+DROP FUNCTION IF EXISTS check_event_capacity() CASCADE;
+DROP FUNCTION IF EXISTS check_event_readonly_comment() CASCADE;
+DROP FUNCTION IF EXISTS check_event_readonly_vote() CASCADE;
+DROP FUNCTION IF EXISTS check_attendee_comment() CASCADE;
+DROP FUNCTION IF EXISTS check_attendee_vote() CASCADE;
+DROP FUNCTION IF EXISTS events_search_update() CASCADE;
+DROP FUNCTION IF EXISTS users_search_update() CASCADE;
+
+-- Drop Tables
+DROP TABLE IF EXISTS Users CASCADE;
+DROP TABLE IF EXISTS Event CASCADE;
+DROP TABLE IF EXISTS UserEvent CASCADE;
+DROP TABLE IF EXISTS Comment CASCADE;
+DROP TABLE IF EXISTS Invitation CASCADE;
+DROP TABLE IF EXISTS Role CASCADE;
+DROP TABLE IF EXISTS UserRole CASCADE;
+DROP TABLE IF EXISTS Notification CASCADE;
+DROP TABLE IF EXISTS File CASCADE;
+DROP TABLE IF EXISTS Category CASCADE;
+DROP TABLE IF EXISTS EventCategory CASCADE;
+DROP TABLE IF EXISTS Poll CASCADE;
+DROP TABLE IF EXISTS PollOption CASCADE;
+DROP TABLE IF EXISTS Vote CASCADE;
+DROP TABLE IF EXISTS Ticket CASCADE;
+DROP TABLE IF EXISTS Transaction CASCADE;
+DROP TABLE IF EXISTS UpdateNotification CASCADE;
+DROP TABLE IF EXISTS Report CASCADE;
+
+-- Drop Types
+DROP TYPE IF EXISTS Priority_message;
+DROP TYPE IF EXISTS Role_type;
+DROP TYPE IF EXISTS Notification_type;
+DROP TYPE IF EXISTS visibility_enum;
+DROP TYPE IF EXISTS event_status_enum;
+DROP TYPE IF EXISTS user_event_status_enum;
+DROP TYPE IF EXISTS invitation_status_enum;
+DROP TYPE IF EXISTS payment_method_enum;
+DROP TYPE IF EXISTS transaction_status_enum;
+DROP TYPE IF EXISTS ticket_status_enum;
+DROP TYPE IF EXISTS report_reason_enum;
+DROP TYPE IF EXISTS report_status_enum;
+
+
 --Types
 CREATE TYPE Priority_message AS ENUM ('normal', 'medium', 'high');
 CREATE TYPE Role_type AS ENUM ('user', 'admin');
