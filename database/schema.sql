@@ -8,8 +8,9 @@ CREATE TYPE user_event_status_enum AS ENUM ('pending', 'confirmed', 'cancelled',
 CREATE TYPE invitation_status_enum AS ENUM ('accepted', 'rejected', 'pending');
 CREATE TYPE payment_method_enum AS ENUM ('credit_card', 'paypal');
 CREATE TYPE transaction_status_enum AS ENUM ('pending', 'completed', 'cancelled');
-CREATE TYPE ticket_status_enum AS ENUM ('used', 'expired');
-
+CREATE TYPE ticket_status_enum AS ENUM ('used', 'expired', 'pending','valid','cancelled');
+CREATE TYPE report_reason_enum AS ENUM ('spam','fraud','inappropriate','misleading','other');
+CREATE TYPE report_status_enum AS ENUM ('pending','action_taken','rejected');
 
 --Users
 CREATE TABLE Users (
@@ -169,6 +170,18 @@ CREATE TABLE UpdateNotification (
         OR (type = 'comment' AND comment_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND invitation_id IS NULL)
         OR (type = 'invitation' AND invitation_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND comment_id IS NULL)
     )
+);
+
+CREATE TABLE Report (
+    id SERIAL PRIMARY KEY,
+    event_id INT REFERENCES Event(id) ON DELETE SET NULL,
+    reporter_user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+    reason report_reason_enum NOT NULL,
+    details TEXT,
+    status report_status_enum NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+    UNIQUE(event_id, reporter_user_id)
 );
 
 
