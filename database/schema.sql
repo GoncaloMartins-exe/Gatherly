@@ -184,7 +184,232 @@ CREATE TABLE Report (
     UNIQUE(event_id, reporter_user_id)
 );
 
+-- Performance Indexes
 
+-- IDX01
+CREATE INDEX idx_notifications_user_created ON notifications USING btree (user_id, created_at DESC);
+
+-- IDX02
+CREATE INDEX idx_events_start_date ON events USING btree (start_date);
+CLUSTER events USING idx_events_start_date;
+
+-- IDX03
+CREATE INDEX idx_votes_poll_option_id ON votes USING hash (poll_option_id);
+
+-- IDX04
+CREATE INDEX idx_comments_event_created ON comments USING btree (event_id, created_at DESC);
+
+-- IDX05
+CREATE INDEX idx_invitations_receiver_id ON invitations USING btree (receiver_id);
+
+-- Full-Text Search IDX01
+
+-- 1. Add column to events to store computed ts_vectors.
+ALTER TABLE events
+ADD COLUMN tsvectors TSVECTOR;
+
+-- 2. Create a function to automatically update ts_vectors.
+CREATE FUNCTION events_search_update() RETURNS TRIGGER AS $$
+BEGIN
+ IF TG_OP = 'INSERT' THEN
+        NEW.tsvectors = (
+         setweight(to_tsvector('portuguese', coalesce(NEW.title, '')), 'A') ||
+         setweight(to_tsvector('portuguese', coalesce(NEW.description, '')), 'B')
+        );
+ END IF;
+ IF TG_OP = 'UPDATE' THEN
+        IF (NEW.title IS DISTINCT FROM OLD.title OR NEW.description IS DISTINCT FROM OLD.description) THEN
+         NEW.tsvectors = (
+          setweight(to_tsvector('portuguese', coalesce(NEW.title, '')), 'A') ||
+          setweight(to_tsvector('portuguese', coalesce(NEW.description, '')), 'B')
+         );
+        END IF;
+ END IF;
+ RETURN NEW;
+END $$
+LANGUAGE plpgsql;
+
+-- 3. Create a trigger before insert or update on events.
+CREATE TRIGGER events_search_update
+ BEFORE INSERT OR UPDATE ON events
+ FOR EACH ROW
+ EXECUTE PROCEDURE events_search_update();
+
+-- 4. Finally, create a GIN index for ts_vectors.
+CREATE INDEX idx_events_gin_search ON events USING GIN (tsvectors);
+
+-- Full-Text Search IDX02
+
+-- 1. Add column to users to store computed ts_vectors.
+ALTER TABLE users
+ADD COLUMN tsvectors TSVECTOR;
+
+-- 2. Create a function to automatically update ts_vectors.
+CREATE FUNCTION users_search_update() RETURNS TRIGGER AS $$
+BEGIN
+ IF TG_OP = 'INSERT' THEN
+        NEW.tsvectors = (
+         setweight(to_tsvector('portuguese', coalesce(NEW.name, '')), 'A') ||
+         setweight(to_tsvector('portuguese', coalesce(NEW.bio, '')), 'B')
+        );
+ END IF;
+ IF TG_OP = 'UPDATE' THEN
+        IF (NEW.name IS DISTINCT FROM OLD.name OR NEW.bio IS DISTINCT FROM OLD.bio) THEN
+         NEW.tsvectors = (
+          setweight(to_tsvector('portuguese', coalesce(NEW.name, '')), 'A') ||
+          setweight(to_tsvector('portuguese', coalesce(NEW.bio, '')), 'B')
+         );
+        END IF;
+ END IF;
+ RETURN NEW;
+END $$
+LANGUAGE plpgsql;
+
+-- 3. Create a trigger before insert or update on users.
+CREATE TRIGGER users_search_update
+ BEFORE INSERT OR UPDATE ON users
+ FOR EACH ROW
+ EXECUTE PROCEDURE users_search_update();
+
+-- 4. Finally, create a GIN index for ts_vectors.
+CREATE INDEX idx_users_gin_search ON users USING GIN (tsvectors);
+
+-- TRIGGER01
+CREATE FUNCTION check_event_capacity() RETURNS TRIGGER AS
+$BODY$
+DECLARE
+    event_capacity INT;
+    current_participants INT;
+BEGIN
+    SELECT capacity INTO event_capacity
+    FROM Event
+    WHERE id = NEW.event_id;
+
+    SELECT COUNT(*) INTO current_participants
+    FROM UserEvent
+    WHERE event_id = NEW.event_id
+    FOR UPDATE;
+
+    IF current_participants >= event_capacity THEN
+        RAISE EXCEPTION 'Event has reached its maximum capacity.';
+    END IF;
+
+    RETURN NEW;
+END;
+$BODY$
+LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_check_capacity
+    BEFORE INSERT ON UserEvent
+    FOR EACH ROW
+    EXECUTE PROCEDURE check_event_capacity();
+
+-- TRIGGER02
+CREATE FUNCTION check_event_readonly_comment() RETURNS TRIGGER AS
+$BODY$
+DECLARE
+    current_event_status event_status_enum;
+BEGIN
+    SELECT status INTO current_event_status
+    FROM Event
+    WHERE id = NEW.event_id;
+
+    IF current_event_status = 'finished' OR current_event_status = 'cancelled' THEN
+        RAISE EXCEPTION 'Cannot comment on an event that is finished or cancelled.';
+    END IF;
+
+    RETURN NEW;
+END;
+$BODY$
+LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_check_readonly_comment
+    BEFORE INSERT ON Comment
+    FOR EACH ROW
+    EXECUTE PROCEDURE check_event_readonly_comment();
+
+-- TRIGGER03
+CREATE FUNCTION check_event_readonly_vote() RETURNS TRIGGER AS
+$BODY$
+DECLARE
+    current_event_status event_status_enum;
+BEGIN
+    SELECT e.status INTO current_event_status
+    FROM Event e
+    JOIN Poll p ON e.id = p.event_id
+    JOIN PollOption po ON p.id = po.poll_id
+    WHERE po.id = NEW.option_id;
+
+    IF current_event_status = 'finished' OR current_event_status = 'cancelled' THEN
+        RAISE EXCEPTION 'Cannot vote in a poll for an event that is finished or cancelled.';
+    END IF;
+
+    RETURN NEW;
+END;
+$BODY$
+LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_check_readonly_vote
+    BEFORE INSERT ON Vote
+    FOR EACH ROW
+    EXECUTE PROCEDURE check_event_readonly_vote();
+
+-- TRIGGER04
+CREATE FUNCTION check_attendee_comment() RETURNS TRIGGER AS
+$BODY$
+DECLARE
+    attendee_status user_event_status_enum;
+BEGIN
+    SELECT status INTO attendee_status
+    FROM UserEvent
+    WHERE user_id = NEW.user_id AND event_id = NEW.event_id;
+
+    IF attendee_status IS NULL OR attendee_status != 'confirmed' THEN
+        RAISE EXCEPTION 'Only confirmed attendees can comment on this event.';
+    END IF;
+
+    RETURN NEW;
+END;
+$BODY$
+LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_check_attendee_comment
+    BEFORE INSERT ON Comment
+    FOR EACH ROW
+    EXECUTE PROCEDURE check_attendee_comment();
+
+-- TRIGGER05
+CREATE FUNCTION check_attendee_vote() RETURNS TRIGGER AS
+$BODY$
+DECLARE
+    is_confirmed_attendee BOOLEAN;
+BEGIN
+    SELECT EXISTS (
+        SELECT 1
+        FROM UserEvent ue
+        JOIN Poll p ON ue.event_id = p.event_id
+        JOIN PollOption po ON p.id = po.poll_id
+        WHERE
+            po.id = NEW.option_id
+            AND ue.user_id = NEW.user_id
+            AND ue.status = 'confirmed'
+    ) INTO is_confirmed_attendee;
+
+    IF NOT is_confirmed_attendee THEN
+        RAISE EXCEPTION 'Only confirmed attendees can vote in this poll.';
+    END IF;
+
+    RETURN NEW;
+END;
+$BODY$
+LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_check_attendee_vote
+    BEFORE INSERT ON Vote
+    FOR EACH ROW
+    EXECUTE PROCEDURE check_attendee_vote();
+
+--Categories--
 INSERT INTO Category (name, description) VALUES
 ('Music', 'Concerts, festivals, and live performances'),
 ('Sports', 'Competitive events, matches, and tournaments'),
