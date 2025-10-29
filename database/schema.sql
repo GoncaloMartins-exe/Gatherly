@@ -38,11 +38,11 @@ CREATE TABLE Event (
 );
 
 CREATE TABLE UserEvent (
-    user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
     event_id INT NOT NULL REFERENCES Event(id) ON DELETE CASCADE,
+    user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
     status user_event_status_enum NOT NULL DEFAULT 'pending',
     joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (user_id, event_id)
+    PRIMARY KEY (event_id, user_id)
 );
 
 CREATE TABLE Comment (
