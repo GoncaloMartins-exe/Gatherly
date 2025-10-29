@@ -318,31 +318,37 @@ CREATE TRIGGER users_search_update
 -- 4. Finally, create a GIN index for ts_vectors.
 CREATE INDEX idx_users_gin_search ON users USING GIN (tsvectors);
 
--- TRIGGER01
+--TRIGGER01
 CREATE FUNCTION check_event_capacity() RETURNS TRIGGER AS
 $BODY$
 DECLARE
     event_capacity INT;
     current_participants INT;
 BEGIN
+    -- 1. Obter a capacidade E bloquear a linha do evento "pai"
+    --    Isto impede "race conditions" de forma segura.
     SELECT capacity INTO event_capacity
     FROM Event
-    WHERE id = NEW.event_id;
+    WHERE id = NEW.event_id
+    FOR UPDATE; -- Bloqueia a linha do Evento
 
+    -- 2. Contar os participantes. Já não é preciso bloquear.
     SELECT COUNT(*) INTO current_participants
     FROM UserEvent
-    WHERE event_id = NEW.event_id
-    FOR UPDATE;
+    WHERE event_id = NEW.event_id;
 
+    -- 3. Verificar a regra de negócio
     IF current_participants >= event_capacity THEN
         RAISE EXCEPTION 'Event has reached its maximum capacity.';
     END IF;
 
+    -- 4. Permitir a inserção
     RETURN NEW;
 END;
 $BODY$
 LANGUAGE plpgsql;
 
+--CREATE TRIGGER
 CREATE TRIGGER trigger_check_capacity
     BEFORE INSERT ON UserEvent
     FOR EACH ROW
