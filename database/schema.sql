@@ -231,25 +231,25 @@ CREATE TABLE Report (
 -- Performance Indexes
 
 -- IDX01
-CREATE INDEX idx_notifications_user_created ON notifications USING btree (user_id, created_at DESC);
+CREATE INDEX idx_notifications_user_created ON Notification USING btree (user_id, created_at DESC);
 
 -- IDX02
-CREATE INDEX idx_events_start_date ON events USING btree (start_date);
-CLUSTER events USING idx_events_start_date;
+CREATE INDEX idx_events_start_date ON Event USING btree (start_date);
+CLUSTER Event USING idx_events_start_date;
 
 -- IDX03
-CREATE INDEX idx_votes_poll_option_id ON votes USING hash (poll_option_id);
+CREATE INDEX idx_votes_poll_option_id ON Vote USING hash (option_id);
 
 -- IDX04
-CREATE INDEX idx_comments_event_created ON comments USING btree (event_id, created_at DESC);
+CREATE INDEX idx_comments_event_created ON Comment USING btree (event_id, created_at DESC);
 
 -- IDX05
-CREATE INDEX idx_invitations_receiver_id ON invitations USING btree (receiver_id);
+CREATE INDEX idx_invitations_receiver_id ON Invitation USING btree (receiver_id);
 
 -- Full-Text Search IDX01
 
 -- 1. Add column to events to store computed ts_vectors.
-ALTER TABLE events
+ALTER TABLE Event
 ADD COLUMN tsvectors TSVECTOR;
 
 -- 2. Create a function to automatically update ts_vectors.
@@ -275,12 +275,12 @@ LANGUAGE plpgsql;
 
 -- 3. Create a trigger before insert or update on events.
 CREATE TRIGGER events_search_update
- BEFORE INSERT OR UPDATE ON events
+ BEFORE INSERT OR UPDATE ON Event
  FOR EACH ROW
  EXECUTE PROCEDURE events_search_update();
 
 -- 4. Finally, create a GIN index for ts_vectors.
-CREATE INDEX idx_events_gin_search ON events USING GIN (tsvectors);
+CREATE INDEX idx_events_gin_search ON Event USING GIN (tsvectors);
 
 -- Full-Text Search IDX02
 
