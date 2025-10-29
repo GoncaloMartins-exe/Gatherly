@@ -325,35 +325,32 @@ DECLARE
     event_capacity INT;
     current_participants INT;
 BEGIN
-    -- 1. Obter a capacidade E bloquear a linha do evento "pai"
-    --    Isto impede "race conditions" de forma segura.
+    -- Get the event's capacity and lock the parent Event row
     SELECT capacity INTO event_capacity
     FROM Event
     WHERE id = NEW.event_id
-    FOR UPDATE; -- Bloqueia a linha do Evento
+    FOR UPDATE; -- Lock the parent Event row
 
-    -- 2. Contar os participantes. Já não é preciso bloquear.
+    --Count current participants (this query no longer needs a lock)
     SELECT COUNT(*) INTO current_participants
     FROM UserEvent
     WHERE event_id = NEW.event_id;
 
-    -- 3. Verificar a regra de negócio
+    --Check the business rule
     IF current_participants >= event_capacity THEN
         RAISE EXCEPTION 'Event has reached its maximum capacity.';
     END IF;
 
-    -- 4. Permitir a inserção
+    --Allow the insertion
     RETURN NEW;
 END;
 $BODY$
 LANGUAGE plpgsql;
 
---CREATE TRIGGER
 CREATE TRIGGER trigger_check_capacity
     BEFORE INSERT ON UserEvent
     FOR EACH ROW
     EXECUTE PROCEDURE check_event_capacity();
-
 -- TRIGGER02
 CREATE FUNCTION check_event_readonly_comment() RETURNS TRIGGER AS
 $BODY$
