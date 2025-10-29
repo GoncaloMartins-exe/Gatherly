@@ -35,7 +35,7 @@ CREATE TABLE Event (
     status event_status_enum NOT NULL,
     capacity INT NOT NULL,
     price FLOAT NOT NULL,
-    creator_id INT REFERENCES Users(id) ON DELETE CASCADE
+    creator_id INT REFERENCES Users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE UserEvent (
