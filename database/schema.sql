@@ -58,7 +58,7 @@ CREATE TYPE report_status_enum AS ENUM ('pending','action_taken','rejected');
 
 --Users
 CREATE TABLE Users (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
@@ -68,7 +68,7 @@ CREATE TABLE Users (
 );
 
 CREATE TABLE Event (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     title VARCHAR(100) NOT NULL,
     description VARCHAR(255) NOT NULL,
     start_date TIMESTAMP NOT NULL,
@@ -91,7 +91,7 @@ CREATE TABLE UserEvent (
 );
 
 CREATE TABLE Comment (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     content TEXT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     user_id INT REFERENCES Users(id) ON DELETE CASCADE,
@@ -99,7 +99,7 @@ CREATE TABLE Comment (
 );
 
 CREATE TABLE Invitation (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     sender_id INT REFERENCES Users(id) ON DELETE CASCADE,
     receiver_id INT REFERENCES Users(id) ON DELETE CASCADE,
     event_id INT REFERENCES Event(id) ON DELETE CASCADE,
@@ -110,7 +110,7 @@ CREATE TABLE Invitation (
 
 --Role
 CREATE TABLE Role (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name Role_type DEFAULT 'user'
 );
 
@@ -123,7 +123,7 @@ CREATE TABLE UserRole (
 
 --Notification
 CREATE TABLE Notification (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     user_id INT REFERENCES Users(id) ON DELETE CASCADE,
     is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -132,7 +132,7 @@ CREATE TABLE Notification (
 
 --File
 CREATE TABLE File (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name VARCHAR(255) NOT NULL,
     path TEXT NOT NULL UNIQUE,
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -141,13 +141,12 @@ CREATE TABLE File (
 
 --Category
 CREATE TABLE Category (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name VARCHAR(255) NOT NULL UNIQUE,
     description TEXT
 );
 
 --EventCategory
--- AVISAR PARA ADICIONAR ESTA TABELA
 CREATE TABLE EventCategory (
     event_id INT REFERENCES Event(id) ON DELETE CASCADE,
     category_id INT REFERENCES Category(id) ON DELETE CASCADE,
@@ -156,7 +155,7 @@ CREATE TABLE EventCategory (
 
 --Poll
 CREATE TABLE Poll (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     content VARCHAR(1024) NOT NULL,
     is_open BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -165,7 +164,7 @@ CREATE TABLE Poll (
 
 --PollOption
 CREATE TABLE PollOption (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     poll_id INT NOT NULL REFERENCES Poll(id) ON DELETE CASCADE,
     option_text VARCHAR(255) NOT NULL
 );
@@ -180,7 +179,7 @@ CREATE TABLE Vote (
 
 --Ticket
 CREATE TABLE Ticket (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
     event_id INT NOT NULL REFERENCES Event(id) ON DELETE CASCADE,
     purchase_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -189,7 +188,7 @@ CREATE TABLE Ticket (
 
 --Transaction
 CREATE TABLE Transaction (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     ticket_id INT NOT NULL UNIQUE REFERENCES Ticket(id) ON DELETE CASCADE,
     payment_method payment_method_enum NOT NULL,
     status transaction_status_enum NOT NULL,
@@ -198,7 +197,7 @@ CREATE TABLE Transaction (
 
 --UpdateNotifications
 CREATE TABLE UpdateNotification (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     notification_id INT NOT NULL UNIQUE REFERENCES Notification(id) ON DELETE CASCADE,
     type Notification_type NOT NULL,
     message VARCHAR(255),
@@ -217,7 +216,7 @@ CREATE TABLE UpdateNotification (
 );
 
 CREATE TABLE Report (
-    id SERIAL PRIMARY KEY,
+    id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     event_id INT REFERENCES Event(id) ON DELETE SET NULL,
     reporter_user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
     reason report_reason_enum NOT NULL,
