@@ -322,34 +322,36 @@ CREATE FUNCTION check_event_capacity() RETURNS TRIGGER AS
 $BODY$
 DECLARE
     event_capacity INT;
-    current_participants INT;
+    current_confirmed INT;
 BEGIN
-    -- Get the event's capacity and lock the parent Event row
-    SELECT capacity INTO event_capacity
-    FROM Event
-    WHERE id = NEW.event_id
-    FOR UPDATE; -- Lock the parent Event row
+    IF (TG_OP = 'INSERT' AND NEW.status = 'confirmed') OR 
+       (TG_OP = 'UPDATE' AND NEW.status = 'confirmed' AND OLD.status != 'confirmed') THEN
 
-    --Count current participants (this query no longer needs a lock)
-    SELECT COUNT(*) INTO current_participants
-    FROM UserEvent
-    WHERE event_id = NEW.event_id;
+        SELECT capacity INTO event_capacity
+        FROM Event
+        WHERE id = NEW.event_id
+        FOR UPDATE;
 
-    --Check the business rule
-    IF current_participants >= event_capacity THEN
-        RAISE EXCEPTION 'Event has reached its maximum capacity.';
+        SELECT COUNT(*) INTO current_confirmed
+        FROM UserEvent
+        WHERE event_id = NEW.event_id AND status = 'confirmed';
+
+        IF current_confirmed >= event_capacity THEN
+            RAISE EXCEPTION 'Event has reached its maximum capacity of confirmed attendees.';
+        END IF;
+
     END IF;
 
-    --Allow the insertion
     RETURN NEW;
 END;
 $BODY$
 LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_check_capacity
-    BEFORE INSERT ON UserEvent
+    BEFORE INSERT OR UPDATE ON UserEvent
     FOR EACH ROW
     EXECUTE PROCEDURE check_event_capacity();
+    
 -- TRIGGER02
 CREATE FUNCTION check_event_readonly_comment() RETURNS TRIGGER AS
 $BODY$
