@@ -1,5 +1,3 @@
-INSERT INTO Role (name) VALUES ('user'), ('admin');
-
 INSERT INTO Users (name, email, password_hash, bio, profile_picture) VALUES
 ('Alice Admin', 'alice@gatherly.app', '$2b$10$...', 'Sou a administradora.', 'http://path.to/alice.png'),
 ('Bob Creator', 'bob@gatherly.app', '$2b$10$...', 'Gosto de tecnologia e criar eventos.', 'http://path.to/bob.png'),
