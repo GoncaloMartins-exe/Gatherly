@@ -171,7 +171,7 @@ CREATE TABLE PollOption (
 
 --Vote
 CREATE TABLE Vote (
-    user_id INT REFERENCES Users(id) ON DELETE SET NULL,
+    user_id INT REFERENCES Users(id) ON DELETE CASCADE,
     option_id INT REFERENCES PollOption(id) ON DELETE CASCADE,
     voted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (user_id, option_id)
