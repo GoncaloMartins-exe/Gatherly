@@ -469,3 +469,6 @@ INSERT INTO Category (name, description) VALUES
 ('Travel & Outdoors', 'Hiking, adventure trips, and outdoor activities'),
 ('Business', 'Conferences, corporate events, and trade shows'),
 ('Charity', 'Fundraisers, charity galas, and awareness campaigns');
+
+--Roles--
+INSERT INTO Role (name) VALUES ('user'), ('admin');
