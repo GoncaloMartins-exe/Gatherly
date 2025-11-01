@@ -43,7 +43,7 @@ DROP TYPE IF EXISTS report_status_enum;
 
 
 --Types
-CREATE TYPE Priority_message AS ENUM ('normal', 'medium', 'high');
+CREATE TYPE Priority_message AS ENUM ('low', 'medium', 'high');
 CREATE TYPE Role_type AS ENUM ('user', 'admin');
 CREATE TYPE Notification_type AS ENUM ('comment', 'poll', 'eventupdate', 'invitation');
 CREATE TYPE visibility_enum AS ENUM ('public', 'private');
