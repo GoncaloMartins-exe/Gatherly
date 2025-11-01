@@ -127,7 +127,7 @@ CREATE TABLE Notification (
     user_id INT REFERENCES Users(id) ON DELETE CASCADE,
     is_read BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    priority Priority_message DEFAULT 'normal'
+    priority Priority_message DEFAULT 'medium'
 );
 
 --File
