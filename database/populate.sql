@@ -13,10 +13,10 @@ INSERT INTO UserRole (user_id, role_id) VALUES
 (5, 1);
 
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
-('Public Tech Talk', 'Uma palestra sobre o futuro da IA.', (NOW() + '1 week'), (NOW() + '1 week' + '2 hours'), 'FEUP', 'public', 'scheduled', 50, 0, 2),
-('Private Concert', 'Concerto acústico privado.', (NOW() + '2 hours'), (NOW() + '5 hours'), 'Sala de Concertos', 'private', 'ongoing', 10, 25.50, 3),
-('Past Food Fest', 'O festival de comida do mês passado.', (NOW() - '1 month'), (NOW() - '1 month' + '8 hours'), 'Parque da Cidade', 'public', 'finished', 200, 10, 2),
-('Cancelled Event', 'Este evento foi cancelado.', (NOW() + '2 days'), (NOW() + '3 days'), 'Online', 'public', 'cancelled', 100, 0, 3);
+('Public Tech Talk', 'Uma palestra sobre o futuro da IA.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '2 hours'), 'FEUP', 'public', 'scheduled', 50, 0, 2),
+('Private Concert', 'Concerto acústico privado.', (NOW() + INTERVAL '2 hours'), (NOW() + INTERVAL '5 hours'), 'Sala de Concertos', 'private', 'ongoing', 10, 25.50, 3),
+('Past Food Fest', 'O festival de comida do mês passado.', (NOW() - INTERVAL '1 month'), (NOW() - INTERVAL '1 month' + INTERVAL '8 hours'), 'Parque da Cidade', 'public', 'finished', 200, 10, 2),
+('Cancelled Event', 'Este evento foi cancelado.', (NOW() + INTERVAL '2 days'), (NOW() + INTERVAL '3 days'), 'Online', 'public', 'cancelled', 100, 0, 3);
 
 INSERT INTO EventCategory (event_id, category_id) VALUES
 (1, 3),
@@ -66,11 +66,11 @@ INSERT INTO File (name, path, event_id) VALUES
 INSERT INTO Report (event_id, reporter_user_id, reason, details) VALUES
 (2, 5, 'inappropriate', 'A música estava demasiado alta e perturbadora.');
 
-INSERT INTO Notification (user_id, priority) VALUES (4, 'normal');
+INSERT INTO Notification (user_id, priority) VALUES (4, 'medium');
 INSERT INTO UpdateNotification (notification_id, type, message, comment_id)
 VALUES (1, 'comment', 'Bob Creator comentou no Public Tech Talk', 2);
 
-INSERT INTO Notification (user_id, priority) VALUES (2, 'normal');
+INSERT INTO Notification (user_id, priority) VALUES (2, 'low');
 INSERT INTO UpdateNotification (notification_id, type, message, poll_id)
 VALUES (2, 'poll', 'Uma nova sondagem foi adicionada ao Public Tech Talk', 1);
 
