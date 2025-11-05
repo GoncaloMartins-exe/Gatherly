@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\EventController;
 // (Mais tarde, vamos adicionar aqui o EventController, CommentController, etc.)
 
 
@@ -34,3 +35,7 @@ Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register'); // Corresponde ao nosso método register()
 });
+
+Route::get('/events/{id}', [EventController::class, 'show'])
+     ->name('events.show'); // Damos-lhe o nome 'events.show'
+
