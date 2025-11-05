@@ -36,6 +36,17 @@ Route::controller(RegisterController::class)->group(function () {
     Route::post('/register', 'register'); // Corresponde ao nosso método register()
 });
 
+// Rota para MOSTRAR O FORMULÁRIO de criação (GET)
+// IMPORTANTE: Tem de vir ANTES de '/events/{id}'
+Route::get('/events/create', [EventController::class, 'create'])
+     ->middleware('auth') // <-- SÓ UTILIZADORES AUTENTICADOS
+     ->name('events.create');
+
+// Rota para GUARDAR O NOVO EVENTO (POST)
+Route::post('/events', [EventController::class, 'store'])
+     ->middleware('auth') // <-- SÓ UTILIZADORES AUTENTICADOS
+     ->name('events.store');
+
 Route::get('/events/{id}', [EventController::class, 'show'])
      ->name('events.show'); // Damos-lhe o nome 'events.show'
 

@@ -25,6 +25,7 @@
                 @endguest
 
                 @auth
+                    <a class="button" href="{{ route('events.create') }}"> + Criar Evento </a>  
                     <a class="button" href="{{ route('logout') }}"> Logout </a>
                     <span>{{ Auth::user()->name }}</span>
                 @endauth

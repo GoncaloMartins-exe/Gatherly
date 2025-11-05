@@ -77,6 +77,11 @@ class User extends Authenticatable
         return $this->password_hash;
     }
 
+    public function getAuthPasswordName(): string
+    {
+        return 'password_hash'; // O nome exato da nossa coluna de password
+    }
+
     /*
     |--------------------------------------------------------------------------
     | Relações (Como no template Card.php)
