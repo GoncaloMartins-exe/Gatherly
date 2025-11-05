@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany; // Importar
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Category extends Model
 {
@@ -12,21 +12,14 @@ class Category extends Model
 
     /**
      * A tabela da base de dados associada ao model.
-     *
      * @var string
      */
-    protected $table = 'category'; // 'category' em minúsculo
+    protected $table = 'category';
 
-    /**
-     * Desativa os timestamps 'created_at' e 'updated_at' automáticos do Laravel.
-     * Esta tabela não tem timestamps.
-     */
     public $timestamps = false;
 
     /**
-     * Os atributos que são "mass assignable" (preenchimento em massa).
-     *
-     * @var list<string>
+     * @var string[]
      */
     protected $fillable = [
         'name',
@@ -47,10 +40,9 @@ class Category extends Model
     public function events(): BelongsToMany
     {
         return $this->belongsToMany(
-            Event::class,      // O Model relacionado
-            'eventcategory',   // O nome da tabela pivot
-            'category_id',     // A chave estrangeira deste Model (Category) na pivot
-            'event_id'         // A chave estrangeira do Model (Event) na pivot
+            Event::class,    
+            'eventcategory',   
+            'category_id',     
         );
     }
 }

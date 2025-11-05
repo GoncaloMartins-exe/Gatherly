@@ -9,10 +9,6 @@ use Illuminate\Support\Facades\Auth;
 
 class LogoutController extends Controller
 {
-    /**
-     * Log the user out of the application.
-     * ... (os teus comentários estão ótimos)
-     */
     public function logout(Request $request)
     {
         Auth::logout();
@@ -20,9 +16,7 @@ class LogoutController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        // Mudar de 'route('login')' para o caminho '/login'
-        // (Ainda não definimos o *nome* da rota)
-        return redirect('/login') // <-- MUDANÇA
+        return redirect('/login')
             ->withSuccess('You have logged out successfully!');
     }
 }

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Event; // <-- IMPORTANTE: Importar o Model de Evento
+use App\Models\Event;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -21,7 +21,7 @@ class HomeController extends Controller
                      ->orderBy('start_date', 'asc') // Ordenar pelos mais próximos
                      ->get(); // Ir buscar os resultados
 
-        // 2. Devolver a View, passando a variável 'events'
+        // 2. Devolver a View, passamos a variável view
         return view('pages.home', [
             'events' => $events
         ]);
