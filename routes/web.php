@@ -2,23 +2,16 @@
 
 use Illuminate\Support\Facades\Route;
 
-// 1. IMPORTAR OS NOSSOS CONTROLADORES (Limpámos os do 'Thingy!')
+// 1. IMPORTAR OS NOSSOS CONTROLADORES
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\EventController;
-// (Mais tarde, vamos adicionar aqui o EventController, CommentController, etc.)
+use App\Http\Controllers\HomeController;
 
 
 // 2. DEFINIR A NOSSA PÁGINA PRINCIPAL (HOME)
-// Em vez de redirecionar para /login, vamos mostrar uma view 'home'.
-// Esta será a página que os "Visitors" (não autenticados) podem ver.
-Route::get('/', function () {
-    // Devolve a view 'pages.home'
-    // Vamos criar esta view na Secção 9
-    return view('pages.home');
-})->name('home'); // Damos-lhe o nome 'home'
-
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // 3. MANTER AS ROTAS DE AUTENTICAÇÃO (Estão perfeitas)
 // Estas rotas correspondem aos métodos que adaptámos nos nossos Controllers.
