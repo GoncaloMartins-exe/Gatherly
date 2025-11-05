@@ -1,5 +1,5 @@
 <?php
- 
+
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
@@ -10,17 +10,15 @@ use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
-
     /**
      * Show the login form.
-     *
-     * If the user is already authenticated, redirect them
-     * to the cards dashboard instead of showing the form.
+     * ...
      */
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect()->route('cards.index');
+            // Mudar o redirect de 'cards.index' para a home
+            return redirect('/'); // <-- MUDANÇA 1
         } else {
             return view('auth.login');
         }
@@ -28,29 +26,26 @@ class LoginController extends Controller
 
     /**
      * Process an authentication attempt.
-     *
-     * Validates the incoming request, checks the provided
-     * credentials, and logs the user in if successful.
-     * The session is regenerated to protect against session fixation.
+     * (O nome 'authenticate' está ótimo, vamos usá-lo nas rotas)
      */
     public function authenticate(Request $request): RedirectResponse
     {
-        // Validate the request data.
+        // 1. Validar (O teu código está perfeito)
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
- 
-        // Attempt to authenticate and log in the user.
+
+        // 2. Tentar autenticar (O teu código está perfeito)
         if (Auth::attempt($credentials, $request->filled('remember'))) {
-            // Regenerate the session ID to prevent session fixation attacks.
+            
             $request->session()->regenerate();
- 
-            // Redirect the user to their intended destination (default: /cards).
-            return redirect()->intended(route('cards.index'));
+
+            // 3. Mudar o redirect de 'cards.index' para a home
+            return redirect()->intended('/'); // <-- MUDANÇA 2
         }
- 
-        // Authentication failed: return back with an error message.
+
+        // 4. Falha (O teu código está perfeito)
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');

@@ -43,6 +43,10 @@
     <button type="submit">Login</button>
     <a class="button button-outline" href="{{ route('register') }}">Register</a>
 
+    @if (session('success'))
+        <p class="success" role="status">{{ session('success') }}</p>
+    @endif
+
     @if (session('status'))
         <p class="success" role="status">{{ session('status') }}</p>
     @endif

@@ -2,40 +2,28 @@
 
 use Illuminate\Support\Facades\Route;
 
-use App\Http\Controllers\CardController;
-use App\Http\Controllers\ItemController;
-
+// 1. IMPORTAR OS NOSSOS CONTROLADORES (Limpámos os do 'Thingy!')
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-
-// Home
-Route::redirect('/', '/login');
-
-// Cards (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::get('/cards', 'index')->name('cards.index');
-    Route::get('/cards/{card}', 'show')->name('cards.show');
-});
+// (Mais tarde, vamos adicionar aqui o EventController, CommentController, etc.)
 
 
-// API (authentication required)
-Route::middleware('auth')->controller(CardController::class)->group(function () {
-    Route::post('/api/cards', 'store');              // create card
-    Route::delete('/api/cards/{card}', 'destroy');   // delete card
-});
-
-Route::middleware('auth')->controller(ItemController::class)->group(function () {
-    Route::post('/api/cards/{card}/items', 'store'); // add item to card
-    Route::patch('/api/items/{item}', 'update');     // update item
-    Route::delete('/api/items/{item}', 'destroy');   // delete item
-});
+// 2. DEFINIR A NOSSA PÁGINA PRINCIPAL (HOME)
+// Em vez de redirecionar para /login, vamos mostrar uma view 'home'.
+// Esta será a página que os "Visitors" (não autenticados) podem ver.
+Route::get('/', function () {
+    // Devolve a view 'pages.home'
+    // Vamos criar esta view na Secção 9
+    return view('pages.home');
+})->name('home'); // Damos-lhe o nome 'home'
 
 
-// Authentication
+// 3. MANTER AS ROTAS DE AUTENTICAÇÃO (Estão perfeitas)
+// Estas rotas correspondem aos métodos que adaptámos nos nossos Controllers.
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
-    Route::post('/login', 'authenticate');
+    Route::post('/login', 'authenticate'); // Corresponde ao nosso método authenticate()
 });
 
 Route::controller(LogoutController::class)->group(function () {
@@ -44,5 +32,5 @@ Route::controller(LogoutController::class)->group(function () {
 
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
-    Route::post('/register', 'register');
+    Route::post('/register', 'register'); // Corresponde ao nosso método register()
 });

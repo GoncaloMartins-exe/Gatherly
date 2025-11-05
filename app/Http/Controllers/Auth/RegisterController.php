@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
 
 use Illuminate\View\View;
 
-use App\Models\User;
+use App\Models\User; // O nosso Model
 
 class RegisterController extends Controller
 {
@@ -19,45 +19,41 @@ class RegisterController extends Controller
      */
     public function showRegistrationForm(): View
     {
-        // Render the registration view.
         return view('auth.register');
     }
 
     /**
      * Handle a new user registration request.
-     *
-     * This method:
-     * - Validates the registration input data.
-     * - Creates a new user with a hashed password.
-     * - Logs the user in automatically after registration.
-     * - Regenerates the session to prevent fixation attacks.
-     * - Redirects the user to the cards page with a success message.
+     * ... (os teus comentários estão ótimos)
      */
     public function register(Request $request)
     {
-        // Validate registration input.
+        // 1. Validar (A tua validação está ótima)
         $request->validate([
-            'name' => 'required|string|max:250',
-            'email' => 'required|email|max:250|unique:users',
+            'name' => 'required|string|max:100', // <-- MUDANÇA (opcional): Alinhei com o teu SQL (varchar 100)
+            'email' => 'required|email|max:150|unique:users', // <-- MUDANÇA (opcional): Alinhei com o teu SQL (varchar 150)
             'password' => 'required|min:8|confirmed'
         ]);
 
-        // Create the new user.
-        User::create([
+        // 2. Criar o novo user
+        //    Duas mudanças aqui:
+        //    - Guardar o user na variável $user
+        //    - Usar a nossa coluna 'password_hash'
+        $user = User::create([ // <-- MUDANÇA 1
             'name' => $request->name,
             'email' => $request->email,
-            'password' => Hash::make($request->password)
+            'password_hash' => Hash::make($request->password) // <-- MUDANÇA 2: (de 'password' para 'password_hash')
         ]);
 
-        // Attempt login for the newly registered user.
-        $credentials = $request->only('email', 'password');
-        Auth::attempt($credentials);
+        // 3. Fazer login do user recém-criado
+        //    Auth::attempt() falharia. Usamos Auth::login().
+        Auth::login($user); // <-- MUDANÇA 3
 
-        // Regenerate session for security (protection against session fixation).
+        // 4. Regenerate session
         $request->session()->regenerate();
 
-        // Redirect to cards page with a success message.
-        return redirect()->route('cards.index')
+        // 5. Redirect para a home do Gatherly, não para 'cards'
+        return redirect('/') // <-- MUDANÇA 4
             ->withSuccess('You have successfully registered & logged in!');
     }
 }
