@@ -11,45 +11,32 @@ class UserEvent extends Model
     use HasFactory;
 
     /**
-     * A tabela da base de dados associada ao model.
-     *
      * @var string
      */
-    protected $table = 'userevent'; // 'userevent' em minúsculo
+    protected $table = 'userevent'; 
 
-    /**
-     * Temos 'joined_at' como o nosso 'created_at'.
-     */
     public $timestamps = true;
     const CREATED_AT = 'joined_at';
-    const UPDATED_AT = null; // Não temos 'updated_at'
+    const UPDATED_AT = null; 
 
-    /**
-     * Informa o Eloquent que a chave primária não é um 'id' auto-incrementado.
-     */
+
     public $incrementing = false;
 
     /**
-     * Define a chave primária composta.
-     *
      * @var array
      */
     protected $primaryKey = ['event_id', 'user_id'];
 
     /**
-     * Os atributos que são "mass assignable" (preenchimento em massa).
-     *
      * @var list<string>
      */
     protected $fillable = [
         'event_id',
         'user_id',
-        'status', // O teu ENUM
+        'status',
     ];
 
     /**
-     * Converte atributos para tipos de dados específicos.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -66,7 +53,7 @@ class UserEvent extends Model
     */
 
     /**
-     * Obtém o utilizador (attendee) desta entrada.
+     * Obtém o utilizador desta entrada.
      */
     public function user(): BelongsTo
     {

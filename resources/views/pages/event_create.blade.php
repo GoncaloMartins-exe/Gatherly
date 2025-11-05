@@ -6,7 +6,7 @@
     <section class="container">
         <h2>Criar Novo Evento</h2>
 
-        {{-- Mostrar Erros de Validação (se existirem) --}}
+        {{-- Mostrar Erros de Validação--}}
         @if ($errors->any())
             <div class="alert alert-danger">
                 <strong>Ups!</strong> Algo correu mal com o teu formulário.<br><br>
@@ -20,7 +20,7 @@
 
         {{-- O formulário aponta para a rota 'events.store' (POST) --}}
         <form method="POST" action="{{ route('events.store') }}">
-            @csrf  {{-- Token de segurança obrigatório do Laravel --}}
+            @csrf 
 
             {{-- Título --}}
             <label for="title">Título do Evento</label>
@@ -28,7 +28,7 @@
                 id="title"
                 name="title"
                 type="text"
-                value="{{ old('title') }}" {{-- old() preenche com o valor antigo se a validação falhar --}}
+                value="{{ old('title') }}"
                 required
             >
 
@@ -100,7 +100,7 @@
                 name="price"
                 type="number"
                 min="0"
-                step="0.01" {{-- Permite cêntimos --}}
+                step="0.01" 
                 value="{{ old('price', 0) }}"
                 required
             >

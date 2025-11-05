@@ -10,18 +10,16 @@ class HomeController extends Controller
 {
     /**
      * Mostra a página principal
-     *
-     * Vai buscar os eventos públicos e envia-os para a view.
      */
     public function index(): View
     {
         // 1. A Lógica da Base de Dados
-        $events = Event::where('visibility', 'public') // Apenas eventos públicos
-                     ->whereIn('status', ['scheduled', 'ongoing']) // Só os que ainda não acabaram
-                     ->orderBy('start_date', 'asc') // Ordenar pelos mais próximos
-                     ->get(); // Ir buscar os resultados
+        $events = Event::where('visibility', 'public') 
+                     ->whereIn('status', ['scheduled', 'ongoing']) 
+                     ->orderBy('start_date', 'asc') 
+                     ->get(); 
 
-        // 2. Devolver a View, passamos a variável view
+        // 2. Retorna a View
         return view('pages.home', [
             'events' => $events
         ]);

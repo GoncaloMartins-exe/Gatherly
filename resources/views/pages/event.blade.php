@@ -1,6 +1,5 @@
 @extends('layouts.app')
 
-{{-- O $event->title vem do Controller (compact('event')) --}}
 @section('title', $event->title . ' - Gatherly')
 
 @section('content')
@@ -34,7 +33,7 @@
             <strong>Visibilidade:</strong> {{ $event->visibility }}
         </p>
 
-        {{-- Secção de Comentários (A implementar) --}}
+        {{-- Secção de Comentários--}}
         <hr>
         <h3>Comentários (A implementar)</h3>
         <p>...</p>

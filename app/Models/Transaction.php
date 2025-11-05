@@ -11,33 +11,24 @@ class Transaction extends Model
     use HasFactory;
 
     /**
-     * A tabela da base de dados associada ao model.
-     *
      * @var string
      */
-    protected $table = 'transaction'; // 'transaction' em minúsculo
+    protected $table = 'transaction';
 
-    /**
-     * O teu schema tem 'created_at' como o timestamp de criação.
-     */
     public $timestamps = true;
     const CREATED_AT = 'created_at';
-    const UPDATED_AT = null; // Não temos 'updated_at'
+    const UPDATED_AT = null; 
 
     /**
-     * Os atributos que são "mass assignable" (preenchimento em massa).
-     *
      * @var list<string>
      */
     protected $fillable = [
         'ticket_id',
-        'payment_method', // O teu ENUM
-        'status',         // O teu ENUM
+        'payment_method', 
+        'status',         
     ];
 
     /**
-     * Converte atributos para tipos de dados específicos.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -54,10 +45,7 @@ class Transaction extends Model
     */
 
     /**
-     * Obtém o bilhete (Ticket) ao qual esta transação pertence.
-     *
-     * Define uma relação muitos-para-um:
-     * uma Transaction pertence a um Ticket.
+     * Obtém o Ticket ao qual esta transação pertence.
      */
     public function ticket(): BelongsTo
     {

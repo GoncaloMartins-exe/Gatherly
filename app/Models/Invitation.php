@@ -12,36 +12,25 @@ class Invitation extends Model
     use HasFactory;
 
     /**
-     * A tabela da base de dados associada ao model.
-     *
      * @var string
      */
-    protected $table = 'invitation'; // 'invitation' em minúsculo
+    protected $table = 'invitation';
 
-    /**
-     * Desativa os timestamps 'created_at' e 'updated_at' automáticos do Laravel.
-     * O teu schema tem 'sent_at' com um 'DEFAULT', que a BD tratará.
-     */
-    
     public $timestamps = true;
     const CREATED_AT = 'sent_at';
     const UPDATED_AT = null;
 
     /**
-     * Os atributos que são "mass assignable" (preenchimento em massa).
-     *
      * @var list<string>
      */
     protected $fillable = [
         'sender_id',
         'receiver_id',
         'event_id',
-        'status', // O teu ENUM
+        'status', 
     ];
 
     /**
-     * Converte atributos para tipos de dados específicos.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -58,10 +47,7 @@ class Invitation extends Model
     */
 
     /**
-     * Obtém o utilizador (sender) que enviou o convite.
-     *
-     * Define uma relação muitos-para-um:
-     * um Invitation é enviado por um User.
+     * Obtém o utilizador que enviou o convite
      */
     public function sender(): BelongsTo
     {
@@ -70,10 +56,7 @@ class Invitation extends Model
     }
 
     /**
-     * Obtém o utilizador (receiver) que recebeu o convite.
-     *
-     * Define uma relação muitos-para-um:
-     * um Invitation é recebido por um User.
+     * Obtém o utilizador que recebeu o convite.
      */
     public function receiver(): BelongsTo
     {
@@ -83,9 +66,6 @@ class Invitation extends Model
 
     /**
      * Obtém o evento para o qual o convite foi feito.
-     *
-     * Define uma relação muitos-para-um:
-     * um Invitation pertence a um Event.
      */
     public function event(): BelongsTo
     {

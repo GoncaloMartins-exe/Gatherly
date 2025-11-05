@@ -5,40 +5,31 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne; // Importar HasOne
+use Illuminate\Database\Eloquent\Relations\HasOne; 
 
 class Notification extends Model
 {
     use HasFactory;
 
     /**
-     * A tabela da base de dados associada ao model.
-     *
      * @var string
      */
-    protected $table = 'notification'; // 'notification' em minúsculo
+    protected $table = 'notification'; 
 
-    /**
-     * O teu schema tem 'created_at' como o timestamp de criação.
-     */
     public $timestamps = true;
     const CREATED_AT = 'created_at';
-    const UPDATED_AT = null; // Não temos 'updated_at'
+    const UPDATED_AT = null; 
 
     /**
-     * Os atributos que são "mass assignable" (preenchimento em massa).
-     *
      * @var list<string>
      */
     protected $fillable = [
         'user_id',
         'is_read',
-        'priority', // O teu ENUM
+        'priority', 
     ];
 
     /**
-     * Converte atributos para tipos de dados específicos.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -56,10 +47,7 @@ class Notification extends Model
     */
 
     /**
-     * Obtém o utilizador (recetor) a quem esta notificação pertence.
-     *
-     * Define uma relação muitos-para-um:
-     * uma Notification pertence a um User.
+     * Obtém o utilizador a quem esta notificação pertence.
      */
     public function user(): BelongsTo
     {
@@ -67,10 +55,7 @@ class Notification extends Model
     }
 
     /**
-     * Obtém os detalhes específicos (UpdateNotification) desta notificação.
-     *
-     * Define uma relação um-para-um:
-     * uma Notification tem exatamente um UpdateNotification.
+     * Obtém os UpdateNotification desta notificação.
      */
     public function details(): HasOne
     {

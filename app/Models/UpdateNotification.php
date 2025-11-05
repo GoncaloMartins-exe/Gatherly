@@ -11,25 +11,18 @@ class UpdateNotification extends Model
     use HasFactory;
 
     /**
-     * A tabela da base de dados associada ao model.
-     *
      * @var string
      */
-    protected $table = 'updatenotification'; // 'updatenotification' em minúsculo
+    protected $table = 'updatenotification';
+
+    public $timestamps = false; 
 
     /**
-     * O teu schema não tem timestamps para esta tabela.
-     */
-    public $timestamps = false; // Regra de Ouro #1
-
-    /**
-     * Os atributos que são "mass assignable" (preenchimento em massa).
-     *
      * @var list<string>
      */
     protected $fillable = [
         'notification_id',
-        'type', // O teu ENUM
+        'type', 
         'message',
         'event_id',
         'poll_id',
@@ -44,19 +37,15 @@ class UpdateNotification extends Model
     */
 
     /**
-     * Obtém a notificação (Notification) base à qual estes detalhes pertencem.
-     *
-     * Define uma relação muitos-para-um:
-     * um UpdateNotification pertence a uma Notification.
+     * Obtém a notificação base à qual estes detalhes pertencem.
      */
     public function notification(): BelongsTo
     {
-        // Este Model ('UpdateNotification') tem a chave estrangeira 'notification_id'
         return $this->belongsTo(Notification::class, 'notification_id');
     }
 
     /**
-     * Obtém o evento (se for uma notificação de evento).
+     * Obtém o evento 
      */
     public function event(): BelongsTo
     {
@@ -64,7 +53,7 @@ class UpdateNotification extends Model
     }
 
     /**
-     * Obtém a poll (se for uma notificação de poll).
+     * Obtém a poll 
      */
     public function poll(): BelongsTo
     {
@@ -72,7 +61,7 @@ class UpdateNotification extends Model
     }
 
     /**
-     * Obtém o comentário (se for uma notificação de comentário).
+     * Obtém o comentário 
      */
     public function comment(): BelongsTo
     {
@@ -80,7 +69,7 @@ class UpdateNotification extends Model
     }
 
     /**
-     * Obtém o convite (se for uma notificação de convite).
+     * Obtém o convite 
      */
     public function invitation(): BelongsTo
     {

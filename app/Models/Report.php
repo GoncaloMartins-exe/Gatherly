@@ -11,35 +11,26 @@ class Report extends Model
     use HasFactory;
 
     /**
-     * A tabela da base de dados associada ao model.
-     *
      * @var string
      */
-    protected $table = 'report'; // 'report' em minúsculo
+    protected $table = 'report'; 
 
-    /**
-     * O teu schema tem 'created_at' como o timestamp de criação.
-     */
     public $timestamps = true;
     const CREATED_AT = 'created_at';
-    const UPDATED_AT = null; // Não temos 'updated_at'
+    const UPDATED_AT = null; 
 
     /**
-     * Os atributos que são "mass assignable" (preenchimento em massa).
-     *
      * @var list<string>
      */
     protected $fillable = [
         'event_id',
         'reporter_user_id',
-        'reason', // O teu ENUM
+        'reason', 
         'details',
-        'status', // O teu ENUM
+        'status', 
     ];
 
     /**
-     * Converte atributos para tipos de dados específicos.
-     *
      * @return array<string, string>
      */
     protected function casts(): array
@@ -57,8 +48,6 @@ class Report extends Model
 
     /**
      * Obtém o evento que foi reportado.
-     *
-     * Define uma relação muitos-para-um.
      */
     public function event(): BelongsTo
     {
@@ -66,9 +55,7 @@ class Report extends Model
     }
 
     /**
-     * Obtém o utilizador (reporter) que fez o report.
-     *
-     * Define uma relação muitos-para-um.
+     * Obtém o utilizador que fez o report.
      */
     public function reporter(): BelongsTo
     {

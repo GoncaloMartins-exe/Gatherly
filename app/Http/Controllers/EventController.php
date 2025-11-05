@@ -12,8 +12,6 @@ use Illuminate\Support\Facades\Gate;
 class EventController extends Controller
 {
     /**
-     * Mostra a página de detalhes de um evento específico.
-     *
      * @param  int  $id 
      * @return View
      */
@@ -22,7 +20,7 @@ class EventController extends Controller
         // 1. Procurar o evento pelo ID.
         $event = Event::findOrFail($id);
 
-        // 2. (A implementar futuramente - Secção 7: Policies)
+        // 2. (A implementar futuramente - policies, BRs)
 
         // 3. Devolver a View com os dados do evento.
         return view('pages.event', compact('event'));
@@ -36,7 +34,7 @@ class EventController extends Controller
         // 1. Verificar se o utilizador PODE criar
         Gate::authorize('create', Event::class);
 
-        // 2. Apenas mostrar a view (que vamos criar)
+        // 2. Apenas mostrar a view
         return view('pages.event_create');
     }
 
@@ -55,7 +53,7 @@ class EventController extends Controller
             'start_date' => 'required|date|after:now',
             'end_date' => 'required|date|after_or_equal:start_date',
             'location' => 'required|string|max:100',
-            'visibility' => 'required|in:public,private', // 'in' verifica se o valor é um dos ENUMs
+            'visibility' => 'required|in:public,private',
             'capacity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
         ]);
@@ -70,11 +68,11 @@ class EventController extends Controller
             'visibility' => $validated['visibility'],
             'capacity' => $validated['capacity'],
             'price' => $validated['price'],
-            'creator_id' => Auth::id(), // Associar o evento ao utilizador logado
-            'status' => 'scheduled', // Definir um status default
+            'creator_id' => Auth::id(), 
+            'status' => 'scheduled', 
         ]);
 
-        // 4. Redirecionar para a página do evento recém-criado
+        // 4. Redirecionar para a página do evento criado
         return redirect()->route('events.show', ['id' => $event->id])
                          ->with('success', 'Evento criado com sucesso!');
     }
