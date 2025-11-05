@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable; // Importante para o Login
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
@@ -124,5 +125,88 @@ class User extends Authenticatable
     public function invitationsReceived(): HasMany
     {
         return $this->hasMany(Invitation::class, 'receiver_id');
+    }
+
+    /**
+     * Obtém todos os papéis (Roles) deste utilizador.
+     *
+     * Define uma relação muitos-para-muitos (Many-to-Many).
+     */
+    public function roles(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Role::class,     // O Model relacionado
+            'userrole',      // O nome da tabela pivot
+            'user_id',       // A chave estrangeira deste Model (User) na pivot
+            'role_id'        // A chave estrangeira do Model (Role) na pivot
+        );
+    }
+
+    /**
+     * Obtém todas as opções de poll (PollOptions) em que este utilizador votou.
+     *
+     * Define uma relação muitos-para-muitos (Many-to-Many).
+     * 'withTimestamps' é usado se a pivot tem timestamps (a 'vote' tem 'voted_at').
+     */
+    public function votedOptions(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            PollOption::class, // O Model relacionado
+            'vote',            // O nome da tabela pivot
+            'user_id',         // A chave estrangeira deste Model (User) na pivot
+            'option_id'        // A chave estrangeira do Model (PollOption) na pivot
+        )->withTimestamps('voted_at'); // Informa o Laravel sobre o 'voted_at'
+    }
+
+    /**
+     * Obtém todos os eventos (Events) aos quais este utilizador 'pertence' (attendee).
+     *
+     * Define uma relação muitos-para-muitos (Many-to-Many).
+     * A tabela 'userevent' é a pivot.
+     */
+    public function attendedEvents(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Event::class,      // O Model relacionado
+            'userevent',       // O nome da tabela pivot
+            'user_id',         // A chave estrangeira deste Model (User) na pivot
+            'event_id'         // A chave estrangeira do Model (Event) na pivot
+        )
+        ->withPivot('status') // Diz ao Laravel para também ir buscar a coluna 'status'
+        ->withTimestamps('joined_at'); // Diz ao Laravel para ir buscar o 'joined_at'
+    }
+
+    /**
+     * Obtém todos os bilhetes (Tickets) que este utilizador comprou.
+     *
+     * Define uma relação um-para-muitos.
+     */
+    public function tickets(): HasMany
+    {
+        // O Model 'Ticket' tem a chave estrangeira 'user_id'
+        return $this->hasMany(Ticket::class, 'user_id');
+    }
+
+    /**
+     * Obtém todos os reports (Reports) que este utilizador fez.
+     *
+     * Define uma relação um-para-muitos.
+     */
+    public function reportsMade(): HasMany
+    {
+        // O Model 'Report' tem a chave estrangeira 'reporter_user_id'
+        return $this->hasMany(Report::class, 'reporter_user_id');
+    }
+
+    /**
+     * Obtém todas as notificações (Notifications) deste utilizador.
+     *
+     * Define uma relação um-para-muitos.
+     */
+    public function notifications(): HasMany
+    {
+        // O Model 'Notification' tem a chave estrangeira 'user_id'
+        // Ordena por 'created_at' descendente para mostrar as mais recentes primeiro.
+        return $this->hasMany(Notification::class, 'user_id')->orderBy('created_at', 'DESC');
     }
 }

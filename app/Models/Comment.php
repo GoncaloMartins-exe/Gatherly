@@ -22,7 +22,9 @@ class Comment extends Model
      * Desativa os timestamps 'created_at' e 'updated_at' automáticos do Laravel.
      * O teu schema tem 'created_at' com um 'DEFAULT', que a BD tratará.
      */
-    public $timestamps = false;
+    public $timestamps = true;
+    const CREATED_AT = 'created_at';
+    const UPDATED_AT = null;
 
     /**
      * Os atributos que são "mass assignable" (preenchimento em massa).
