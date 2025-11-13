@@ -76,4 +76,19 @@ class EventController extends Controller
         return redirect()->route('events.show', ['id' => $event->id])
                          ->with('success', 'Evento criado com sucesso!');
     }
+
+    /**
+     * Elimina um evento (apenas para admins)
+     */
+    public function destroy($id): RedirectResponse
+    {
+        $event = Event::findOrFail($id);
+        // 1. Pede uma verificação para confirmar a ação (talvez mais tarde tem de se colocar a passe do user)
+        Gate::authorize('delete', $event);
+
+        $event->delete();
+
+        return redirect()->route('home')->with('success', 'Evento eliminado com sucesso!');
+    }
+
 }

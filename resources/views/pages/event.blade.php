@@ -79,6 +79,17 @@
                     <div class="d-grid mt-4">
                         <a href="#" class="btn btn-primary btn-lg">(A implementar: Juntar-se)</a>
                     </div>
+
+                    {{-- Botão de Eliminar (apenas admins) --}}
+                    @can('delete', $event)
+                        <div class="d-grid mt-2">
+                            <form action="{{ route('events.destroy', ['id' => $event->id]) }}" method="POST" onsubmit="return confirm('Tens a certeza que queres eliminar este evento?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-danger btn-lg">Eliminar Evento</button>
+                            </form>
+                        </div>
+                    @endcan
                 </div>
             </div>
             

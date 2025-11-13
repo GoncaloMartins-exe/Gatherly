@@ -32,7 +32,7 @@ class EventPolicy
 
     public function delete(User $user, Event $event): bool
     {
-        return false;
+        return $user->roles->contains('name', 'admin');
     }
 
     public function restore(User $user, Event $event): bool

@@ -56,3 +56,5 @@ Route::post('/events', [EventController::class, 'store'])
 Route::get('/events/{id}', [EventController::class, 'show'])
      ->name('events.show'); 
 
+Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
+Route::delete('/events/{id}', [EventController::class, 'destroy'])->name('events.destroy')->middleware('auth');
