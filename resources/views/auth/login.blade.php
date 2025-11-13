@@ -1,54 +1,94 @@
 @extends('layouts.app')
 
+@section('title', 'Login - Gatherly')
+
 @section('content')
-<form method="POST" action="{{ route('login') }}">
-    @csrf
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        
+        <div class="card shadow-sm border-0">
+            <div class="card-body p-4">
 
-    <label for="email">E-mail</label>
-    <input
-        id="email"
-        name="email"
-        type="email"
-        value="{{ old('email') }}"
-        required
-        autofocus
-        inputmode="email"
-        autocomplete="email"
-    >
-    @error('email')
-        <span id="email-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+                <h2 class="card-title text-center mb-4">Login</h2>
 
-    <label for="password" >Password</label>
-    <input
-        id="password"
-        name="password"
-        type="password"
-        required
-        autocomplete="current-password"
-    >
-    @error('password')
-        <span id="password-error" class="error" role="alert">
-            {{ $message }}
-        </span>
-    @enderror
+                {{-- Mensagens de Sucesso --}}
+                @if (session('success'))
+                    <div class="alert alert-success" role="alert">
+                        {{ session('success') }}
+                    </div>
+                @endif
+                @if (session('status'))
+                    <div class="alert alert-success" role="alert">
+                        {{ session('status') }}
+                    </div>
+                @endif
 
-    <label>
-        <input type="checkbox" name="remember" value="1" @checked(old('remember'))>
-        Remember me
-    </label>
+                <form method="POST" action="{{ route('login') }}">
+                    @csrf
 
-    <button type="submit">Login</button>
-    <a class="button button-outline" href="{{ route('register') }}">Register</a>
+                    {{-- Grupo: Email --}}
+                    <div class="mb-3">
+                        <label for="email" class="form-label">E-mail</label>
+                        <input
+                            id="email"
+                            name="email"
+                            type="email"
+                            class="form-control @error('email') is-invalid @enderror"
+                            value="{{ old('email') }}"
+                            required
+                            autofocus
+                            autocomplete="email"
+                        >
+                        @error('email')
+                            <div class="invalid-feedback" role="alert">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
 
-    @if (session('success'))
-        <p class="success" role="status">{{ session('success') }}</p>
-    @endif
+                    {{-- Grupo: Password --}}
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            class="form-control @error('password') is-invalid @enderror"
+                            required
+                            autocomplete="current-password"
+                        >
+                        @error('password')
+                            <div class="invalid-feedback" role="alert">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
 
-    @if (session('status'))
-        <p class="success" role="status">{{ session('status') }}</p>
-    @endif
-</form>
+                    {{-- Grupo: Remember Me  --}}
+                    <div class="form-check mb-3">
+                        <input 
+                            class="form-check-input" 
+                            type="checkbox" 
+                            name="remember" 
+                            id="remember" 
+                            @checked(old('remember'))
+                        >
+                        <label class="form-check-label" for="remember">
+                            Lembrar-me
+                        </label>
+                    </div>
+
+                    {{-- Botões --}}
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">Login</button>
+                        <a class="btn btn-outline-secondary" href="{{ route('register') }}">
+                            Ainda não tens conta? Regista-te
+                        </a>
+                    </div>
+                    
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection

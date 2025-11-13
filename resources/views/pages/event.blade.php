@@ -1,42 +1,87 @@
 @extends('layouts.app')
 
+{{-- O $event->title vem do Controller --}}
 @section('title', $event->title . ' - Gatherly')
 
 @section('content')
-    <section class="container">
-        
-        {{-- Título do Evento --}}
-        <h2>{{ $event->title }}</h2>
 
-        {{-- Informações do Evento  --}}
-        <p>
-            <strong>Quando:</strong> {{ $event->start_date->format('d/m/Y H:i') }}
-            até {{ $event->end_date->format('d/m/Y H:i') }}
-        </p>
-        <p>
-            <strong>Onde:</strong> {{ $event->location }}
-        </p>
-        
-        <hr>
+    {{-- Mensagem de Sucesso  --}}
+    @if (session('success'))
+        <div class="alert alert-success" role="alert">
+            {{ session('success') }}
+        </div>
+    @endif
 
-        {{-- Descrição do Evento --}}
-        <h3>Descrição</h3>
-        <p>{{ $event->description }}</p>
+    <div class="row g-4"> 
 
-        <hr>
 
-        {{-- Detalhes --}}
-        <p>
-            <strong>Organizado por:</strong> {{ $event->creator->name ?? 'Utilizador Desconhecido' }} <br>
-            <strong>Capacidade:</strong> {{ $event->capacity }} pessoas <br>
-            <strong>Preço:</strong> {{ $event->price > 0 ? $event->price . ' €' : 'Gratuito' }} <br>
-            <strong>Visibilidade:</strong> {{ $event->visibility }}
-        </p>
+        {{-- COLUNA ESQUERDA (Principal) --}}
+        <div class="col-lg-8">
+            
+            {{-- Título do Evento --}}
+            <h2 class="mb-3">{{ $event->title }}</h2>
 
-        {{-- Secção de Comentários--}}
-        <hr>
-        <h3>Comentários (A implementar)</h3>
-        <p>...</p>
+            {{-- Card da Descrição --}}
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h5 class="card-title">Descrição</h5>
+                    <p class="card-text" style="white-space: pre-wrap;">{{ $event->description }}</p>
+                </div>
+            </div>
 
-    </section>
+            {{-- Card dos Comentários --}}
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title">Comentários (A implementar)</h5>
+                    <p class="card-text">...</p>
+                </div>
+            </div>
+
+        </div>
+
+
+        {{-- COLUNA DIREITA (Sidebar)  --}}
+        <div class="col-lg-4">
+            
+            {{-- Card de Detalhes --}}
+            <div class="card shadow-sm border-0 sticky-top" style="top: 2rem;">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-3">Detalhes do Evento</h5>
+                    
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <strong>Organizador:</strong>
+                            <span>{{ $event->creator->name ?? 'N/A' }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <strong>Preço:</strong>
+                            <span>{{ $event->price > 0 ? $event->price . ' €' : 'Gratuito' }}</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <strong>Capacidade:</strong>
+                            <span>{{ $event->capacity }} pessoas</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between px-0">
+                            <strong>Visibilidade:</strong>
+                            <span class="text-capitalize">{{ $event->visibility }}</span>
+                        </li>
+                    </ul>
+
+                    <hr class="my-3">
+
+                    <h6 class="text-muted">Quando</h6>
+                    <p class="mb-2">{{ $event->start_date->format('d/m/Y, \à\s H:i') }}</p>
+
+                    <h6 class="text-muted">Onde</h6>
+                    <p>{{ $event->location }}</p>
+
+                    {{-- Botão de Ação --}}
+                    <div class="d-grid mt-4">
+                        <a href="#" class="btn btn-primary btn-lg">(A implementar: Juntar-se)</a>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
 @endsection
