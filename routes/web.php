@@ -7,16 +7,22 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ProfileController;
 
 
-// 2. DEFINIR A NOSSA PÁGINA PRINCIPAL
+// DEFINIR A NOSSA PÁGINA PRINCIPAL
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// 3. MANTER AS ROTAS DE AUTENTICAÇÃO 
+// ROTAS DE AUTENTICAÇÃO 
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
-    Route::post('/login', 'authenticate'); // Corresponde ao nosso método authenticate()
+    Route::post('/login', 'authenticate'); 
 });
+
+// Rota para mostar a página de perfil do utilizador
+Route::get('/profile', [ProfileController::class, 'show'])
+     ->middleware('auth') // <-- SÓ UTILIZADORES AUTENTICADOS
+     ->name('profile.show'); 
 
 Route::controller(LogoutController::class)->group(function () {
     Route::get('/logout', 'logout')->name('logout');
@@ -24,7 +30,7 @@ Route::controller(LogoutController::class)->group(function () {
 
 Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
-    Route::post('/register', 'register'); // Corresponde ao nosso método register()
+    Route::post('/register', 'register'); 
 });
 
 // Rota para MOSTRAR O FORMULÁRIO de criação (GET)

@@ -7,42 +7,26 @@
 
         <h2>Bem-vindo ao Gatherly!</h2>
         @guest
-            <p>Por favor, faz <a href="{{ route('login') }}">Login</a> ou <a href="{{ route('register') }}">Regista-te</a> para criar e gerir os teus eventos.</p>
+            <p>Por favor, faz <a href="{{ route('login') }}">Login</a> ou <a href="{{ route('register') }}">Regista-te</a> para
+                criar e gerir os teus eventos.</p>
         @endguest
 
         <hr>
 
         <h3>Eventos Públicos Agendados</h3>
 
-        <div class="event-list">
-
+        <div class="row g-3">
             @forelse ($events as $event)
 
-                <article class="event-card">
-
-                    <h4>
-                        <a href="{{ route('events.show', $event->id) }}">
-                            {{ $event->title }}
-                        </a>
-                    </h4>
-
-                    <p>
-                        <strong>Data:</strong> {{ $event->start_date->format('d/m/Y H:i') }}
-                    </p>
-                    <p>
-                        <strong>Local:</strong> {{ $event->location }}
-                    </p>
-
-                    <a class="button button-outline" href="{{ route('events.show', $event->id) }}">
-                        Ver Detalhes
-                    </a>
-                </article>
+                <div class="col-12 col-md-6 col-lg-4">
+                    <x-event_card :event="$event" />
+                </div> 
 
             @empty
-                <p>De momento, não existem eventos públicos agendados.</p>
+                <div class="col-12">
+                    <p>De momento, não existem eventos públicos agendados.</p>
+                </div>
             @endforelse
-
-        </div>
-
+        </div> 
     </section>
 @endsection
