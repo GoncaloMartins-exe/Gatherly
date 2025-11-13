@@ -5,6 +5,12 @@
 @section('content')
     <section class="container profile-page">
 
+        @if (session('success'))
+            <div class="alert alert-success" role="alert">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <header class="profile-header">
             {{-- Imagem de Perfil --}}
             <img 
@@ -21,7 +27,7 @@
                 <p>Membro desde {{ $user->created_at->format('d/m/Y') }}</p>
 
                 
-                <p><em>(O botão "Editar Perfil" aparecerá aqui)</em></p>
+                <a href="{{ route('profile.edit') }}" class="btn btn-secondary">Editar Perfil</a>
             </div>
         </header>
 

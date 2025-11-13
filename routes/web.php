@@ -24,6 +24,16 @@ Route::get('/profile', [ProfileController::class, 'show'])
      ->middleware('auth') // <-- SÓ UTILIZADORES AUTENTICADOS
      ->name('profile.show'); 
 
+// Rota para MOSTRAR O FORMULÁRIO de edição perfil
+Route::get('/profile/edit', [ProfileController::class, 'edit'])
+     ->middleware('auth')
+     ->name('profile.edit'); 
+
+// Rota para GUARDAR as alterações perfil
+Route::patch('/profile', [ProfileController::class, 'update'])
+     ->middleware('auth')
+     ->name('profile.update');
+
 Route::controller(LogoutController::class)->group(function () {
     Route::get('/logout', 'logout')->name('logout');
 });

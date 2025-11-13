@@ -8,7 +8,7 @@
         {{-- Título do Evento --}}
         <h2>{{ $event->title }}</h2>
 
-        {{-- Informações do Evento (Datas, Localização) --}}
+        {{-- Informações do Evento  --}}
         <p>
             <strong>Quando:</strong> {{ $event->start_date->format('d/m/Y H:i') }}
             até {{ $event->end_date->format('d/m/Y H:i') }}
@@ -25,7 +25,7 @@
 
         <hr>
 
-        {{-- Detalhes (Criador, Preço, etc.) --}}
+        {{-- Detalhes --}}
         <p>
             <strong>Organizado por:</strong> {{ $event->creator->name ?? 'Utilizador Desconhecido' }} <br>
             <strong>Capacidade:</strong> {{ $event->capacity }} pessoas <br>
