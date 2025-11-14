@@ -8,6 +8,7 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PollController;
 
 
 // DEFINIR A NOSSA PÁGINA PRINCIPAL
@@ -58,3 +59,7 @@ Route::get('/events/{id}', [EventController::class, 'show'])
 
 Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
 Route::delete('/events/{id}', [EventController::class, 'destroy'])->name('events.destroy')->middleware('auth');
+
+Route::post('/events/{id}/poll', [PollController::class, 'store'])
+    ->middleware('auth')
+    ->name('poll.store');

@@ -12,6 +12,35 @@
         </div>
     @endif
 
+    
+    @if(Auth::id() == $event->creator_id)
+        <form action="{{ route('poll.store', $event->id) }}" method="POST">
+            @csrf
+            <h3>Create a Poll</h3>
+
+            <label>Poll Question:</label>
+            <input type="text" name="content" required>
+
+            <label>Options (at least 2):</label>
+            <input type="text" name="options[]" required>
+            <input type="text" name="options[]" required>
+
+            <button type="button" onclick="addOption()">Add Option</button>
+
+            <div id="extra-options"></div>
+
+            <button type="submit">Create Poll</button>
+        </form>
+
+        <script>
+            function addOption() {
+                const div = document.getElementById('extra-options');
+                div.innerHTML += '<input type="text" name="options[]" required>';
+            }
+        </script>
+    @endif
+
+
     <div class="row g-4"> 
 
 
