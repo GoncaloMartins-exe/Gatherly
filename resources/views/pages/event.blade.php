@@ -13,38 +13,6 @@
     @endif
 
 
-    @if(Auth::id() == $event->creator_id)
-        <div id="createPollForm" class="mt-5">
-
-            <form action="{{ route('poll.store', $event->id) }}" method="POST">
-                @csrf
-                <h3>Criar Enquete</h3>
-
-                <label>Pergunta:</label>
-                <input class="form-control mb-2" type="text" name="content" required>
-
-                <label>Opções (mínimo 2):</label>
-                <input class="form-control mb-2" type="text" name="options[]" required>
-                <input class="form-control mb-2" type="text" name="options[]" required>
-
-                <button type="button" class="btn btn-secondary mb-3" onclick="addOption()">Adicionar Opção</button>
-
-                <div id="extra-options"></div>
-
-                <button type="submit" class="btn btn-success mt-3">Criar Enquete</button>
-            </form>
-
-            <script>
-                function addOption() {
-                    const div = document.getElementById('extra-options');
-                    div.innerHTML += '<input class="form-control mb-2" type="text" name="options[]" required>';
-                }
-            </script>
-
-        </div>
-    @endif
-
-
     <div class="row g-4"> 
 
 
@@ -113,11 +81,15 @@
                         <a href="#" class="btn btn-primary btn-lg">(A implementar: Juntar-se)</a>
                     </div>
 
+                    {{-- Botão de Criação de Enquete --}}
                     @if(Auth::id() == $event->creator_id)
                         <div class="d-grid mt-3">
-                            <a href="#createPollForm" class="btn btn-warning btn-lg">Criar Enquete</a>
+                            <button class="btn btn-warning btn-lg" data-bs-toggle="modal" data-bs-target="#createPollModal">
+                                Criar Enquete
+                            </button>
                         </div>
                     @endif
+
 
                     {{-- Botão de Eliminar (apenas admins) --}}
                     @can('delete', $event)
@@ -134,4 +106,90 @@
             
         </div>
     </div>
+
+    @if(Auth::id() == $event->creator_id)
+        <!-- Modal -->
+        <div class="modal fade" id="createPollModal" tabindex="-1" aria-labelledby="createPollModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="createPollModalLabel">Criar Enquete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="pollForm" action="{{ route('poll.store', $event->id) }}" method="POST">
+                @csrf
+
+                <label class="form-label">Pergunta:</label>
+                <input class="form-control mb-3" type="text" name="content" required>
+
+                <label class="form-label">Opções (mínimo 2):</label>
+
+                <div id="options-container">
+                    <div class="input-group mb-2">
+                    <input class="form-control" type="text" name="options[]" required>
+                    <button type="button" class="btn btn-danger remove-option">X</button>
+                    </div>
+                    <div class="input-group mb-2">
+                    <input class="form-control" type="text" name="options[]" required>
+                    <button type="button" class="btn btn-danger remove-option">X</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-secondary mt-2" onclick="addOption()">Adicionar Opção</button>
+
+                <div class="mt-4 text-end">
+                    <button type="submit" class="btn btn-success">Criar Enquete</button>
+                </div>
+
+                </form>
+
+            </div>
+
+            </div>
+        </div>
+        </div>
+
+        <script>
+            function addOption() {
+                const container = document.getElementById('options-container');
+
+                const div = document.createElement('div');
+                div.classList.add('input-group', 'mb-2');
+                div.innerHTML = `
+                    <input class="form-control" type="text" name="options[]" required>
+                    <button type="button" class="btn btn-danger remove-option">X</button>
+                `;
+                container.appendChild(div);
+            }
+
+            // Remove option dynamically
+            document.addEventListener('click', function(e) {
+                if(e.target.classList.contains('remove-option')) {
+                    const container = document.getElementById('options-container');
+                    // Only remove if more than 2 options exist
+                    if(container.querySelectorAll('.input-group').length > 2){
+                        e.target.parentElement.remove();
+                    } else {
+                        alert('A enquete precisa ter pelo menos 2 opções.');
+                    }
+                }
+            });
+
+            // Validate form before submit
+            document.getElementById('pollForm').addEventListener('submit', function(e){
+                const inputs = document.querySelectorAll('#options-container input');
+                const filled = Array.from(inputs).filter(input => input.value.trim() !== '');
+                if(filled.length < 2){
+                    e.preventDefault();
+                    alert('Por favor, insira pelo menos 2 opções não vazias.');
+                }
+            });
+        </script>
+    @endif
+
+
 @endsection
