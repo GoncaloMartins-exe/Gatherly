@@ -12,32 +12,36 @@
         </div>
     @endif
 
-    
+
     @if(Auth::id() == $event->creator_id)
-        <form action="{{ route('poll.store', $event->id) }}" method="POST">
-            @csrf
-            <h3>Create a Poll</h3>
+        <div id="createPollForm" class="mt-5">
 
-            <label>Poll Question:</label>
-            <input type="text" name="content" required>
+            <form action="{{ route('poll.store', $event->id) }}" method="POST">
+                @csrf
+                <h3>Criar Enquete</h3>
 
-            <label>Options (at least 2):</label>
-            <input type="text" name="options[]" required>
-            <input type="text" name="options[]" required>
+                <label>Pergunta:</label>
+                <input class="form-control mb-2" type="text" name="content" required>
 
-            <button type="button" onclick="addOption()">Add Option</button>
+                <label>Opções (mínimo 2):</label>
+                <input class="form-control mb-2" type="text" name="options[]" required>
+                <input class="form-control mb-2" type="text" name="options[]" required>
 
-            <div id="extra-options"></div>
+                <button type="button" class="btn btn-secondary mb-3" onclick="addOption()">Adicionar Opção</button>
 
-            <button type="submit">Create Poll</button>
-        </form>
+                <div id="extra-options"></div>
 
-        <script>
-            function addOption() {
-                const div = document.getElementById('extra-options');
-                div.innerHTML += '<input type="text" name="options[]" required>';
-            }
-        </script>
+                <button type="submit" class="btn btn-success mt-3">Criar Enquete</button>
+            </form>
+
+            <script>
+                function addOption() {
+                    const div = document.getElementById('extra-options');
+                    div.innerHTML += '<input class="form-control mb-2" type="text" name="options[]" required>';
+                }
+            </script>
+
+        </div>
     @endif
 
 
@@ -108,6 +112,12 @@
                     <div class="d-grid mt-4">
                         <a href="#" class="btn btn-primary btn-lg">(A implementar: Juntar-se)</a>
                     </div>
+
+                    @if(Auth::id() == $event->creator_id)
+                        <div class="d-grid mt-3">
+                            <a href="#createPollForm" class="btn btn-warning btn-lg">Criar Enquete</a>
+                        </div>
+                    @endif
 
                     {{-- Botão de Eliminar (apenas admins) --}}
                     @can('delete', $event)
