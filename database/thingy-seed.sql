@@ -479,11 +479,11 @@ INSERT INTO Category (name, description) VALUES
 INSERT INTO Role (name) VALUES ('user'), ('admin');
 
 INSERT INTO Users (name, email, password_hash, bio, profile_picture) VALUES
-('Alice Admin', 'alice@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Sou a administradora.', 'http://path.to/alice.png'),
-('Bob Creator', 'bob@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Gosto de tecnologia e criar eventos.', 'http://path.to/bob.png'),
-('Carol Musician', 'carol@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Criadora de eventos de música.', 'http://path.to/carol.png'),
-('David Attendee', 'david@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Estou sempre pronto para um evento.', 'http://path.to/david.png'),
-('Eve Tester', 'eve@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'A participar em tudo.', 'http://path.to/eve.png');
+('Alice Admin', 'alice@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Sou a administradora.', NULL),
+('Bob Creator', 'bob@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Gosto de tecnologia e criar eventos.', NULL),
+('Carol Musician', 'carol@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Criadora de eventos de música.', NULL),
+('David Attendee', 'david@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Estou sempre pronto para um evento.', NULL),
+('Eve Tester', 'eve@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'A participar em tudo.', NULL);
 
 INSERT INTO UserRole (user_id, role_id) VALUES
 (1, 2),
