@@ -46,10 +46,53 @@
                     </div>
 
                     <hr class="my-4">
+                    <div class="d-flex align-items-center justify-content-end gap-2">
+
+                        <button class="btn btn-sm"
+                                style="background: transparent; border: none; transition: background 0.2s;"
+                                onmouseover="this.style.background='#e0e0e0'"
+                                onmouseout="this.style.background='transparent'">
+                            Cancelar
+                        </button>
+
+                        <button id="comentarBtn"
+                                class="btn btn-sm"
+                                disabled
+                                style="background: #ccc; color: white; transition: background 0.2s;">
+                            Comentar
+                        </button>
+
+                    </div>
                 </div>
             </div>
 
         </div>
+
+        <script>
+            const textarea = document.querySelector('.card-body textarea');
+            const btn = document.getElementById('comentarBtn');
+
+            textarea.addEventListener('input', () => {
+                const hasText = textarea.value.trim().length > 0;
+
+                if (hasText) {
+                    btn.disabled = false;
+                    btn.style.background = '#007bff';
+                    btn.style.cursor = 'pointer';
+
+                    btn.onmouseover = () => btn.style.background = '#339dff';
+                    btn.onmouseout  = () => btn.style.background = '#007bff';
+
+                } else {
+                    btn.disabled = true;
+                    btn.style.background = '#ccc';
+                    btn.style.cursor = 'not-allowed';
+
+                    btn.onmouseover = null;
+                    btn.onmouseout  = null;
+                }
+            });
+        </script>
 
 
         {{-- COLUNA DIREITA (Sidebar)  --}}
