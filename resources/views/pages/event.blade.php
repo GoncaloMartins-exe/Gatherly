@@ -34,14 +34,17 @@
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
                     <h5 class="card-title">Comentários</h5>
-                    <a href="{{ route('profile.show') }}" class="nav-link d-flex align-items-center profile-link"
-                        style="text-decoration: none;">
+                    <div class="d-flex align-items-center">
                         <img class="rounded-circle ms-2"
                             src="{{ Auth::user()->profile_picture ?? 'https://placehold.co/40x40/666/fff?text=' . strtoupper(substr(Auth::user()->name, 0, 1)) }}"
-                                width="30" height="30" style="object-fit: cover;">
-                        <textarea class="form-control" placeholder="Adicione um comentário" rows="1" style="border: none; box-shadow: none; outline: none; resize: none;"></textarea>
-                    </a>
-                    
+                            width="30" height="30" style="object-fit: cover;">
+
+                        <textarea class="form-control ms-2" 
+                                placeholder="Adicione um comentário" 
+                                rows="1"
+                                style="border: none; box-shadow: none; outline: none; resize: none;"></textarea>
+                    </div>
+
                     <hr class="my-4">
                 </div>
             </div>
