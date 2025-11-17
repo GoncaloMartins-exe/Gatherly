@@ -114,7 +114,7 @@
             <div class="modal-content">
 
             <div class="modal-header">
-                <h5 class="modal-title" id="createPollModalLabel">Criar Enquete</h5>
+                <h5 class="modal-title" id="createPollModalLabel">Criar Votação</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
 
@@ -142,7 +142,7 @@
                 <button type="button" class="btn btn-secondary mt-2" onclick="addOption()">Adicionar Opção</button>
 
                 <div class="mt-4 text-end">
-                    <button type="submit" class="btn btn-success">Criar Enquete</button>
+                    <button type="submit" class="btn btn-success">Criar Votação</button>
                 </div>
 
                 </form>
@@ -174,7 +174,7 @@
                     if(container.querySelectorAll('.input-group').length > 2){
                         e.target.parentElement.remove();
                     } else {
-                        alert('A enquete precisa ter pelo menos 2 opções.');
+                        alert('A Votação precisa ter pelo menos 2 opções.');
                     }
                 }
             });
