@@ -21,7 +21,7 @@ class EventController extends Controller
         $event = Event::findOrFail($id);
 
         // 2. (A implementar futuramente - policies, BRs)
-
+        $event = Event::with('attendees')->findOrFail($id);
         // 3. Devolver a View com os dados do evento.
         return view('pages.event', compact('event'));
     }
@@ -89,6 +89,37 @@ class EventController extends Controller
         $event->delete();
 
         return redirect()->route('home')->with('success', 'Evento eliminado com sucesso!');
+    }
+
+    /**
+     * Permite um utilizador juntar-se a um evento.
+     */
+    public function join($id): RedirectResponse
+    {
+        $event = Event::findOrFail($id);
+        $user = Auth::user();
+
+        if (!$event->attendees()->where('user_id', $user->id)->exists()) {
+            
+            // Adiciona o utilizador à tabela 'userevent'
+            $event->attendees()->attach($user->id, ['status' => 'confirmed']);
+        }
+
+        return back()->with('success', 'Juntaste-te ao evento com sucesso!');
+    }
+
+    /**
+     * Permite a um utilizador sair de um evento.
+     */
+    public function leave($id): RedirectResponse
+    {
+        $event = Event::findOrFail($id);
+        $user = Auth::user();
+
+        // Remove o utilizador da tabela 'userevent'
+        $event->attendees()->detach($user->id);
+
+        return back()->with('success', 'Saíste do evento.');
     }
 
 }

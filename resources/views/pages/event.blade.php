@@ -5,7 +5,7 @@
 
 @section('content')
 
-    {{-- Mensagem de Sucesso  --}}
+    {{-- Mensagem de Sucesso --}}
     @if (session('success'))
         <div class="alert alert-success" role="alert">
             {{ session('success') }}
@@ -13,12 +13,12 @@
     @endif
 
 
-    <div class="row g-4"> 
+    <div class="row g-4">
 
 
         {{-- COLUNA ESQUERDA (Principal) --}}
         <div class="col-lg-8">
-            
+
             {{-- Título do Evento --}}
             <h2 class="mb-3">{{ $event->title }}</h2>
 
@@ -41,14 +41,14 @@
         </div>
 
 
-        {{-- COLUNA DIREITA (Sidebar)  --}}
+        {{-- COLUNA DIREITA (Sidebar) --}}
         <div class="col-lg-4">
-            
-            {{-- Card de Detalhes --}}
-            <div class="card shadow-sm border-0 sticky-top" style="top: 2rem;">
+
+            {{-- Detalhes do Evento --}}
+            <div class="card shadow-sm border-0 mb-4">
                 <div class="card-body p-4">
                     <h5 class="card-title mb-3">Detalhes do Evento</h5>
-                    
+
                     <ul class="list-group list-group-flush">
                         <li class="list-group-item d-flex justify-content-between px-0">
                             <strong>Organizador:</strong>
@@ -76,120 +76,167 @@
                     <h6 class="text-muted">Onde</h6>
                     <p>{{ $event->location }}</p>
 
-                    {{-- Botão de Ação --}}
+                    {{-- LÓGICA DOS BOTÕES JOIN/LEAVE --}}
                     <div class="d-grid mt-4">
-                        <a href="#" class="btn btn-primary btn-lg">(A implementar: Juntar-se)</a>
+                        @auth
+                            @if($event->attendees->contains(Auth::user()))
+                                <form action="{{ route('events.leave', $event->id) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline-danger w-100">Sair do Evento</button>
+                                </form>
+                            @else
+                                <form action="{{ route('events.join', $event->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-primary w-100">Juntar-me ao Evento</button>
+                                </form>
+                            @endif
+                        @endauth
+
+                        @guest
+                            <a href="{{ route('login') }}" class="btn btn-primary">Faz Login para Participar</a>
+                        @endguest
                     </div>
 
-                    {{-- Botão de Criação de Votação --}}
+                    {{-- Botões de Admin --}}
                     @if(Auth::id() == $event->creator_id)
-                        <div class="d-grid mt-3">
-                            <button class="btn btn-warning btn-lg" data-bs-toggle="modal" data-bs-target="#createPollModal">
+                        <div class="d-grid mt-3 gap-2">
+                            <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#createPollModal">
                                 Criar Votação
                             </button>
-                        </div>
-                    @endif
-
-
-                    {{-- Botão de Eliminar (apenas admins) --}}
-                    @can('delete', $event)
-                        <div class="d-grid mt-2">
-                            <form action="{{ route('events.destroy', ['id' => $event->id]) }}" method="POST" onsubmit="return confirm('Tens a certeza que queres eliminar este evento?');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-danger btn-lg">Eliminar Evento</button>
+                            <form action="{{ route('events.destroy', ['id' => $event->id]) }}" method="POST"
+                                onsubmit="return confirm('Tens a certeza?');">
+                                @csrf @method('DELETE')
+                                <button type="submit" class="btn btn-danger w-100">Eliminar</button>
                             </form>
                         </div>
-                    @endcan
+                    @endif
                 </div>
             </div>
-            
-        </div>
-    </div>
 
-    @if(Auth::id() == $event->creator_id)
-        <!-- Modal -->
-        <div class="modal fade" id="createPollModal" tabindex="-1" aria-labelledby="createPollModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
+            {{-- Participantes --}}
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-3">
+                        Participantes
+                        <span class="badge bg-secondary float-end">{{ $event->attendees->count() }}</span>
+                    </h5>
 
-            <div class="modal-header">
-                <h5 class="modal-title" id="createPollModalLabel">Criar Enquete</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    @if($event->attendees->isEmpty())
+                        <p class="text-muted small">Sê o primeiro a participar!</p>
+                    @else
+                        <div class="d-flex flex-column gap-3">
+                            @foreach($event->attendees->take(5) as $attendee)
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ $attendee->profile_picture ?? 'https://placehold.co/40x40/666/fff?text=' . strtoupper(substr($attendee->name, 0, 1)) }}"
+                                        alt="{{ $attendee->name }}" class="rounded-circle me-2" width="40" height="40"
+                                        style="object-fit: cover;">
+                                    <div>
+                                        {{-- Link para o perfil do user --}}
+                                        <span class="fw-bold d-block" style="font-size: 0.9rem;">{{ $attendee->name }}</span>
+                                        <small class="text-muted">Confirmado</small>
+                                    </div>
+                                </div>
+                            @endforeach
+
+                            @if($event->attendees->count() > 5)
+                                <div class="text-center pt-2 border-top">
+                                    <span class="text-muted small">
+                                        E mais <strong>{{ $event->attendees->count() - 5 }}</strong> pessoas...
+                                    </span>
+                                </div>
+                            @endif
+                        </div>
+                    @endif
+                </div>
             </div>
 
-            <div class="modal-body">
+        </div>
 
-                <form id="pollForm" action="{{ route('poll.store', $event->id) }}" method="POST">
-                @csrf
+        @if(Auth::id() == $event->creator_id)
+            <div class="modal fade" id="createPollModal" tabindex="-1" aria-labelledby="createPollModalLabel"
+                aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
 
-                <label class="form-label">Pergunta:</label>
-                <input class="form-control mb-3" type="text" name="content" required>
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="createPollModalLabel">Criar Enquete</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                        </div>
 
-                <label class="form-label">Opções (mínimo 2):</label>
+                        <div class="modal-body">
 
-                <div id="options-container">
-                    <div class="input-group mb-2">
-                    <input class="form-control" type="text" name="options[]" required>
-                    <button type="button" class="btn btn-danger remove-option">X</button>
+                            <form id="pollForm" action="{{ route('poll.store', $event->id) }}" method="POST">
+                                @csrf
+
+                                <label class="form-label">Pergunta:</label>
+                                <input class="form-control mb-3" type="text" name="content" required>
+
+                                <label class="form-label">Opções (mínimo 2):</label>
+
+                                <div id="options-container">
+                                    <div class="input-group mb-2">
+                                        <input class="form-control" type="text" name="options[]" required>
+                                        <button type="button" class="btn btn-danger remove-option">X</button>
+                                    </div>
+                                    <div class="input-group mb-2">
+                                        <input class="form-control" type="text" name="options[]" required>
+                                        <button type="button" class="btn btn-danger remove-option">X</button>
+                                    </div>
+                                </div>
+
+                                <button type="button" class="btn btn-secondary mt-2" onclick="addOption()">Adicionar
+                                    Opção</button>
+
+                                <div class="mt-4 text-end">
+                                    <button type="submit" class="btn btn-success">Criar Enquete</button>
+                                </div>
+
+                            </form>
+
+                        </div>
+
                     </div>
-                    <div class="input-group mb-2">
-                    <input class="form-control" type="text" name="options[]" required>
-                    <button type="button" class="btn btn-danger remove-option">X</button>
-                    </div>
                 </div>
-
-                <button type="button" class="btn btn-secondary mt-2" onclick="addOption()">Adicionar Opção</button>
-
-                <div class="mt-4 text-end">
-                    <button type="submit" class="btn btn-success">Criar Enquete</button>
-                </div>
-
-                </form>
-
             </div>
 
-            </div>
-        </div>
-        </div>
-
-        <script>
-            function addOption() {
-                const container = document.getElementById('options-container');
-
-                const div = document.createElement('div');
-                div.classList.add('input-group', 'mb-2');
-                div.innerHTML = `
-                    <input class="form-control" type="text" name="options[]" required>
-                    <button type="button" class="btn btn-danger remove-option">X</button>
-                `;
-                container.appendChild(div);
-            }
-
-            // Remove option dynamically
-            document.addEventListener('click', function(e) {
-                if(e.target.classList.contains('remove-option')) {
+            <script>
+                function addOption() {
                     const container = document.getElementById('options-container');
-                    // Only remove if more than 2 options exist
-                    if(container.querySelectorAll('.input-group').length > 2){
-                        e.target.parentElement.remove();
-                    } else {
-                        alert('A enquete precisa ter pelo menos 2 opções.');
-                    }
-                }
-            });
 
-            // Validate form before submit
-            document.getElementById('pollForm').addEventListener('submit', function(e){
-                const inputs = document.querySelectorAll('#options-container input');
-                const filled = Array.from(inputs).filter(input => input.value.trim() !== '');
-                if(filled.length < 2){
-                    e.preventDefault();
-                    alert('Por favor, insira pelo menos 2 opções não vazias.');
+                    const div = document.createElement('div');
+                    div.classList.add('input-group', 'mb-2');
+                    div.innerHTML = `
+                            <input class="form-control" type="text" name="options[]" required>
+                            <button type="button" class="btn btn-danger remove-option">X</button>
+                        `;
+                    container.appendChild(div);
                 }
-            });
-        </script>
-    @endif
+
+                // Remove option dynamically
+                document.addEventListener('click', function (e) {
+                    if (e.target.classList.contains('remove-option')) {
+                        const container = document.getElementById('options-container');
+                        // Only remove if more than 2 options exist
+                        if (container.querySelectorAll('.input-group').length > 2) {
+                            e.target.parentElement.remove();
+                        } else {
+                            alert('A enquete precisa ter pelo menos 2 opções.');
+                        }
+                    }
+                });
+
+                // Validate form before submit
+                document.getElementById('pollForm').addEventListener('submit', function (e) {
+                    const inputs = document.querySelectorAll('#options-container input');
+                    const filled = Array.from(inputs).filter(input => input.value.trim() !== '');
+                    if (filled.length < 2) {
+                        e.preventDefault();
+                        alert('Por favor, insira pelo menos 2 opções não vazias.');
+                    }
+                });
+            </script>
+        @endif
 
 
 @endsection

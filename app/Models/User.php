@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Foundation\Auth\User as Authenticatable; 
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Notifications\Notifiable;
 
@@ -15,7 +15,7 @@ class User extends Authenticatable
     /**
      * @var string
      */
-    protected $table = 'users'; 
+    protected $table = 'users';
 
     public $timestamps = false;
 
@@ -25,7 +25,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password_hash', 
+        'password_hash',
         'profile_picture',
         'bio',
     ];
@@ -54,7 +54,7 @@ class User extends Authenticatable
 
     public function getAuthPasswordName(): string
     {
-        return 'password_hash'; 
+        return 'password_hash';
     }
 
     /*
@@ -103,10 +103,10 @@ class User extends Authenticatable
     public function roles(): BelongsToMany
     {
         return $this->belongsToMany(
-            Role::class,    
-            'userrole',     
-            'user_id',     
-            'role_id'        
+            Role::class,
+            'userrole',
+            'user_id',
+            'role_id'
         );
     }
 
@@ -116,10 +116,10 @@ class User extends Authenticatable
     public function votedOptions(): BelongsToMany
     {
         return $this->belongsToMany(
-            PollOption::class, 
-            'vote',           
-            'user_id',         
-            'option_id'       
+            PollOption::class,
+            'vote',
+            'user_id',
+            'option_id'
         )->withTimestamps('voted_at');
     }
 
@@ -129,13 +129,13 @@ class User extends Authenticatable
     public function attendedEvents(): BelongsToMany
     {
         return $this->belongsToMany(
-            Event::class,     
-            'userevent',     
-            'user_id',        
-            'event_id'         
+            Event::class,
+            'userevent',
+            'user_id',
+            'event_id'
         )
-        ->withPivot('status') 
-        ->withTimestamps('joined_at'); 
+            ->withPivot('status', 'joined_at')
+            ->as('membership');
     }
 
     /**

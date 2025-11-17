@@ -16,19 +16,19 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // ROTAS DE AUTENTICAÇÃO 
 Route::controller(LoginController::class)->group(function () {
-    Route::get('/login', 'showLoginForm')->name('login');
-    Route::post('/login', 'authenticate'); 
+     Route::get('/login', 'showLoginForm')->name('login');
+     Route::post('/login', 'authenticate');
 });
 
 // Rota para mostar a página de perfil do utilizador
 Route::get('/profile', [ProfileController::class, 'show'])
      ->middleware('auth') // <-- SÓ UTILIZADORES AUTENTICADOS
-     ->name('profile.show'); 
+     ->name('profile.show');
 
 // Rota para MOSTRAR O FORMULÁRIO de edição perfil
 Route::get('/profile/edit', [ProfileController::class, 'edit'])
      ->middleware('auth')
-     ->name('profile.edit'); 
+     ->name('profile.edit');
 
 // Rota para GUARDAR as alterações perfil
 Route::patch('/profile', [ProfileController::class, 'update'])
@@ -36,12 +36,12 @@ Route::patch('/profile', [ProfileController::class, 'update'])
      ->name('profile.update');
 
 Route::controller(LogoutController::class)->group(function () {
-    Route::get('/logout', 'logout')->name('logout');
+     Route::get('/logout', 'logout')->name('logout');
 });
 
 Route::controller(RegisterController::class)->group(function () {
-    Route::get('/register', 'showRegistrationForm')->name('register');
-    Route::post('/register', 'register'); 
+     Route::get('/register', 'showRegistrationForm')->name('register');
+     Route::post('/register', 'register');
 });
 
 // Rota para MOSTRAR O FORMULÁRIO de criação (GET)
@@ -55,11 +55,21 @@ Route::post('/events', [EventController::class, 'store'])
      ->name('events.store');
 
 Route::get('/events/{id}', [EventController::class, 'show'])
-     ->name('events.show'); 
+     ->name('events.show');
 
 Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
 Route::delete('/events/{id}', [EventController::class, 'destroy'])->name('events.destroy')->middleware('auth');
 
 Route::post('/events/{id}/poll', [PollController::class, 'store'])
-    ->middleware('auth')
-    ->name('poll.store');
+     ->middleware('auth')
+     ->name('poll.store');
+
+// Entrar num evento
+Route::post('/events/{id}/join', [EventController::class, 'join'])
+     ->middleware('auth')
+     ->name('events.join');
+
+// Sair de um evento
+Route::delete('/events/{id}/leave', [EventController::class, 'leave'])
+     ->middleware('auth')
+     ->name('events.leave');
