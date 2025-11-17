@@ -81,11 +81,11 @@
                         <a href="#" class="btn btn-primary btn-lg">(A implementar: Juntar-se)</a>
                     </div>
 
-                    {{-- Botão de Criação de Enquete --}}
+                    {{-- Botão de Criação de Votação --}}
                     @if(Auth::id() == $event->creator_id)
                         <div class="d-grid mt-3">
                             <button class="btn btn-warning btn-lg" data-bs-toggle="modal" data-bs-target="#createPollModal">
-                                Criar Enquete
+                                Criar Votação
                             </button>
                         </div>
                     @endif
