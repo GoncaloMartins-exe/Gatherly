@@ -139,13 +139,13 @@
                                 </div>
                             @endforeach
 
-                            @if($event->attendees->count() > 5)
-                                <div class="text-center pt-2 border-top">
-                                    <span class="text-muted small">
-                                        E mais <strong>{{ $event->attendees->count() - 5 }}</strong> pessoas...
-                                    </span>
-                                </div>
-                            @endif
+
+                            <div class="text-center pt-2 border-top">
+                                <button type="button" class="btn btn-link btn-sm text-decoration-none" data-bs-toggle="modal" data-bs-target="#attendeesModal">
+                                    Ver todos
+                                </button>
+                            </div>
+
                         </div>
                     @endif
                 </div>
@@ -189,7 +189,7 @@
                                     Opção</button>
 
                                 <div class="mt-4 text-end">
-                                    <button type="submit" class="btn btn-success">Criar Enquete</button>
+                                    <button type="submit" class="btn btn-success">Criar Votação</button>
                                 </div>
 
                             </form>
@@ -207,26 +207,23 @@
                     const div = document.createElement('div');
                     div.classList.add('input-group', 'mb-2');
                     div.innerHTML = `
-                            <input class="form-control" type="text" name="options[]" required>
-                            <button type="button" class="btn btn-danger remove-option">X</button>
-                        `;
+                                            <input class="form-control" type="text" name="options[]" required>
+                                            <button type="button" class="btn btn-danger remove-option">X</button>
+                                        `;
                     container.appendChild(div);
                 }
 
-                // Remove option dynamically
                 document.addEventListener('click', function (e) {
                     if (e.target.classList.contains('remove-option')) {
                         const container = document.getElementById('options-container');
-                        // Only remove if more than 2 options exist
                         if (container.querySelectorAll('.input-group').length > 2) {
                             e.target.parentElement.remove();
                         } else {
-                            alert('A enquete precisa ter pelo menos 2 opções.');
+                            alert('A votação precisa ter pelo menos 2 opções.');
                         }
                     }
                 });
 
-                // Validate form before submit
                 document.getElementById('pollForm').addEventListener('submit', function (e) {
                     const inputs = document.querySelectorAll('#options-container input');
                     const filled = Array.from(inputs).filter(input => input.value.trim() !== '');
@@ -238,5 +235,44 @@
             </script>
         @endif
 
+        {{-- POP UP DE PARTICIPANTES --}}
+        <div class="modal fade" id="attendeesModal" tabindex="-1" aria-labelledby="attendeesModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"> {{-- 'scrollable' permite scroll se a
+                lista for longa --}}
+                <div class="modal-content">
 
+                    {{-- Header --}}
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="attendeesModalLabel">Participantes do Evento</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="list-group list-group-flush">
+                            @foreach($event->attendees as $attendee)
+                                <div class="list-group-item d-flex align-items-center px-0">
+                                    {{-- Foto de Perfil --}}
+                                    <img src="{{ $attendee->profile_picture ?? 'https://placehold.co/40x40/666/fff?text=' . strtoupper(substr($attendee->name, 0, 1)) }}"
+                                        alt="{{ $attendee->name }}" class="rounded-circle me-3" width="40" height="40"
+                                        style="object-fit: cover;">
+
+                                    <div>
+                                        <span class="fw-bold d-block">{{ $attendee->name }}</span>
+                                        <small class="text-muted">
+                                            {{-- Quando entrou no evento --}}
+                                            Entrou em {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
+                                        </small>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    {{-- Footer--}}
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
 @endsection
