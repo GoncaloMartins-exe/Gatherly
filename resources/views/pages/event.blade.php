@@ -1,6 +1,5 @@
 @extends('layouts.app')
 
-{{-- O $event->title vem do Controller --}}
 @section('title', $event->title . ' - Gatherly')
 
 @section('content')
@@ -160,7 +159,7 @@
                     <div class="modal-content">
 
                         <div class="modal-header">
-                            <h5 class="modal-title" id="createPollModalLabel">Criar Enquete</h5>
+                            <h5 class="modal-title" id="createPollModalLabel">Criar Votação</h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
                         </div>
 
@@ -185,8 +184,7 @@
                                     </div>
                                 </div>
 
-                                <button type="button" class="btn btn-secondary mt-2" onclick="addOption()">Adicionar
-                                    Opção</button>
+                                <button type="button" class="btn btn-secondary mt-2 add-option-btn">Adicionar Opção</button>
 
                                 <div class="mt-4 text-end">
                                     <button type="submit" class="btn btn-success">Criar Votação</button>
@@ -199,46 +197,11 @@
                     </div>
                 </div>
             </div>
-
-            <script>
-                function addOption() {
-                    const container = document.getElementById('options-container');
-
-                    const div = document.createElement('div');
-                    div.classList.add('input-group', 'mb-2');
-                    div.innerHTML = `
-                                            <input class="form-control" type="text" name="options[]" required>
-                                            <button type="button" class="btn btn-danger remove-option">X</button>
-                                        `;
-                    container.appendChild(div);
-                }
-
-                document.addEventListener('click', function (e) {
-                    if (e.target.classList.contains('remove-option')) {
-                        const container = document.getElementById('options-container');
-                        if (container.querySelectorAll('.input-group').length > 2) {
-                            e.target.parentElement.remove();
-                        } else {
-                            alert('A votação precisa ter pelo menos 2 opções.');
-                        }
-                    }
-                });
-
-                document.getElementById('pollForm').addEventListener('submit', function (e) {
-                    const inputs = document.querySelectorAll('#options-container input');
-                    const filled = Array.from(inputs).filter(input => input.value.trim() !== '');
-                    if (filled.length < 2) {
-                        e.preventDefault();
-                        alert('Por favor, insira pelo menos 2 opções não vazias.');
-                    }
-                });
-            </script>
         @endif
 
         {{-- POP UP DE PARTICIPANTES --}}
         <div class="modal fade" id="attendeesModal" tabindex="-1" aria-labelledby="attendeesModalLabel" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable"> {{-- 'scrollable' permite scroll se a
-                lista for longa --}}
+            <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
                 <div class="modal-content">
 
                     {{-- Header --}}
@@ -276,3 +239,7 @@
             </div>
         </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/event_poll.js') }}"></script>
+@endpush

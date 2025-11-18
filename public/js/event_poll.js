@@ -1,0 +1,46 @@
+document.addEventListener('DOMContentLoaded', function () {
+    
+    // 1. Lógica para Adicionar Opção
+    const addOptionBtn = document.querySelector('.add-option-btn');
+    
+    if (addOptionBtn) {
+        addOptionBtn.addEventListener('click', function() {
+            const container = document.getElementById('options-container');
+
+            const div = document.createElement('div');
+            div.classList.add('input-group', 'mb-2');
+            div.innerHTML = `
+                <input class="form-control" type="text" name="options[]" required>
+                <button type="button" class="btn btn-danger remove-option">X</button>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // 2. Lógica para Remover Opção 
+    document.addEventListener('click', function(e) {
+        if(e.target.classList.contains('remove-option')) {
+            const container = document.getElementById('options-container');
+            if(container.querySelectorAll('.input-group').length > 2){
+                e.target.parentElement.remove();
+            } else {
+                alert('A votação precisa ter pelo menos 2 opções.');
+            }
+        }
+    });
+
+    // 3. Validação do Formulário antes de enviar
+    const pollForm = document.getElementById('pollForm');
+    
+    if (pollForm) {
+        pollForm.addEventListener('submit', function(e){
+            const inputs = document.querySelectorAll('#options-container input');
+            const filled = Array.from(inputs).filter(input => input.value.trim() !== '');
+            
+            if(filled.length < 2){
+                e.preventDefault();
+                alert('Por favor, insira pelo menos 2 opções não vazias.');
+            }
+        });
+    }
+});

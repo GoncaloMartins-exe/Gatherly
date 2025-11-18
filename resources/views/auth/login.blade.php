@@ -64,20 +64,6 @@
                         @enderror
                     </div>
 
-                    {{-- Grupo: Remember Me  --}}
-                    <div class="form-check mb-3">
-                        <input 
-                            class="form-check-input" 
-                            type="checkbox" 
-                            name="remember" 
-                            id="remember" 
-                            @checked(old('remember'))
-                        >
-                        <label class="form-check-label" for="remember">
-                            Lembrar-me
-                        </label>
-                    </div>
-
                     {{-- Botões --}}
                     <div class="d-grid gap-2">
                         <button type="submit" class="btn btn-primary btn-lg">Login</button>

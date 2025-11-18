@@ -13,12 +13,10 @@ class PollController extends Controller
     {
         $event = Event::findOrFail($eventId);
 
-        // Only event creators can create polls
         if ($event->creator_id !== auth()->id()) {
-            abort(403, 'Only the event creator can create polls.');
+            abort(403, '');
         }
 
-        // Validate poll fields
         $request->validate([
             'content' => 'required|string|max:1024',
             'options' => 'required|array|min:2',
@@ -31,7 +29,7 @@ class PollController extends Controller
             'event_id' => $eventId,
         ]);
 
-        // Insert poll options
+        // Pool Options
         foreach ($request->options as $option) {
             PollOption::create([
                 'poll_id' => $poll->id,
@@ -39,6 +37,6 @@ class PollController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'Poll created!');
+        return redirect()->back()->with('success', 'Votação Criada');
     }
 }
