@@ -44,12 +44,12 @@ Route::controller(RegisterController::class)->group(function () {
      Route::post('/register', 'register');
 });
 
-// Rota para MOSTRAR O FORMULÁRIO de criação (GET)
+// Rota para MOSTRAR O FORMULÁRIO de criação 
 Route::get('/events/create', [EventController::class, 'create'])
      ->middleware('auth') // <-- SÓ UTILIZADORES AUTENTICADOS
      ->name('events.create');
 
-// Rota para GUARDAR O NOVO EVENTO (POST)
+// Rota para GUARDAR O NOVO EVENTO 
 Route::post('/events', [EventController::class, 'store'])
      ->middleware('auth') // <-- SÓ UTILIZADORES AUTENTICADOS
      ->name('events.store');
@@ -57,9 +57,9 @@ Route::post('/events', [EventController::class, 'store'])
 Route::get('/events/{id}', [EventController::class, 'show'])
      ->name('events.show');
 
-Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
 Route::delete('/events/{id}', [EventController::class, 'destroy'])->name('events.destroy')->middleware('auth');
 
+// Rota para armazenar uma Pool
 Route::post('/events/{id}/poll', [PollController::class, 'store'])
      ->middleware('auth')
      ->name('poll.store');
@@ -73,3 +73,7 @@ Route::post('/events/{id}/join', [EventController::class, 'join'])
 Route::delete('/events/{id}/leave', [EventController::class, 'leave'])
      ->middleware('auth')
      ->name('events.leave');
+
+Route::get('/my-events', [EventController::class, 'myEvents'])
+     ->middleware('auth')
+     ->name('events.my');

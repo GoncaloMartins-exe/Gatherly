@@ -54,6 +54,11 @@
                             <a class="btn btn-primary" href="{{ route('events.create') }}">+ Criar Evento</a>
                         </li>
 
+                        {{-- Meus Evetnos --}}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('events.my') }}">Meus Eventos</a>
+                        </li>
+
                         {{-- Logout --}}
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('logout') }}">Logout</a>

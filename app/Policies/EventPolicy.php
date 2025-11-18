@@ -32,7 +32,7 @@ class EventPolicy
 
     public function delete(User $user, Event $event): bool
     {
-        return $user->roles->contains('name', 'admin');
+        return $user->id === $event->creator_id || $user->roles->contains('name', 'admin');
     }
 
     public function restore(User $user, Event $event): bool
@@ -43,5 +43,9 @@ class EventPolicy
     public function forceDelete(User $user, Event $event): bool
     {
         return false;
+    }
+    public function createPoll(User $user, Event $event): bool
+    {
+        return $user->id === $event->creator_id;
     }
 }

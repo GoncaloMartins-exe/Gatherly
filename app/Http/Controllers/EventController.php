@@ -77,8 +77,25 @@ class EventController extends Controller
                          ->with('success', 'Evento criado com sucesso!');
     }
 
+    public function myEvents(): View
+    {
+        $user = Auth::user();
+
+        // 1. Eventos criados
+        $createdEvents = $user->createdEvents()
+                              ->orderBy('start_date', 'asc')
+                              ->get();
+
+        // 2. Eventos participados
+        $attendedEvents = $user->attendedEvents()
+                               ->orderBy('start_date', 'asc')
+                               ->get();
+
+        return view('pages.my_events', ['createdEvents' => $createdEvents, 'attendedEvents' => $attendedEvents]);
+    }
+
     /**
-     * Elimina um evento (apenas para admins)
+     * Elimina um evento
      */
     public function destroy($id): RedirectResponse
     {

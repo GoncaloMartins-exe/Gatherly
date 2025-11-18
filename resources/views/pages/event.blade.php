@@ -97,19 +97,22 @@
                         @endguest
                     </div>
 
-                    {{-- Botões de Admin --}}
-                    @if(Auth::id() == $event->creator_id)
+                    {{-- Botões de Owner --}}
+                    @can('createPoll', $event)
                         <div class="d-grid mt-3 gap-2">
                             <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#createPollModal">
                                 Criar Votação
                             </button>
+                    @endcan
+
+                    @can('delete', $event)
                             <form action="{{ route('events.destroy', ['id' => $event->id]) }}" method="POST"
                                 onsubmit="return confirm('Tens a certeza?');">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="btn btn-danger w-100">Eliminar</button>
                             </form>
                         </div>
-                    @endif
+                    @endcan
                 </div>
             </div>
 
@@ -152,7 +155,7 @@
 
         </div>
 
-        @if(Auth::id() == $event->creator_id)
+        @can('createPoll', $event)
             <div class="modal fade" id="createPollModal" tabindex="-1" aria-labelledby="createPollModalLabel"
                 aria-hidden="true">
                 <div class="modal-dialog modal-lg">
@@ -197,7 +200,7 @@
                     </div>
                 </div>
             </div>
-        @endif
+        @endcan
 
         {{-- POP UP DE PARTICIPANTES --}}
         <div class="modal fade" id="attendeesModal" tabindex="-1" aria-labelledby="attendeesModalLabel" aria-hidden="true">
