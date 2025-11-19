@@ -35,28 +35,28 @@
                 <div class="card-body p-4">
                     <h5 class="card-title">Comentários</h5>
                     <div class="d-flex align-items-center">
-                        <img class="rounded-circle ms-2"
                             @php
                                 $user = Auth::user();
                                 $placeholder = 'https://placehold.co/40x40/666/fff?text=' . ($user ? strtoupper(substr($user->name, 0, 1)) : 'U');
                                 $src = $user && $user->profile_picture ? $user->profile_picture : $placeholder;
                             @endphp
 
-                            <img src="{{ $src }}" alt="Profile picture" width="30" height="30" style="object-fit: cover;">
+                        <img src="{{ $src }}" alt="Profile picture" width="30" height="30" class="rounded-circle ms-2" style="object-fit: cover;">
 
-                        <textarea class="form-control ms-2" 
-                                placeholder="Adicione um comentário" 
+                        <textarea id="commentBox"
+                                class="form-control ms-2"
+                                placeholder="Adicione um comentário"
                                 rows="1"
                                 style="border: none; box-shadow: none; outline: none; resize: none;"></textarea>
                     </div>
 
                     <hr class="my-4">
-                    <div class="d-flex align-items-center justify-content-end gap-2">
 
-                        <button class="btn btn-sm"
-                                style="background: transparent; border: none; transition: background 0.2s;"
-                                onmouseover="this.style.background='#e0e0e0'"
-                                onmouseout="this.style.background='transparent'">
+                    <div id="commentButtons" class="align-items-center justify-content-end gap-2 mt-3" style="display: none;">
+
+                        <button id="cancelarBtn"
+                                class="btn btn-sm"
+                                style="background: transparent; border: none; transition: background 0.2s;">
                             Cancelar
                         </button>
 
@@ -71,34 +71,46 @@
                 </div>
             </div>
 
+            <script>
+                const textarea = document.getElementById('commentBox');
+                const btns = document.getElementById('commentButtons');
+                const comentarBtn = document.getElementById('comentarBtn');
+                const cancelarBtn = document.getElementById('cancelarBtn');
+
+                btns.style.display = 'none';
+
+                textarea.addEventListener('focus', () => {
+                    btns.style.display = 'flex';
+                });
+
+                textarea.addEventListener('input', () => {
+                    const hasText = textarea.value.trim().length > 0;
+
+                    if (hasText) {
+                        comentarBtn.disabled = false;
+                        comentarBtn.style.background = '#007bff';
+                        comentarBtn.style.cursor = 'pointer';
+
+                        comentarBtn.onmouseover = () => comentarBtn.style.background = '#339dff';
+                        comentarBtn.onmouseout  = () => comentarBtn.style.background = '#007bff';
+                    } else {
+                        comentarBtn.disabled = true;
+                        comentarBtn.style.background = '#ccc';
+                        comentarBtn.style.cursor = 'not-allowed';
+                        comentarBtn.onmouseover = null;
+                        comentarBtn.onmouseout  = null;
+                    }
+                });
+
+                cancelarBtn.addEventListener('click', () => {
+                    textarea.value = '';
+                    comentarBtn.disabled = true;
+                    comentarBtn.style.background = '#ccc';
+                    btns.style.display = 'none';
+                    textarea.blur();
+                });
+            </script>
         </div>
-
-        <script>
-            const textarea = document.querySelector('.card-body textarea');
-            const btn = document.getElementById('comentarBtn');
-
-            textarea.addEventListener('input', () => {
-                const hasText = textarea.value.trim().length > 0;
-
-                if (hasText) {
-                    btn.disabled = false;
-                    btn.style.background = '#007bff';
-                    btn.style.cursor = 'pointer';
-
-                    btn.onmouseover = () => btn.style.background = '#339dff';
-                    btn.onmouseout  = () => btn.style.background = '#007bff';
-
-                } else {
-                    btn.disabled = true;
-                    btn.style.background = '#ccc';
-                    btn.style.cursor = 'not-allowed';
-
-                    btn.onmouseover = null;
-                    btn.onmouseout  = null;
-                }
-            });
-        </script>
-
 
         {{-- COLUNA DIREITA (Sidebar)  --}}
         <div class="col-lg-4">
