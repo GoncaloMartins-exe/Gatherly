@@ -77,3 +77,5 @@ Route::delete('/events/{id}/leave', [EventController::class, 'leave'])
 Route::get('/my-events', [EventController::class, 'myEvents'])
      ->middleware('auth')
      ->name('events.my');
+
+Route::post('/events/{id}/comments', [EventController::class, 'storeComment'])->name('events.comments.store');
