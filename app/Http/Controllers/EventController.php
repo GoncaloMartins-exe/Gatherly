@@ -110,7 +110,6 @@ class EventController extends Controller
     }
 
     /**
-<<<<<<< HEAD
      * Permite um utilizador juntar-se a um evento.
      */
     public function join($id): RedirectResponse
@@ -140,8 +139,8 @@ class EventController extends Controller
 
         return back()->with('success', 'Saíste do evento.');
     }
-
-=======
+    
+    /**
      * Armazena um novo comentário para o evento.
      */
     public function storeComment(Request $request, $id): RedirectResponse
@@ -179,5 +178,4 @@ class EventController extends Controller
         return redirect()->route('events.show', ['id' => $event->id])
                         ->with('success', 'Comentário adicionado com sucesso!');
     }
->>>>>>> main
 }

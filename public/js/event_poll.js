@@ -44,3 +44,27 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 });
+
+document.addEventListener('DOMContentLoaded', function() {
+            const textarea = document.getElementById('commentBox');
+            const btns = document.getElementById('commentButtons');
+            const comentarBtn = document.getElementById('comentarBtn');
+            const cancelarBtn = document.getElementById('cancelarBtn');
+
+            if (textarea && btns) {
+                textarea.addEventListener('focus', () => {
+                    btns.style.display = 'flex';
+                });
+
+                textarea.addEventListener('input', () => {
+                    const hasText = textarea.value.trim().length > 0;
+                    comentarBtn.disabled = !hasText;
+                });
+
+                cancelarBtn.addEventListener('click', () => {
+                    textarea.value = '';
+                    btns.style.display = 'none';
+                    textarea.blur();
+                });
+            }
+        });
