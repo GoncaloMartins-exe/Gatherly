@@ -16,7 +16,7 @@
         {{-- Coluna da Imagem --}}
         <div class="col-md-auto">
             <img 
-                src="{{ $user->profile_picture ?? 'https://placehold.co/150x150/666/fff?text=' . strtoupper(substr($user->name, 0, 1)) }}" 
+                src="{{ $user->getProfileImage() }}" 
                 alt="Foto de Perfil de {{ $user->name }}" 
                 class="rounded-circle shadow-sm mb-3 mb-md-0"
                 width="150" 

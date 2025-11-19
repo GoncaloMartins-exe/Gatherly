@@ -22,8 +22,15 @@ class RegisterController extends Controller
         $request->validate([
             'name' => 'required|string|max:100', 
             'email' => 'required|email|max:150|unique:users', 
-            'password' => 'required|min:8|confirmed'
+            'password' => 'required|min:8|confirmed',
+            'profile_picture' => 'nullable|image|max:2048',
         ]);
+
+        $profilePicturePath = null;
+
+        if ($request->hasFile('profile_picture')) {
+            $profilePicturePath = $request->file('profile_picture')->store('profile_pictures', 'public');
+        }
 
         // 2. Criar o novo user
         $user = User::create([ 

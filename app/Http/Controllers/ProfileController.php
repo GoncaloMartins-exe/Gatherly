@@ -50,8 +50,13 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100', 
             'bio' => 'nullable|string|max:255', 
-            'profile_picture' => 'nullable|url|max:255',
+            'profile_picture' => 'nullable|image|max:255',
         ]);
+
+        if ($request->hasFile('profile_picture')) {
+            $path = $request->file('profile_picture')->store('profile_pictures', 'public');
+            $dataToUpdate['profile_picture'] = $path;
+        }
 
         // 4. Atualizar o model User com os dados validos
         $user->update([

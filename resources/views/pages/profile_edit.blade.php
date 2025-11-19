@@ -6,10 +6,10 @@
     <section class="container">
         <h2>Editar Perfil</h2>
 
-        {{-- Mostrar Erros de Validação  --}}
+        {{-- Mostrar Erros de Validação --}}
         @if ($errors->any())
             <div class="alert alert-danger">
-                <strong>Ups!</strong> Algo correu mal com o teu formulário.<br><br>
+                <strong>Ups!</strong> Algo correu mal.<br><br>
                 <ul>
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -18,60 +18,43 @@
             </div>
         @endif
 
-      
-        <form method="POST" action="{{ route('profile.update') }}">
-            @csrf  
-            @method('PATCH') 
+
+        <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
+            @csrf
+            @method('PATCH')
 
             {{-- Nome --}}
             <div class="mb-3">
                 <label for="name" class="form-label">Nome</label>
-                <input
-                    id="name"
-                    name="name"
-                    type="text"
-                    class="form-control"
-                    value="{{ old('name', $user->name) }}" 
-                    required
-                >
+                <input id="name" name="name" type="text" class="form-control" value="{{ old('name', $user->name) }}"
+                    required>
             </div>
 
             {{-- Email --}}
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
-                <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    class="form-control"
-                    value="{{ $user->email }}"
-                    disabled
-                    readonly
-                >
+                <input id="email" name="email" type="email" class="form-control" value="{{ $user->email }}" disabled
+                    readonly>
                 <small class="form-text text-muted">O email não pode ser alterado.</small>
             </div>
 
             {{-- Biografia --}}
             <div class="mb-3">
                 <label for="bio" class="form-label">Biografia (Opcional)</label>
-                <textarea
-                    id="bio"
-                    name="bio"
-                    class="form-control"
-                    rows="5"
-                >{{ old('bio', $user->bio) }}</textarea>
+                <textarea id="bio" name="bio" class="form-control" rows="5">{{ old('bio', $user->bio) }}</textarea>
             </div>
 
             {{-- Foto de Perfil --}}
             <div class="mb-3">
-                <label for="profile_picture" class="form-label">URL da Foto de Perfil</label>
-                <input
-                    id="profile_picture"
-                    name="profile_picture"
-                    type="url"
-                    class="form-control"
-                    value="{{ old('profile_picture', $user->profile_picture) }}"
-                >
+                <label for="profile_picture" class="form-label">Foto de Perfil</label>
+
+                <input id="profile_picture" name="profile_picture" type="file"
+                    class="form-control @error('profile_picture') is-invalid @enderror" accept="image/*">
+                <div class="form-text">Deixa vazio para manter a atual.</div>
+
+                @error('profile_picture')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
 
             <button type="submit" class="btn btn-primary">Guardar Alterações</button>

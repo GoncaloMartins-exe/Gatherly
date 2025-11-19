@@ -70,7 +70,7 @@
                                 style="text-decoration: none;">
                                 <span>{{ Auth::user()->name }}</span>
                                 <img class="rounded-circle ms-2"
-                                    src="{{ Auth::user()->profile_picture ?? 'https://placehold.co/40x40/666/fff?text=' . strtoupper(substr(Auth::user()->name, 0, 1)) }}"
+                                    src="{{ Auth::user()->getProfileImage() }}"
                                     alt="Foto de Perfil" width="40" height="40" style="object-fit: cover;">
                             </a>
                         </li>

@@ -165,4 +165,18 @@ class User extends Authenticatable
         // Ordena por 'created_at' descendente para mostrar as mais recentes primeiro.
         return $this->hasMany(Notification::class, 'user_id')->orderBy('created_at', 'DESC');
     }
+
+    /**
+     * Obtém o URL correto da foto de perfil.
+     */
+    public function getProfileImage(): string
+    {
+        if (!$this->profile_picture) {
+            return 'https://placehold.co/150x150/666/fff?text=' . strtoupper(substr($this->name, 0, 1));
+        }
+        if (str_starts_with($this->profile_picture, 'http')) {
+            return $this->profile_picture;
+        }
+        return asset('storage/' . $this->profile_picture);
+    }
 }

@@ -75,7 +75,7 @@
                     <h6 class="text-muted">Onde</h6>
                     <p>{{ $event->location }}</p>
 
-                    {{-- LÓGICA DOS BOTÕES JOIN/LEAVE --}}
+                    {{-- BOTÕES JOIN/LEAVE --}}
                     <div class="d-grid mt-4">
                         @auth
                             @if($event->attendees->contains(Auth::user()))
@@ -130,11 +130,10 @@
                         <div class="d-flex flex-column gap-3">
                             @foreach($event->attendees->take(5) as $attendee)
                                 <div class="d-flex align-items-center">
-                                    <img src="{{ $attendee->profile_picture ?? 'https://placehold.co/40x40/666/fff?text=' . strtoupper(substr($attendee->name, 0, 1)) }}"
+                                    <img src="{{ $attendee->getProfileImage() }}"
                                         alt="{{ $attendee->name }}" class="rounded-circle me-2" width="40" height="40"
                                         style="object-fit: cover;">
                                     <div>
-                                        {{-- Link para o perfil do user --}}
                                         <span class="fw-bold d-block" style="font-size: 0.9rem;">{{ $attendee->name }}</span>
                                         <small class="text-muted">Confirmado</small>
                                     </div>
@@ -155,6 +154,7 @@
 
         </div>
 
+        {{-- POP UP DE CRIAÇÃO DE VOTAÇÃO --}}
         @can('createPoll', $event)
             <div class="modal fade" id="createPollModal" tabindex="-1" aria-labelledby="createPollModalLabel"
                 aria-hidden="true">
