@@ -178,4 +178,40 @@ class EventController extends Controller
         return redirect()->route('events.show', ['id' => $event->id])
                         ->with('success', 'Comentário adicionado com sucesso!');
     }
+
+    public function edit($id): View
+    {
+        $event = Event::findOrFail($id);
+
+        // Autorização: Verifica se o user tem permissão para 'update'
+        Gate::authorize('update', $event);
+
+        return view('pages.edit_event', compact('event'));
+    }
+
+    public function update(Request $request, $id): RedirectResponse
+    {
+        $event = Event::findOrFail($id);
+
+        // Autorização
+        Gate::authorize('update', $event);
+
+        // Validação 
+        $validated = $request->validate([
+            'title' => 'required|string|max:100',
+            'description' => 'required|string|max:255',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+            'location' => 'required|string|max:100',
+            'visibility' => 'required|in:public,private',
+            'capacity' => 'required|integer|min:1',
+            'price' => 'required|numeric|min:0',
+        ]);
+
+        // Atualizar
+        $event->update($validated);
+
+        return redirect()->route('events.show', $event->id)
+                         ->with('success', 'Evento atualizado com sucesso!');
+    }
 }

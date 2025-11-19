@@ -89,3 +89,13 @@ Route::post('/events/{id}/report', [ReportController::class, 'store'])
      
 // Rota para a pesquisa em tempo real
 Route::get('/api/search', [SearchController::class, 'search'])->name('api.search');
+
+// Mostrar formulário de edição de evento
+Route::get('/events/{id}/edit', [EventController::class, 'edit'])
+     ->middleware('auth')
+     ->name('events.edit');
+
+// Guardar as alterações
+Route::put('/events/{id}', [EventController::class, 'update'])
+     ->middleware('auth')
+     ->name('events.update');

@@ -150,6 +150,14 @@
                         </div>
                     @endcan
 
+                    @can('update', $event)
+                        <div class="d-grid mt-3">
+                            <a href="{{ route('events.edit', $event->id) }}" class="btn btn-outline-primary">
+                                <i class="bi bi-pencil"></i> Editar Evento
+                            </a>
+                        </div>
+                    @endcan
+
                     @can('delete', $event)
                         <div class="d-grid mt-2">
                             <form action="{{ route('events.destroy', ['id' => $event->id]) }}" method="POST"
