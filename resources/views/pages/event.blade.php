@@ -218,10 +218,13 @@
                             @foreach($event->attendees as $attendee)
                                 <div class="list-group-item d-flex align-items-center px-0">
                                     {{-- Foto de Perfil --}}
-                                    <img src="{{ $attendee->profile_picture ?? 'https://placehold.co/40x40/666/fff?text=' . strtoupper(substr($attendee->name, 0, 1)) }}"
-                                        alt="{{ $attendee->name }}" class="rounded-circle me-3" width="40" height="40"
-                                        style="object-fit: cover;">
-
+                                    <img src="{{ $attendee->getProfileImage() }}" 
+                                         alt="{{ $attendee->name }}" 
+                                         class="rounded-circle me-3" 
+                                         width="40" 
+                                         height="40"
+                                         style="object-fit: cover;">
+                                         
                                     <div>
                                         <span class="fw-bold d-block">{{ $attendee->name }}</span>
                                         <small class="text-muted">

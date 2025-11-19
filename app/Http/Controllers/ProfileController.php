@@ -40,32 +40,32 @@ class ProfileController extends Controller
 
     public function update(Request $request): RedirectResponse
     {
-        // 1. Ir buscar o utilizador autenticado
         $user = $request->user();
-
-        // 2. Verificar se o utilizador pode editar
         Gate::authorize('update', $user);
 
-        // 3. Validar dados do formulário
+        // 1. Validar
         $validated = $request->validate([
-            'name' => 'required|string|max:100', 
-            'bio' => 'nullable|string|max:255', 
-            'profile_picture' => 'nullable|image|max:255',
+            'name' => 'required|string|max:100',
+            'bio' => 'nullable|string|max:255',
+            'profile_picture' => 'nullable|image|max:2048',
         ]);
 
+        // 2. Dados base
+        $dataToUpdate = [
+            'name' => $validated['name'],
+            'bio' => $validated['bio'],
+        ];
+
+        // 3. UPLOAD
         if ($request->hasFile('profile_picture')) {
             $path = $request->file('profile_picture')->store('profile_pictures', 'public');
+            
             $dataToUpdate['profile_picture'] = $path;
         }
 
-        // 4. Atualizar o model User com os dados validos
-        $user->update([
-            'name' => $validated['name'],
-            'bio' => $validated['bio'],
-            'profile_picture' => $validated['profile_picture'],
-        ]);
+        // 4. Atualizar na BD
+        $user->update($dataToUpdate);
 
-        // 5. Volta para a página de perfil
         return redirect()->route('profile.show')
                          ->with('success', 'Perfil atualizado com sucesso!');
     }
