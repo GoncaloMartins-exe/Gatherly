@@ -131,15 +131,12 @@
                 const cancelarBtn = document.getElementById('cancelarBtn');
 
                 if (textarea && btns && comentarBtn && cancelarBtn) {
-                    // Garantir que ao entrar na página os botões estão ocultos
                     btns.style.display = 'none';
 
-                    // Mostrar botões quando clicar no textarea
                     textarea.addEventListener('focus', () => {
                         btns.style.display = 'flex';
                     });
 
-                    // Atualizar estado do botão "Comentar" conforme digita
                     textarea.addEventListener('input', () => {
                         const hasText = textarea.value.trim().length > 0;
 
@@ -159,7 +156,6 @@
                         }
                     });
 
-                    // Cancelar → esconder botões e limpar textarea
                     cancelarBtn.addEventListener('click', () => {
                         textarea.value = '';
                         comentarBtn.disabled = true;
