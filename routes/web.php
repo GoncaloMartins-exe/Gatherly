@@ -9,6 +9,7 @@ use App\Http\Controllers\EventController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PollController;
+use App\Http\Controllers\ReportController;
 
 
 // DEFINIR A NOSSA PÁGINA PRINCIPAL
@@ -79,3 +80,8 @@ Route::get('/my-events', [EventController::class, 'myEvents'])
      ->name('events.my');
 
 Route::post('/events/{id}/comments', [EventController::class, 'storeComment'])->name('events.comments.store');
+
+// Reportar evento
+Route::post('/events/{id}/report', [ReportController::class, 'store'])
+     ->middleware('auth')
+     ->name('events.report');

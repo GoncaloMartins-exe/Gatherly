@@ -32,7 +32,7 @@
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
                     <h5 class="card-title mb-4">Comentários</h5>
-                    
+
                     @auth
                         @php
                             $isConfirmedAttendee = $event->attendees()
@@ -46,20 +46,17 @@
                                 @csrf
                                 <div class="d-flex align-items-start">
                                     {{-- Foto do user atual --}}
-                                    <img src="{{ Auth::user()->getProfileImage() }}" 
-                                         alt="Foto" width="40" height="40" 
-                                         class="rounded-circle me-3" style="object-fit: cover;">
+                                    <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40"
+                                        class="rounded-circle me-3" style="object-fit: cover;">
 
                                     <div class="flex-grow-1">
-                                        <textarea id="commentBox"
-                                                name="content"
-                                                class="form-control"
-                                                placeholder="Escreve um comentário..."
-                                                rows="2"
-                                                required></textarea>
-                                        
-                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2" style="display: none;">
-                                            <button type="button" id="cancelarBtn" class="btn btn-sm btn-link text-decoration-none text-secondary">
+                                        <textarea id="commentBox" name="content" class="form-control"
+                                            placeholder="Escreve um comentário..." rows="2" required></textarea>
+
+                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2"
+                                            style="display: none;">
+                                            <button type="button" id="cancelarBtn"
+                                                class="btn btn-sm btn-link text-decoration-none text-secondary">
                                                 Cancelar
                                             </button>
                                             <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary" disabled>
@@ -88,12 +85,9 @@
                         @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
                             <div class="d-flex mb-4">
                                 {{-- Foto do autor do comentário --}}
-                                <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}" 
-                                     alt="Foto" 
-                                     width="40" height="40" 
-                                     class="rounded-circle me-3" 
-                                     style="object-fit: cover;">
-                                
+                                <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
+                                    alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+
                                 <div class="flex-grow-1">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <strong class="me-2">{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
@@ -188,6 +182,16 @@
                         </div>
                     @endcan
                 </div>
+
+                {{-- Botão de Reportar --}}
+                @can('create', [App\Models\Report::class, $event])
+                    <div class="mt-3 text-center border-top pt-3">
+                        <button type="button" class="btn btn-link text-danger text-decoration-none btn-sm"
+                            data-bs-toggle="modal" data-bs-target="#reportModal">
+                            <i class="bi bi-flag"></i> Reportar Evento
+                        </button>
+                    </div>
+                @endcan
             </div>
 
             {{-- Card Participantes --}}
@@ -204,11 +208,8 @@
                         <div class="d-flex flex-column gap-3">
                             @foreach($event->attendees->take(5) as $attendee)
                                 <div class="d-flex align-items-center">
-                                    <img src="{{ $attendee->getProfileImage() }}"
-                                         alt="{{ $attendee->name }}" 
-                                         class="rounded-circle me-2" 
-                                         width="40" height="40" 
-                                         style="object-fit: cover;">
+                                    <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
+                                        class="rounded-circle me-2" width="40" height="40" style="object-fit: cover;">
                                     <div>
                                         <span class="fw-bold d-block" style="font-size: 0.9rem;">{{ $attendee->name }}</span>
                                         <small class="text-muted">Confirmado</small>
@@ -218,7 +219,8 @@
 
                             @if($event->attendees->count() > 5)
                                 <div class="text-center pt-2 border-top">
-                                    <button type="button" class="btn btn-link btn-sm text-decoration-none" data-bs-toggle="modal" data-bs-target="#attendeesModal">
+                                    <button type="button" class="btn btn-link btn-sm text-decoration-none" data-bs-toggle="modal"
+                                        data-bs-target="#attendeesModal">
                                         Ver todos
                                     </button>
                                 </div>
@@ -228,8 +230,8 @@
                 </div>
             </div>
 
-        </div> 
-    </div> 
+        </div>
+    </div>
 
     {{-- POP UP DE CRIAR VOTAÇÃO --}}
     @can('createPoll', $event)
@@ -281,15 +283,13 @@
                     <div class="list-group list-group-flush">
                         @foreach($event->attendees as $attendee)
                             <div class="list-group-item d-flex align-items-center px-0">
-                                <img src="{{ $attendee->getProfileImage() }}" 
-                                     alt="{{ $attendee->name }}" 
-                                     class="rounded-circle me-3" 
-                                     width="40" height="40"
-                                     style="object-fit: cover;">
+                                <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
+                                    class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;">
                                 <div>
                                     <span class="fw-bold d-block">{{ $attendee->name }}</span>
                                     <small class="text-muted">
-                                        Entrou em {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
+                                        Entrou em
+                                        {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
                                     </small>
                                 </div>
                             </div>
@@ -302,6 +302,50 @@
             </div>
         </div>
     </div>
+
+    {{-- POP UP de Report --}}
+    @auth
+        <div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportModalLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title text-danger" id="reportModalLabel">Reportar Evento</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Estás prestes a denunciar o evento <strong>{{ $event->title }}</strong>. Por favor, indica o motivo.
+                        </p>
+
+                        <form action="{{ route('events.report', $event->id) }}" method="POST">
+                            @csrf
+
+                            <div class="mb-3">
+                                <label for="reason" class="form-label">Motivo</label>
+                                <select name="reason" id="reason" class="form-select" required>
+                                    <option value="" selected disabled>Seleciona um motivo...</option>
+                                    <option value="spam">Spam</option>
+                                    <option value="fraud">Fraude / Esquema</option>
+                                    <option value="inappropriate">Conteúdo Inapropriado</option>
+                                    <option value="misleading">Informação Enganosa</option>
+                                    <option value="other">Outro</option>
+                                </select>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="details" class="form-label">Detalhes Adicionais (Opcional)</label>
+                                <textarea name="details" id="details" class="form-control" rows="3"
+                                    placeholder="Explica brevemente o problema..."></textarea>
+                            </div>
+
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-danger">Enviar Denúncia</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endauth
 
 @endsection
 

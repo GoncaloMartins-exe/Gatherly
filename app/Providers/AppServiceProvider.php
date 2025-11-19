@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Models\Event;
 use App\Policies\ProfilePolicy;
 use App\Policies\EventPolicy;
+use App\Models\Report;
+use App\Policies\ReportPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,5 +28,6 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::policy(User::class, ProfilePolicy::class);
         Gate::policy(Event::class, EventPolicy::class);
+        Gate::policy(Report::class, ReportPolicy::class);
     }
 }
