@@ -36,8 +36,13 @@
                     <h5 class="card-title">Comentários</h5>
                     <div class="d-flex align-items-center">
                         <img class="rounded-circle ms-2"
-                            src="{{ Auth::user()->profile_picture ?? 'https://placehold.co/40x40/666/fff?text=' . strtoupper(substr(Auth::user()->name, 0, 1)) }}"
-                            width="30" height="30" style="object-fit: cover;">
+                            @php
+                                $user = Auth::user();
+                                $placeholder = 'https://placehold.co/40x40/666/fff?text=' . ($user ? strtoupper(substr($user->name, 0, 1)) : 'U');
+                                $src = $user && $user->profile_picture ? $user->profile_picture : $placeholder;
+                            @endphp
+
+                            <img src="{{ $src }}" alt="Profile picture" width="30" height="30" style="object-fit: cover;">
 
                         <textarea class="form-control ms-2" 
                                 placeholder="Adicione um comentário" 
