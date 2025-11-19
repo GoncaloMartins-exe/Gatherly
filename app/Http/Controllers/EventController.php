@@ -8,6 +8,7 @@ use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse; 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use App\Models\Comment;
 
 class EventController extends Controller
 {
@@ -91,4 +92,42 @@ class EventController extends Controller
         return redirect()->route('home')->with('success', 'Evento eliminado com sucesso!');
     }
 
+    /**
+     * Armazena um novo comentário para o evento.
+     */
+    public function storeComment(Request $request, $id): RedirectResponse
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login')
+                            ->with('error', 'Precisa estar autenticado para comentar.');
+        }
+
+        $event = Event::findOrFail($id);
+
+        // Verifica se o utilizador é um participante do evento
+        $isConfirmedAttendee = $event->attendees()
+            ->where('user_id', Auth::id())
+            ->wherePivot('status', 'confirmed')
+            ->exists();
+
+        if (!$isConfirmedAttendee) {
+            return redirect()->route('events.show', ['id' => $event->id])
+                            ->with('error', 'Apenas participantes confirmados podem comentar neste evento.');
+        }
+
+        // Validar o comentário
+        $validated = $request->validate([
+            'content' => 'required|string|max:1000',
+        ]);
+
+        // Criar o comentário
+        Comment::create([
+            'content' => $validated['content'],
+            'user_id' => Auth::id(),
+            'event_id' => $event->id,
+        ]);
+
+        return redirect()->route('events.show', ['id' => $event->id])
+                        ->with('success', 'Comentário adicionado com sucesso!');
+    }
 }

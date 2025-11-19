@@ -63,3 +63,5 @@ Route::delete('/events/{id}', [EventController::class, 'destroy'])->name('events
 Route::post('/events/{id}/poll', [PollController::class, 'store'])
     ->middleware('auth')
     ->name('poll.store');
+
+Route::post('/events/{id}/comments', [EventController::class, 'storeComment'])->name('events.comments.store');

@@ -34,39 +34,92 @@
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
                     <h5 class="card-title">Comentários</h5>
-                    <div class="d-flex align-items-center">
-                            @php
-                                $user = Auth::user();
-                                $placeholder = 'https://placehold.co/40x40/666/fff?text=' . ($user ? strtoupper(substr($user->name, 0, 1)) : 'U');
-                                $src = $user && $user->profile_picture ? $user->profile_picture : $placeholder;
-                            @endphp
+                    @auth
+                        @php
+                            $isConfirmedAttendee = $event->attendees()
+                                ->where('user_id', Auth::id())
+                                ->wherePivot('status', 'confirmed')
+                                ->exists();
+                        @endphp
 
-                        <img src="{{ $src }}" alt="Profile picture" width="30" height="30" class="rounded-circle ms-2" style="object-fit: cover;">
+                        @if($isConfirmedAttendee)
+                            <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST">
+                                @csrf
+                                <div class="d-flex align-items-center">
+                                    @php
+                                        $user = Auth::user();
+                                        $placeholder = 'https://placehold.co/40x40/666/fff?text=' . strtoupper(substr($user->name, 0, 1));
+                                        $src = $user->profile_picture ? $user->profile_picture : $placeholder;
+                                    @endphp
 
-                        <textarea id="commentBox"
-                                class="form-control ms-2"
-                                placeholder="Adicione um comentário"
-                                rows="1"
-                                style="border: none; box-shadow: none; outline: none; resize: none;"></textarea>
-                    </div>
+                                    <img src="{{ $src }}" alt="Foto" width="30" height="30" class="rounded-circle ms-2" style="object-fit: cover;">
+
+                                    <textarea id="commentBox"
+                                            name="content"
+                                            class="form-control ms-2"
+                                            placeholder="Adicione um comentário"
+                                            rows="1"
+                                            style="border: none; box-shadow: none; outline: none; resize: none;"></textarea>
+                                </div>
+
+                                <div id="commentButtons" class="align-items-center justify-content-end gap-2 mt-3" style="display: none;">
+                                    <button type="button"
+                                            id="cancelarBtn"
+                                            class="btn btn-sm"
+                                            style="background: transparent; border: none; transition: background 0.2s;">
+                                        Cancelar
+                                    </button>
+
+                                    <button type="submit"
+                                            id="comentarBtn"
+                                            class="btn btn-sm"
+                                            disabled
+                                            style="background: #ccc; color: white; transition: background 0.2s;">
+                                        Comentar
+                                    </button>
+                                </div>
+                            </form>
+                        @else
+                            <div class="alert alert-info">
+                                Apenas participantes confirmados podem comentar neste evento.
+                            </div>
+                        @endif
+                    @else
+                        <p class="text-muted">
+                            <a href="{{ route('login') }}">Inicie sessão</a> para comentar.
+                        </p>
+                    @endauth
 
                     <hr class="my-4">
 
-                    <div id="commentButtons" class="align-items-center justify-content-end gap-2 mt-3" style="display: none;">
-
-                        <button id="cancelarBtn"
-                                class="btn btn-sm"
-                                style="background: transparent; border: none; transition: background 0.2s;">
-                            Cancelar
-                        </button>
-
-                        <button id="comentarBtn"
-                                class="btn btn-sm"
-                                disabled
-                                style="background: #ccc; color: white; transition: background 0.2s;">
-                            Comentar
-                        </button>
-
+                    {{-- Lista de Comentários --}}
+                    <div id="commentsList">
+                        @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
+                            <div class="d-flex mb-3">
+                                @php
+                                    $commenterPic = $comment->user 
+                                        ? ($comment->user->profile_picture ?: 'https://placehold.co/40x40/666/fff?text=' . strtoupper(substr($comment->user->name, 0, 1)))
+                                        : 'https://placehold.co/40x40/666/fff?text=U';
+                                @endphp
+                                
+                                <img src="{{ $commenterPic }}" 
+                                    alt="Foto" 
+                                    width="40" 
+                                    height="40" 
+                                    class="rounded-circle me-3" 
+                                    style="object-fit: cover;">
+                                
+                                <div class="flex-grow-1">
+                                    <div class="d-flex align-items-center mb-1">
+                                        <strong class="me-2">{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
+                                        <small class="text-muted">{{ $comment->created_at->locale('pt')->diffForHumans() }}</small>
+                                    </div>
+                                    <p class="mb-0" style="white-space: pre-wrap;">{{ $comment->content }}</p>
+                                </div>
+                            </div>
+                        @empty
+                            <p class="text-muted text-center">Ainda não há comentários. Seja o primeiro a comentar!</p>
+                        @endforelse
                     </div>
                 </div>
             </div>
@@ -77,38 +130,44 @@
                 const comentarBtn = document.getElementById('comentarBtn');
                 const cancelarBtn = document.getElementById('cancelarBtn');
 
-                btns.style.display = 'none';
+                if (textarea && btns && comentarBtn && cancelarBtn) {
+                    // Garantir que ao entrar na página os botões estão ocultos
+                    btns.style.display = 'none';
 
-                textarea.addEventListener('focus', () => {
-                    btns.style.display = 'flex';
-                });
+                    // Mostrar botões quando clicar no textarea
+                    textarea.addEventListener('focus', () => {
+                        btns.style.display = 'flex';
+                    });
 
-                textarea.addEventListener('input', () => {
-                    const hasText = textarea.value.trim().length > 0;
+                    // Atualizar estado do botão "Comentar" conforme digita
+                    textarea.addEventListener('input', () => {
+                        const hasText = textarea.value.trim().length > 0;
 
-                    if (hasText) {
-                        comentarBtn.disabled = false;
-                        comentarBtn.style.background = '#007bff';
-                        comentarBtn.style.cursor = 'pointer';
+                        if (hasText) {
+                            comentarBtn.disabled = false;
+                            comentarBtn.style.background = '#007bff';
+                            comentarBtn.style.cursor = 'pointer';
 
-                        comentarBtn.onmouseover = () => comentarBtn.style.background = '#339dff';
-                        comentarBtn.onmouseout  = () => comentarBtn.style.background = '#007bff';
-                    } else {
+                            comentarBtn.onmouseover = () => comentarBtn.style.background = '#339dff';
+                            comentarBtn.onmouseout  = () => comentarBtn.style.background = '#007bff';
+                        } else {
+                            comentarBtn.disabled = true;
+                            comentarBtn.style.background = '#ccc';
+                            comentarBtn.style.cursor = 'not-allowed';
+                            comentarBtn.onmouseover = null;
+                            comentarBtn.onmouseout  = null;
+                        }
+                    });
+
+                    // Cancelar → esconder botões e limpar textarea
+                    cancelarBtn.addEventListener('click', () => {
+                        textarea.value = '';
                         comentarBtn.disabled = true;
                         comentarBtn.style.background = '#ccc';
-                        comentarBtn.style.cursor = 'not-allowed';
-                        comentarBtn.onmouseover = null;
-                        comentarBtn.onmouseout  = null;
-                    }
-                });
-
-                cancelarBtn.addEventListener('click', () => {
-                    textarea.value = '';
-                    comentarBtn.disabled = true;
-                    comentarBtn.style.background = '#ccc';
-                    btns.style.display = 'none';
-                    textarea.blur();
-                });
+                        btns.style.display = 'none';
+                        textarea.blur();
+                    });
+                }
             </script>
         </div>
 
