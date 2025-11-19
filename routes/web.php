@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PollController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SearchController;
 
 
 // DEFINIR A NOSSA PÁGINA PRINCIPAL
@@ -85,3 +86,6 @@ Route::post('/events/{id}/comments', [EventController::class, 'storeComment'])->
 Route::post('/events/{id}/report', [ReportController::class, 'store'])
      ->middleware('auth')
      ->name('events.report');
+     
+// Rota para a pesquisa em tempo real
+Route::get('/api/search', [SearchController::class, 'search'])->name('api.search');

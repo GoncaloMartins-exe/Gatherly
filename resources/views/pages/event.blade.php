@@ -34,34 +34,16 @@
                     <h5 class="card-title mb-4">Comentários</h5>
 
                     @auth
-                        @php
-                            $isConfirmedAttendee = $event->attendees()
-                                ->where('user_id', Auth::id())
-                                ->wherePivot('status', 'confirmed')
-                                ->exists();
-                        @endphp
-
-                        @if($isConfirmedAttendee)
+                        @can('create', [App\Models\Comment::class, $event])
                             <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST">
                                 @csrf
                                 <div class="d-flex align-items-start">
-                                    {{-- Foto do user atual --}}
-                                    <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40"
-                                        class="rounded-circle me-3" style="object-fit: cover;">
-
+                                    <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                                     <div class="flex-grow-1">
-                                        <textarea id="commentBox" name="content" class="form-control"
-                                            placeholder="Escreve um comentário..." rows="2" required></textarea>
-
-                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2"
-                                            style="display: none;">
-                                            <button type="button" id="cancelarBtn"
-                                                class="btn btn-sm btn-link text-decoration-none text-secondary">
-                                                Cancelar
-                                            </button>
-                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary" disabled>
-                                                Comentar
-                                            </button>
+                                        <textarea id="commentBox" name="content" class="form-control" placeholder="Escreve um comentário..." rows="2" required></textarea>
+                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2" style="display: none;">
+                                            <button type="button" id="cancelarBtn" class="btn btn-sm btn-link text-decoration-none text-secondary">Cancelar</button>
+                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary" disabled>Comentar</button>
                                         </div>
                                     </div>
                                 </div>
@@ -71,7 +53,7 @@
                                 <i class="bi bi-info-circle me-1"></i>
                                 Apenas participantes confirmados podem comentar. Junta-te ao evento!
                             </div>
-                        @endif
+                        @endcan
                     @else
                         <div class="alert alert-light border text-center">
                             <a href="{{ route('login') }}" class="fw-bold">Inicie sessão</a> para participar na conversa.
@@ -84,16 +66,12 @@
                     <div id="commentsList">
                         @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
                             <div class="d-flex mb-4">
-                                {{-- Foto do autor do comentário --}}
                                 <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
-                                    alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
-
+                                     alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                                 <div class="flex-grow-1">
                                     <div class="d-flex justify-content-between align-items-center mb-1">
                                         <strong class="me-2">{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
-                                        <small class="text-muted" style="font-size: 0.85rem;">
-                                            {{ $comment->created_at->diffForHumans() }}
-                                        </small>
+                                        <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
                                     </div>
                                     <p class="mb-0 text-secondary" style="white-space: pre-wrap;">{{ $comment->content }}</p>
                                 </div>
@@ -217,14 +195,13 @@
                                 </div>
                             @endforeach
 
-                            @if($event->attendees->count() > 5)
-                                <div class="text-center pt-2 border-top">
-                                    <button type="button" class="btn btn-link btn-sm text-decoration-none" data-bs-toggle="modal"
-                                        data-bs-target="#attendeesModal">
-                                        Ver todos
-                                    </button>
-                                </div>
-                            @endif
+                            <div class="text-center pt-2 border-top">
+                                <button type="button" class="btn btn-link btn-sm text-decoration-none" data-bs-toggle="modal"
+                                    data-bs-target="#attendeesModal">
+                                    Ver todos
+                                </button>
+                            </div>
+
                         </div>
                     @endif
                 </div>

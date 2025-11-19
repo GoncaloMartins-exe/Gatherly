@@ -10,6 +10,8 @@ use App\Policies\ProfilePolicy;
 use App\Policies\EventPolicy;
 use App\Models\Report;
 use App\Policies\ReportPolicy;
+use App\Models\Comment;
+use App\Policies\CommentPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,5 +31,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, ProfilePolicy::class);
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(Report::class, ReportPolicy::class);
+        Gate::policy(Comment::class, CommentPolicy::class);
     }
 }

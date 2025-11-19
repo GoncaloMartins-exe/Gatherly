@@ -37,6 +37,29 @@
 
             {{-- Container dos links --}}
             <div class="collapse navbar-collapse" id="navbarMain">
+
+                <form class="d-flex mx-auto position-relative my-2 my-lg-0" style="width: 100%; max-width: 400px;" onsubmit="return false;">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="bi bi-search"></i> 🔍
+                        </span>
+                        <input 
+                            class="form-control border-start-0 ps-0" 
+                            type="search" 
+                            id="search-input"
+                            placeholder="Procurar eventos..." 
+                            aria-label="Search"
+                            autocomplete="off"
+                        >
+                    </div>
+                    
+                    {{-- Lista de Resultados --}}
+                    <div id="search-results" class="list-group position-absolute w-100 shadow mt-1" 
+                         style="top: 100%; z-index: 1050; display: none;">
+                         {{-- O JS vai pôr aqui os resultados --}}
+                    </div>
+                </form>
+
                 <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center" style="gap: 1rem;">
 
                     @guest
@@ -69,8 +92,7 @@
                             <a href="{{ route('profile.show') }}" class="nav-link d-flex align-items-center profile-link"
                                 style="text-decoration: none;">
                                 <span>{{ Auth::user()->name }}</span>
-                                <img class="rounded-circle ms-2"
-                                    src="{{ Auth::user()->getProfileImage() }}"
+                                <img class="rounded-circle ms-2" src="{{ Auth::user()->getProfileImage() }}"
                                     alt="Foto de Perfil" width="40" height="40" style="object-fit: cover;">
                             </a>
                         </li>
@@ -86,12 +108,13 @@
         @yield('content')
     </section>
 
-    {{-- ADICIONAR O JAVASCRIPT DO BOOTSTRAP --}}
+    {{-- JAVASCRIPT DO BOOTSTRAP --}}
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
 
     <script src="{{ asset('js/app.js') }}" defer></script>
+    <script src="{{ asset('js/search.js') }}" defer></script>
     @stack('scripts')
 </body>
 
