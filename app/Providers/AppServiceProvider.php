@@ -36,5 +36,6 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('admin.view', [AdminPolicy::class, 'viewAny']);
         Gate::define('admin.update', [AdminPolicy::class, 'update']);
         Gate::define('admin.delete', [AdminPolicy::class, 'delete']);
+        Gate::define('admin.create', [AdminPolicy::class, 'create']);
     }
 }

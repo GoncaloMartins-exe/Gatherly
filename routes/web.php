@@ -120,9 +120,13 @@ Route::prefix('admin')->middleware('auth')->group(function () {
     
     // Dashboard 
     Route::get('/users', [AdminController::class, 'index'])->name('admin.users');
-
+    
     // Ações
     Route::patch('/users/{user}/block', [AdminController::class, 'toggleBlock'])->name('admin.users.block');
     Route::delete('/users/{user}', [AdminController::class, 'destroy'])->name('admin.users.delete');
+    // Criar Utilizador
+    Route::get('/users/create', [AdminController::class, 'create'])->name('admin.users.create');
+    // Guardar Utilizador
+    Route::post('/users', [AdminController::class, 'store'])->name('admin.users.store');
 
 });

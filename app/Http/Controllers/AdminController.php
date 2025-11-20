@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 
 class AdminController extends Controller
 {
@@ -57,4 +58,46 @@ class AdminController extends Controller
 
         return back()->with('success', 'Utilizador eliminado.');
     }
+
+    /**
+     * Mostra o formulário de criação de utilizador.
+     */
+    public function create()
+    {
+        Gate::authorize('admin.create');
+        return view('pages.admin.users_create');
+    }
+
+    /**
+     * Guarda o novo utilizador na BD.
+     */
+    public function store(Request $request)
+    {
+        Gate::authorize('admin.create');
+
+        // 1. Validar
+        $validated = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|max:150|unique:users',
+            'password' => 'required|string|min:8|confirmed', 
+            'is_admin' => 'nullable|boolean', 
+        ]);
+
+        // 2. Criar Utilizador
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password_hash' => Hash::make($validated['password']),
+            'is_blocked' => false,
+        ]);
+
+        // 3. Atribuir Role
+        $roleId = $request->has('is_admin') ? 2 : 1; 
+        
+        $user->roles()->attach($roleId);
+
+        return redirect()->route('admin.users')
+                         ->with('success', 'Utilizador criado com sucesso.');
+    }
+
 }

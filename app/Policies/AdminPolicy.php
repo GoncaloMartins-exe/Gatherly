@@ -28,7 +28,7 @@ class AdminPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return $user->roles->contains('name', 'admin');
     }
 
     /**
