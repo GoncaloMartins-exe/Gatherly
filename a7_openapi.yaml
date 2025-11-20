@@ -22,7 +22,7 @@ paths:
   /login:
     get:
       operationId: R101
-      summary: 'Show Login Form'
+      summary: 'R101: Show Login Form'
       tags:
         - 'M01: Authentication and Individual Profile'
       responses:
@@ -30,7 +30,7 @@ paths:
           description: 'Ok. Show Login UI'
     post:
       operationId: R102
-      summary: 'Process Login'
+      summary: 'R102: Process Login'
       tags:
         - 'M01: Authentication and Individual Profile'
       requestBody:
@@ -56,7 +56,7 @@ paths:
   /logout:
     post:
       operationId: R103
-      summary: 'Logout User'
+      summary: 'R103: Logout User'
       tags:
         - 'M01: Authentication and Individual Profile'
       responses:
@@ -66,7 +66,7 @@ paths:
   /register:
     get:
       operationId: R104
-      summary: 'Show Register Form'
+      summary: 'R104: Show Register Form'
       tags:
         - 'M01: Authentication and Individual Profile'
       responses:
@@ -74,7 +74,7 @@ paths:
           description: 'Ok. Show Register UI'
     post:
       operationId: R105
-      summary: 'Register New User'
+      summary: 'R105: Register New User'
       tags:
         - 'M01: Authentication and Individual Profile'
       requestBody:
@@ -109,7 +109,7 @@ paths:
   /profile:
     get:
       operationId: R106
-      summary: 'View My Profile'
+      summary: 'R106: View My Profile'
       tags:
         - 'M01: Authentication and Individual Profile'
       responses:
@@ -117,7 +117,7 @@ paths:
           description: 'Ok. Show Profile UI'
     patch:
       operationId: R107
-      summary: 'Update Profile'
+      summary: 'R107: Update Profile'
       tags:
         - 'M01: Authentication and Individual Profile'
       requestBody:
@@ -141,7 +141,7 @@ paths:
   /events/{id}:
     get:
       operationId: R201
-      summary: 'View Event Details'
+      summary: 'R201: View Event Details'
       tags:
         - 'M02: Events'
       parameters:
@@ -154,14 +154,14 @@ paths:
         '200':
           description: 'Ok. Show Event Details UI'
     put:
-      operationId: R204
-      summary: 'Update Event'
+      operationId: R202
+      summary: 'R202: Update Event'
       tags:
         - 'M02: Events'
       parameters:
         - in: path
           name: id
-          schema:       # ADICIONADO
+          schema:      
             type: integer
           required: true
       requestBody:
@@ -173,14 +173,14 @@ paths:
         '302':
           description: 'Redirect to event details.'
     delete:
-      operationId: R205
-      summary: 'Delete Event'
+      operationId: R203
+      summary: 'R203: Delete Event'
       tags:
         - 'M02: Events'
       parameters:
         - in: path
           name: id
-          schema:       # ADICIONADO
+          schema:      
             type: integer
           required: true
       responses:
@@ -189,8 +189,8 @@ paths:
 
   /events:
     post:
-      operationId: R202
-      summary: 'Create Event'
+      operationId: R204
+      summary: 'R204: Create Event'
       tags:
         - 'M02: Events'
       requestBody:
@@ -204,8 +204,8 @@ paths:
 
   /events/{id}/edit:
     get:
-      operationId: R203
-      summary: 'Show Edit Event Form'
+      operationId: R205
+      summary: 'R205: Show Edit Event Form'
       tags:
         - 'M02: Events'
       parameters:
@@ -221,7 +221,7 @@ paths:
   /api/search:
     get:
       operationId: R206
-      summary: 'Search Events (AJAX)'
+      summary: 'R206: Search Events (AJAX)'
       tags:
         - 'M02: Events'
       parameters:
@@ -243,7 +243,7 @@ paths:
   /my-events:
     get:
       operationId: R207
-      summary: 'View My Events'
+      summary: 'R207: View My Events'
       tags:
         - 'M02: Events'
       responses:
@@ -254,13 +254,13 @@ paths:
   /events/{id}/join:
     post:
       operationId: R301
-      summary: 'Join Event'
+      summary: 'R301: Join Event'
       tags:
         - 'M03: Participation and Social'
       parameters:
         - in: path
           name: id
-          schema:       # ADICIONADO
+          schema:      
             type: integer
           required: true
       responses:
@@ -270,13 +270,13 @@ paths:
   /events/{id}/leave:
     delete:
       operationId: R302
-      summary: 'Leave Event'
+      summary: 'R302: Leave Event'
       tags:
         - 'M03: Participation and Social'
       parameters:
         - in: path
           name: id
-          schema:       # ADICIONADO
+          schema:      
             type: integer
           required: true
       responses:
@@ -286,13 +286,13 @@ paths:
   /events/{id}/comments:
     post:
       operationId: R303
-      summary: 'Add Comment'
+      summary: 'R303: Add Comment'
       tags:
         - 'M03: Participation and Social'
       parameters:
         - in: path
           name: id
-          schema:       # ADICIONADO
+          schema:    
             type: integer
           required: true
       requestBody:
@@ -310,13 +310,13 @@ paths:
   /events/{id}/poll:
     post:
       operationId: R304
-      summary: 'Create Poll'
+      summary: 'R304: Create Poll'
       tags:
         - 'M03: Participation and Social'
       parameters:
         - in: path
           name: id
-          schema:       # ADICIONADO
+          schema:      
             type: integer
           required: true
       requestBody:
@@ -339,13 +339,13 @@ paths:
   /events/{id}/report:
     post:
       operationId: R401
-      summary: 'Report Event'
+      summary: 'R401: Report Event'
       tags:
         - 'M04: Administration and Static Pages'
       parameters:
         - in: path
           name: id
-          schema:       # ADICIONADO
+          schema:     
             type: integer
           required: true
       requestBody:
