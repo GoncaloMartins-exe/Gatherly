@@ -86,8 +86,10 @@
 
 
                                     <ul class="dropdown-menu dropdown-menu-end">
-                                        <li><a class="dropdown-item" href="#">Editar</a></li>
-                                        <li><a class="dropdown-item text-danger" href="#">Remover</a></li>
+                                        @if(Auth::id() === $comment->user_id)
+                                            <li><a class="dropdown-item" href="#">Editar</a></li>
+                                            <li><a class="dropdown-item text-danger" href="#">Remover</a></li>
+                                        @endif
                                         <li><a class="dropdown-item" href="#">Reportar</a></li>
                                     </ul>
                                 </div>
