@@ -6,7 +6,7 @@ info:
   description: 'Web Resources Specification (A7) for Gatherly'
 
 servers:
-  - url: http://db.fe.up.pt
+  - url: http://lbaw.fe.up.pt
     description: Production server
   - url: http://localhost:8000
     description: Local development server
@@ -153,6 +153,39 @@ paths:
       responses:
         '200':
           description: 'Ok. Show Event Details UI'
+    put:
+      operationId: R204
+      summary: 'Update Event'
+      tags:
+        - 'M02: Events'
+      parameters:
+        - in: path
+          name: id
+          schema:       # ADICIONADO
+            type: integer
+          required: true
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+      responses:
+        '302':
+          description: 'Redirect to event details.'
+    delete:
+      operationId: R205
+      summary: 'Delete Event'
+      tags:
+        - 'M02: Events'
+      parameters:
+        - in: path
+          name: id
+          schema:       # ADICIONADO
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: 'Redirect to home.'
 
   /events:
     post:
@@ -184,37 +217,6 @@ paths:
       responses:
         '200':
           description: 'Ok. Show Edit UI'
-
-  /events/{id}:
-    put:
-      operationId: R204
-      summary: 'Update Event'
-      tags:
-        - 'M02: Events'
-      parameters:
-        - in: path
-          name: id
-          required: true
-      requestBody:
-        content:
-          application/x-www-form-urlencoded:
-            schema:
-              $ref: '#/components/schemas/EventInput'
-      responses:
-        '302':
-          description: 'Redirect to event details.'
-    delete:
-      operationId: R205
-      summary: 'Delete Event'
-      tags:
-        - 'M02: Events'
-      parameters:
-        - in: path
-          name: id
-          required: true
-      responses:
-        '302':
-          description: 'Redirect to home.'
 
   /api/search:
     get:
@@ -258,6 +260,8 @@ paths:
       parameters:
         - in: path
           name: id
+          schema:       # ADICIONADO
+            type: integer
           required: true
       responses:
         '302':
@@ -272,6 +276,8 @@ paths:
       parameters:
         - in: path
           name: id
+          schema:       # ADICIONADO
+            type: integer
           required: true
       responses:
         '302':
@@ -286,6 +292,8 @@ paths:
       parameters:
         - in: path
           name: id
+          schema:       # ADICIONADO
+            type: integer
           required: true
       requestBody:
         content:
@@ -308,6 +316,8 @@ paths:
       parameters:
         - in: path
           name: id
+          schema:       # ADICIONADO
+            type: integer
           required: true
       requestBody:
         content:
@@ -331,10 +341,12 @@ paths:
       operationId: R401
       summary: 'Report Event'
       tags:
-        - 'M04: Administration'
+        - 'M04: Administration and Static Pages'
       parameters:
         - in: path
           name: id
+          schema:       # ADICIONADO
+            type: integer
           required: true
       requestBody:
         content:
