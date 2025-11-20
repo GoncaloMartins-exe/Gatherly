@@ -67,11 +67,12 @@
                         @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
                             <div class="d-flex mb-4">
                                 <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
-                                     alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
-                                <div class="d-flex align-items-start py-2" id="comment-{{ $comment->id }}">
+                                    alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+                                
+                                <div class="flex-grow-1 d-flex align-items-start py-2" id="comment-{{ $comment->id }}">
                                     
                                     {{-- Conteúdo do comentário --}}
-                                    <div class="me-3">
+                                    <div class="flex-grow-1 me-3">
                                         <div class="d-flex align-items-center gap-2 mb-1">
                                             <strong>{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
                                             <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
@@ -90,7 +91,8 @@
                                         </form>
                                     </div>
 
-                                    <div class="ms-auto">
+                                    {{-- Botão de menu --}}
+                                    <div class="flex-shrink-0">
                                         <button class="btn btn-light btn-sm rounded-circle d-flex justify-content-center align-items-center"
                                             type="button" data-bs-toggle="dropdown"
                                             style="background: transparent; border: none; width: 32px; height: 32px; transition: border 0.2s;"
