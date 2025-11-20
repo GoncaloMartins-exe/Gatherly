@@ -42,6 +42,35 @@
                         @enderror
                     </div>
 
+                   {{-- Categorias (Estilo "Tags" Interativas) --}}
+                    <div class="mb-4">
+                        <label class="form-label d-block">Categorias <span class="text-muted small">(Seleciona pelo menos uma)</span></label>
+                        
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach($categories as $category)
+                                <input 
+                                    type="checkbox" 
+                                    class="btn-check" 
+                                    name="categories[]" 
+                                    id="category-{{ $category->id }}" 
+                                    value="{{ $category->id }}" 
+                                    autocomplete="off"
+                                    @checked(in_array($category->id, old('categories', [])))
+                                >
+                                
+                                <label class="btn btn-outline-primary rounded-pill px-3" for="category-{{ $category->id }}">
+                                    {{ $category->name }}
+                                </label>
+                            @endforeach
+                        </div>
+
+                        @error('categories')
+                            <div class="text-danger small mt-2">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
+
                     {{-- Descrição --}}
                     <div class="mb-3">
                         <label for="description" class="form-label">Descrição</label>

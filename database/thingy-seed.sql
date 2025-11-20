@@ -479,86 +479,176 @@ INSERT INTO Category (name, description) VALUES
 --Roles--
 INSERT INTO Role (name) VALUES ('user'), ('admin');
 
-INSERT INTO Users (name, email, password_hash, bio, profile_picture) VALUES
-('Alice Admin', 'alice@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Sou a administradora.', NULL),
-('Bob Creator', 'bob@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Gosto de tecnologia e criar eventos.', NULL),
-('Carol Musician', 'carol@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Criadora de eventos de música.', NULL),
-('David Attendee', 'david@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Estou sempre pronto para um evento.', NULL),
-('Eve Tester', 'eve@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'A participar em tudo.', NULL);
+-- ================================================================
+-- POPULATE.SQL - DADOS DE TESTE PARA GATHERLY
+-- ================================================================
 
+-- 1. UTILIZADORES (Password para todos é 'password')
+-- A hash é: $2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi
+INSERT INTO Users (name, email, password_hash, bio, profile_picture, is_blocked) VALUES
+('Alice Admin',     'alice@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Administradora do sistema.', NULL, FALSE),
+('Bob Creator',     'bob@gatherly.app',   '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Organizador de eventos de tecnologia.', NULL, FALSE),
+('Carol Singer',    'carol@example.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Adoro música e concertos.', NULL, FALSE),
+('Dave Developer',  'dave@example.com',   '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Full-stack developer.', NULL, FALSE),
+('Eve Events',      'eve@example.com',    '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Sempre à procura de novidades.', NULL, FALSE),
+('Frank Fitness',   'frank@example.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Personal trainer e entusiasta de saúde.', NULL, FALSE),
+('Grace Gamer',     'grace@example.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Esports e convenções de jogos.', NULL, FALSE),
+('Heidi Hiker',     'heidi@example.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Natureza é a minha casa.', NULL, FALSE),
+('Ivan Investor',   'ivan@example.com',   '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Business networking.', NULL, FALSE),
+('Judy Jazz',       'judy@example.com',   '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Música clássica e jazz.', NULL, FALSE),
+('Kevin Kitchen',   'kevin@example.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Workshops de culinária.', NULL, FALSE),
+('Laura Lawyer',    'laura@example.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Debates e política.', NULL, FALSE),
+('Mike Manager',    'mike@example.com',   '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Gestão de equipas.', NULL, FALSE),
+('Nina Network',    'nina@example.com',   '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Social media expert.', NULL, FALSE),
+('Oscar Online',    'oscar@example.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Digital nomad.', NULL, TRUE); -- USER BLOQUEADO PARA TESTE
+
+-- 2. ROLES (Associar Users a Roles)
+-- Assumindo: 1=User, 2=Admin (Verifica os IDs no teu thingy-seed.sql original se forem diferentes)
 INSERT INTO UserRole (user_id, role_id) VALUES
-(1, 2),
-(2, 1),
-(3, 1),
-(4, 1),
-(5, 1);
+(1, 2), -- Alice é Admin
+(2, 1), -- O resto são users normais
+(3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1), (10, 1),
+(11, 1), (12, 1), (13, 1), (14, 1), (15, 1);
+
+
+-- 3. EVENTOS
+-- Vamos criar uma mistura de datas futuras, passadas, eventos públicos e privados.
+
+-- EVENTO 1: O "Mega Evento" para testar o Modal de Participantes (> 10 pessoas)
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Web Summit Gatherly 2025', 'A maior conferência de tecnologia organizada pela comunidade Gatherly. Vamos falar de Laravel, Docker e Inteligência Artificial.', 
+ (NOW() + INTERVAL '1 month'), (NOW() + INTERVAL '1 month' + INTERVAL '3 days'), 'Altice Arena, Lisboa', 'public', 'scheduled', 2000, 50.00, 2);
+
+-- Eventos Futuros (Públicos)
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Jazz no Parque', 'Uma tarde relaxante com bandas de jazz locais.', (NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '4 hours'), 'Parque da Cidade, Porto', 'public', 'scheduled', 200, 0, 10),
+('Workshop de React & Vue', 'Comparação prática entre frameworks de Frontend.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '6 hours'), 'FEUP, Sala B203', 'public', 'scheduled', 30, 5.00, 4),
+('Caminhada no Gerês', 'Trilho de 15km pela natureza. Trazer água e calçado confortável.', (NOW() + INTERVAL '2 weeks'), (NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), 'Gerês', 'public', 'scheduled', 20, 0, 8),
+('Torneio de FIFA 25', 'Quem será o campeão deste ano? Prémios para o top 3.', (NOW() + INTERVAL '5 days'), (NOW() + INTERVAL '5 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 64, 2.50, 7);
+
+-- Eventos Privados (Para testar que NÃO aparecem na home se não estiver logado/convidado)
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Jantar de Aniversário do Bob', 'Jantar reservado para amigos próximos.', (NOW() + INTERVAL '2 days'), (NOW() + INTERVAL '2 days' + INTERVAL '4 hours'), 'Restaurante X', 'private', 'scheduled', 15, 20.00, 2),
+('Reunião de Investidores', 'Apresentação de resultados trimestrais.', (NOW() + INTERVAL '10 days'), (NOW() + INTERVAL '10 days' + INTERVAL '2 hours'), 'Escritório Central', 'private', 'scheduled', 10, 0, 9);
+
+-- Eventos Passados (Para testar histórico)
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Concerto de Ano Novo', 'Celebração da entrada em 2025.', '2025-01-01 22:00:00', '2025-01-02 04:00:00', 'Avenida dos Aliados', 'public', 'finished', 5000, 0, 3),
+('Hackathon LBAW Passada', 'Onde tudo começou.', (NOW() - INTERVAL '2 months'), (NOW() - INTERVAL '2 months' + INTERVAL '48 hours'), 'FEUP', 'public', 'finished', 50, 0, 2);
+
+-- Eventos Cancelados (Para testar status 'cancelled')
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Festival de Chuva', 'Cancelado devido a... demasiado sol.', (NOW() + INTERVAL '1 day'), (NOW() + INTERVAL '1 day' + INTERVAL '5 hours'), 'Jardim do Morro', 'public', 'cancelled', 100, 0, 5);
 
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
-('Public Tech Talk', 'Uma palestra sobre o futuro da IA.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '2 hours'), 'FEUP', 'public', 'scheduled', 50, 0, 2),
-('Private Concert', 'Concerto acústico privado.', (NOW() + INTERVAL '2 hours'), (NOW() + INTERVAL '5 hours'), 'Sala de Concertos', 'private', 'ongoing', 10, 25.50, 3),
-('Past Food Fest', 'O festival de comida do mês passado.', (NOW() - INTERVAL '1 month'), (NOW() - INTERVAL '1 month' + INTERVAL '8 hours'), 'Parque da Cidade', 'public', 'finished', 200, 10, 2),
-('Cancelled Event', 'Este evento foi cancelado.', (NOW() + INTERVAL '2 days'), (NOW() + INTERVAL '3 days'), 'Online', 'public', 'cancelled', 100, 0, 3);
+('Jazz no Parque7', 'Uma tarde relaxante com bandas de jazz locais.', (NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '4 hours'), 'Parque da Cidade, Porto', 'public', 'scheduled', 200, 0, 10),
+('Workshop de React & Vue', 'Comparação prática entre frameworks de Frontend.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '6 hours'), 'FEUP, Sala B203', 'public', 'scheduled', 30, 5.00, 4),
+('Caminhada no Gerês', 'Trilho de 15km pela natureza. Trazer água e calçado confortável.', (NOW() + INTERVAL '2 weeks'), (NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), 'Gerês', 'public', 'scheduled', 20, 0, 8),
+('Torneio de FIFA 25', 'Quem será o campeão deste ano? Prémios para o top 3.', (NOW() + INTERVAL '5 days'), (NOW() + INTERVAL '5 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 64, 2.50, 7);
 
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Jazz no Parque6', 'Uma tarde relaxante com bandas de jazz locais.', (NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '4 hours'), 'Parque da Cidade, Porto', 'public', 'scheduled', 200, 0, 10),
+('Workshop de React & Vue', 'Comparação prática entre frameworks de Frontend.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '6 hours'), 'FEUP, Sala B203', 'public', 'scheduled', 30, 5.00, 4),
+('Caminhada no Gerês', 'Trilho de 15km pela natureza. Trazer água e calçado confortável.', (NOW() + INTERVAL '2 weeks'), (NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), 'Gerês', 'public', 'scheduled', 20, 0, 8),
+('Torneio de FIFA 25', 'Quem será o campeão deste ano? Prémios para o top 3.', (NOW() + INTERVAL '5 days'), (NOW() + INTERVAL '5 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 64, 2.50, 7);
+
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Jazz no Parque5', 'Uma tarde relaxante com bandas de jazz locais.', (NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '4 hours'), 'Parque da Cidade, Porto', 'public', 'scheduled', 200, 0, 10),
+('Workshop de React & Vue', 'Comparação prática entre frameworks de Frontend.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '6 hours'), 'FEUP, Sala B203', 'public', 'scheduled', 30, 5.00, 4),
+('Caminhada no Gerês', 'Trilho de 15km pela natureza. Trazer água e calçado confortável.', (NOW() + INTERVAL '2 weeks'), (NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), 'Gerês', 'public', 'scheduled', 20, 0, 8),
+('Torneio de FIFA 25', 'Quem será o campeão deste ano? Prémios para o top 3.', (NOW() + INTERVAL '5 days'), (NOW() + INTERVAL '5 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 64, 2.50, 7);
+
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Jazz no Parque4', 'Uma tarde relaxante com bandas de jazz locais.', (NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '4 hours'), 'Parque da Cidade, Porto', 'public', 'scheduled', 200, 0, 10),
+('Workshop de React & Vue', 'Comparação prática entre frameworks de Frontend.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '6 hours'), 'FEUP, Sala B203', 'public', 'scheduled', 30, 5.00, 4),
+('Caminhada no Gerês', 'Trilho de 15km pela natureza. Trazer água e calçado confortável.', (NOW() + INTERVAL '2 weeks'), (NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), 'Gerês', 'public', 'scheduled', 20, 0, 8),
+('Torneio de FIFA 25', 'Quem será o campeão deste ano? Prémios para o top 3.', (NOW() + INTERVAL '5 days'), (NOW() + INTERVAL '5 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 64, 2.50, 7);
+
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Jazz no Parque2', 'Uma tarde relaxante com bandas de jazz locais.', (NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '4 hours'), 'Parque da Cidade, Porto', 'public', 'scheduled', 200, 0, 10),
+('Workshop de React & Vue', 'Comparação prática entre frameworks de Frontend.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '6 hours'), 'FEUP, Sala B203', 'public', 'scheduled', 30, 5.00, 4),
+('Caminhada no Gerês', 'Trilho de 15km pela natureza. Trazer água e calçado confortável.', (NOW() + INTERVAL '2 weeks'), (NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), 'Gerês', 'public', 'scheduled', 20, 0, 8),
+('Torneio de FIFA 25', 'Quem será o campeão deste ano? Prémios para o top 3.', (NOW() + INTERVAL '5 days'), (NOW() + INTERVAL '5 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 64, 2.50, 7);
+
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Jazz no Parque3', 'Uma tarde relaxante com bandas de jazz locais.', (NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '4 hours'), 'Parque da Cidade, Porto', 'public', 'scheduled', 200, 0, 10),
+('Workshop de React & Vue', 'Comparação prática entre frameworks de Frontend.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '6 hours'), 'FEUP, Sala B203', 'public', 'scheduled', 30, 5.00, 4),
+('Caminhada no Gerês', 'Trilho de 15km pela natureza. Trazer água e calçado confortável.', (NOW() + INTERVAL '2 weeks'), (NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), 'Gerês', 'public', 'scheduled', 20, 0, 8),
+('Torneio de FIFA 25', 'Quem será o campeão deste ano? Prémios para o top 3.', (NOW() + INTERVAL '5 days'), (NOW() + INTERVAL '5 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 64, 2.50, 7);
+
+INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
+('Jazz no Parque1', 'Uma tarde relaxante com bandas de jazz locais.', (NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '4 hours'), 'Parque da Cidade, Porto', 'public', 'scheduled', 200, 0, 10),
+('Workshop de React & Vue', 'Comparação prática entre frameworks de Frontend.', (NOW() + INTERVAL '1 week'), (NOW() + INTERVAL '1 week' + INTERVAL '6 hours'), 'FEUP, Sala B203', 'public', 'scheduled', 30, 5.00, 4),
+('Caminhada no Gerês', 'Trilho de 15km pela natureza. Trazer água e calçado confortável.', (NOW() + INTERVAL '2 weeks'), (NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), 'Gerês', 'public', 'scheduled', 20, 0, 8),
+('Torneio de FIFA 25', 'Quem será o campeão deste ano? Prémios para o top 3.', (NOW() + INTERVAL '5 days'), (NOW() + INTERVAL '5 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 64, 2.50, 7);
+-- 4. CATEGORIAS (EventCategory)
+-- Assumindo IDs: 1=Music, 2=Sports, 3=Tech, 4=Education, 9=Gaming, 10=Travel (ajusta conforme o teu create.sql)
 INSERT INTO EventCategory (event_id, category_id) VALUES
-(1, 3),
-(2, 1),
-(3, 5),
-(4, 3);
+(1, 3), (1, 4), -- Web Summit (Tech, Education)
+(2, 1),         -- Jazz (Music)
+(3, 3), (3, 4), -- Workshop React (Tech, Education)
+(4, 2), (4, 10),-- Caminhada (Sports, Travel)
+(5, 9),         -- FIFA (Gaming)
+(6, 5),         -- Jantar (Food)
+(8, 1);         -- Concerto (Music)
 
-INSERT INTO UserEvent (event_id, user_id, status) VALUES
-(1, 2, 'confirmed'),
-(1, 4, 'confirmed'),
-(1, 5, 'confirmed'),
-(2, 3, 'confirmed'),
-(2, 4, 'pending'),
-(3, 2, 'confirmed');
 
-INSERT INTO Invitation (sender_id, receiver_id, event_id, status) VALUES
-(3, 5, 2, 'pending');
+-- 5. PARTICIPANTES (UserEvent)
+-- IMPORTANTE: Encher o Evento 1 com > 5 pessoas para testar o Modal.
 
-INSERT INTO Comment (content, user_id, event_id) VALUES
-('Mal posso esperar por este Tech Talk!', 4, 1),
-('Obrigado a todos por virem!', 2, 1);
+-- Evento 1 (Web Summit): Bob é dono. Vamos adicionar 10 pessoas.
+INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
+(1, 2, 'confirmed', NOW()), -- <-- CORREÇÃO: O Bob (User 2) tem de ser participante para comentar!
+(1, 3, 'confirmed', NOW()), -- Carol
+(1, 4, 'confirmed', NOW()), -- Dave
+(1, 5, 'confirmed', NOW()), -- Eve
+(1, 6, 'confirmed', NOW()), -- Frank
+(1, 7, 'confirmed', NOW()), -- Grace
+(1, 8, 'confirmed', NOW()), -- Heidi
+(1, 9, 'confirmed', NOW()), -- Ivan
+(1, 10, 'confirmed', NOW()), -- Judy
+(1, 11, 'confirmed', NOW()), -- Kevin
+(1, 12, 'confirmed', NOW()); -- Laura
 
-INSERT INTO Poll (content, event_id) VALUES
-('Qual o próximo tópico de Tech Talk?', 1),
-('Gostaram do concerto?', 2);
+-- Evento 2 (Jazz): Vamos adicionar o Bob (para testar "Meus Eventos -> Vou Participar")
+INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
+(2, 2, 'confirmed', NOW()); -- Bob vai ao Jazz
+
+-- Evento 6 (Jantar Privado): Só alguns convidados
+INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
+(6, 3, 'pending', NOW()), -- Carol convidada
+(6, 4, 'confirmed', NOW()); -- Dave vai
+
+-- Evento 10 (Cancelado): Adicionar a Carol para ela poder comentar "Que pena..."
+INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
+(10, 3, 'confirmed', NOW()); -- <-- CORREÇÃO: A Carol tem de estar inscrita no evento 10
+
+-- 6. COMENTÁRIOS
+INSERT INTO Comment (content, user_id, event_id, created_at) VALUES
+('Mal posso esperar por este evento! Vai ser incrível.', 4, 1, NOW() - INTERVAL '2 hours'),
+('Alguém sabe se há estacionamento perto?', 6, 1, NOW() - INTERVAL '1 hour'),
+('Sim, o parque da arena é enorme.', 2, 1, NOW() - INTERVAL '30 minutes');
+
+-- 7. POLLS e VOTOS
+-- Poll no Evento 1 (Web Summit)
+INSERT INTO Poll (content, event_id, is_open) VALUES
+('Qual o tema que preferem para a keynote final?', 1, TRUE);
 
 INSERT INTO PollOption (poll_id, option_text) VALUES
-(1, 'Quantum Computing'),
-(1, 'Web 4.0'),
-(1, 'AI Ethics'),
-(2, 'Sim, foi incrível!'),
-(2, 'Não foi o meu estilo.');
+(1, 'Inteligência Artificial Generativa'),
+(1, 'O Futuro do Laravel'),
+(1, 'Cibersegurança');
 
-INSERT INTO Vote (user_id, option_id) VALUES
-(4, 2),
-(5, 3);
+-- Votos na Poll 1
+INSERT INTO Vote (user_id, option_id, voted_at) VALUES
+(3, 1, NOW()), -- Carol votou IA
+(4, 1, NOW()), -- Dave votou IA
+(5, 2, NOW()), -- Eve votou Laravel
+(6, 3, NOW()); -- Frank votou Cibersegurança
 
-INSERT INTO Ticket (user_id, event_id, status) VALUES
-(3, 3, 'used');
 
-INSERT INTO Transaction (ticket_id, payment_method, status) VALUES
-(1, 'paypal', 'completed');
+-- 8. REPORTS (Para testar Painel Admin)
+INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
+(5, 12, 'spam', 'Este evento parece ser publicidade enganosa de apostas.', 'pending');
 
-INSERT INTO File (name, path, event_id) VALUES
-('AI_Slides.pdf', '/files/events/1/ai_slides.pdf', 1);
-
-INSERT INTO Report (event_id, reporter_user_id, reason, details) VALUES
-(2, 5, 'inappropriate', 'A música estava demasiado alta e perturbadora.');
-
-INSERT INTO Notification (user_id, priority) VALUES (4, 'medium');
-INSERT INTO UpdateNotification (notification_id, type, message, comment_id)
-VALUES (1, 'comment', 'Bob Creator comentou no Public Tech Talk', 2);
-
-INSERT INTO Notification (user_id, priority) VALUES (2, 'low');
-INSERT INTO UpdateNotification (notification_id, type, message, poll_id)
-VALUES (2, 'poll', 'Uma nova sondagem foi adicionada ao Public Tech Talk', 1);
-
-INSERT INTO Notification (user_id, priority) VALUES (5, 'high');
-INSERT INTO UpdateNotification (notification_id, type, message, invitation_id)
-VALUES (3, 'invitation', 'Carol Musician convidou-te para Private Concert', 1);
-
-INSERT INTO Notification (user_id, priority) VALUES (4, 'medium');
-INSERT INTO UpdateNotification (notification_id, type, message, event_id)
-VALUES (4, 'eventupdate', 'A localização do Public Tech Talk foi atualizada.', 1);
+-- FIM DO SCRIPT

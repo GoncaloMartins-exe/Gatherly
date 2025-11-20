@@ -35,14 +35,13 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            {{-- Container dos links --}}
+            {{-- links --}}
             <div class="collapse navbar-collapse" id="navbarMain">
 
                 <form class="d-flex mx-auto position-relative my-2 my-lg-0" style="width: 100%; max-width: 400px;"
                     onsubmit="return false;">
                     <div class="input-group">
-                        <span class="input-group-text bg-white border-end-0">
-                            <i class="bi bi-search"></i> 🔍
+                        <span class="input-group-text">
                         </span>
                         <input class="form-control border-start-0 ps-0" type="search" id="search-input"
                             placeholder="Procurar eventos..." aria-label="Search" autocomplete="off">
@@ -52,9 +51,9 @@
                     <div id="search-results" class="list-group position-absolute w-100 shadow mt-1"
                         style="top: 100%; z-index: 1050; display: none;">
                     </div>
-                </form>
+                    </form>
 
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center" style="gap: 1rem;">
+                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center" style="gap: 1rem;">
 
                     @guest
                         <li class="nav-item">
@@ -69,14 +68,14 @@
                         {{-- Botão Admin --}}
                         @can('admin.view')
                             <li class="nav-item">
-                                <a class="btn btn-primary" href="{{ route('admin.users') }}">
+                                <a class="btn btn-danger w-100" href="{{ route('admin.users') }}">
                                     Painel Admin
                                 </a>
                             </li>
                         @endcan
                         {{-- Criar Evento --}}
                         <li class="nav-item">
-                            <a class="btn btn-primary" href="{{ route('events.create') }}">+ Criar Evento</a>
+                            <a class="btn btn-success" href="{{ route('events.create') }}">+ Criar Evento</a>
                         </li>
 
                         {{-- Meus Evetnos --}}
@@ -86,7 +85,13 @@
 
                         {{-- Logout --}}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('logout') }}">Logout</a>
+                            <a class="nav-link" href="{{ route('logout') }}"
+                                onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                Logout
+                            </a>
+                            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
+                                @csrf
+                            </form>
                         </li>
 
                         {{-- Perfil--}}

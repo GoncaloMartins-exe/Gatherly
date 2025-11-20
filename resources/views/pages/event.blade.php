@@ -20,6 +20,18 @@
             {{-- Título do Evento --}}
             <h2 class="mb-3">{{ $event->title }}</h2>
 
+            {{-- CATEGORIAS --}}
+            @if($event->categories->isNotEmpty())
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    @foreach($event->categories as $category)
+                        <span class="badge rounded-pill bg-white text-dark border shadow-sm px-3 py-2 fw-normal" 
+                              style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                            {{ $category->name }}
+                        </span>
+                    @endforeach
+                </div>
+            @endif
+
             {{-- Card da Descrição --}}
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-body p-4">
@@ -177,7 +189,7 @@
                             @else
                                 <form action="{{ route('events.join', $event->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="btn btn-primary w-100">Juntar-me ao Evento</button>
+                                    <button type="submit" class="btn btn-success w-100">Juntar-me ao Evento</button>
                                 </form>
                             @endif
                         @endauth
@@ -190,7 +202,7 @@
                     {{-- Botões de Criador --}}
                     @can('createPoll', $event)
                         <div class="d-grid mt-3 gap-2">
-                            <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#createPollModal">
+                            <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#createPollModal">
                                 Criar Votação
                             </button>
                         </div>

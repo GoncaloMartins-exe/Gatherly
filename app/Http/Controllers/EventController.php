@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Comment;
+use App\Models\Category;
 
 class EventController extends Controller
 {
@@ -22,7 +23,7 @@ class EventController extends Controller
         $event = Event::findOrFail($id);
 
         // 2. (A implementar futuramente - policies, BRs)
-        $event = Event::with('attendees')->findOrFail($id);
+        $event = Event::with(['attendees', 'categories'])->findOrFail($id);
         // 3. Devolver a View com os dados do evento.
         return view('pages.event', compact('event'));
     }
@@ -32,11 +33,13 @@ class EventController extends Controller
      */
     public function create(): View
     {
-        // 1. Verificar se o utilizador PODE criar
         Gate::authorize('create', Event::class);
 
-        // 2. Apenas mostrar a view
-        return view('pages.event_create');
+        // Categorias
+        $categories = Category::orderBy('name')->get(); 
+
+        // Enviar para a View 
+        return view('pages.event_create', compact('categories'));
     }
 
     /**
@@ -44,10 +47,8 @@ class EventController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
-        // 1. Verificar se o utilizador PODE criar
         Gate::authorize('create', Event::class);
 
-        // 2. Validar os dados do formulário
         $validated = $request->validate([
             'title' => 'required|string|max:100',
             'description' => 'required|string|max:255',
@@ -57,9 +58,11 @@ class EventController extends Controller
             'visibility' => 'required|in:public,private',
             'capacity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
+            'categories' => 'required|array|min:1', 
+            'categories.*' => 'exists:category,id', 
         ]);
 
-        // 3. Criar o evento na BD
+        // 1. Criar o Evento
         $event = Event::create([
             'title' => $validated['title'],
             'description' => $validated['description'],
@@ -69,11 +72,13 @@ class EventController extends Controller
             'visibility' => $validated['visibility'],
             'capacity' => $validated['capacity'],
             'price' => $validated['price'],
-            'creator_id' => Auth::id(), 
-            'status' => 'scheduled', 
+            'creator_id' => Auth::id(),
+            'status' => 'scheduled',
         ]);
 
-        // 4. Redirecionar para a página do evento criado
+        // 2. Associar Categorias
+        $event->categories()->attach($validated['categories']);
+
         return redirect()->route('events.show', ['id' => $event->id])
                          ->with('success', 'Evento criado com sucesso!');
     }
@@ -214,4 +219,6 @@ class EventController extends Controller
         return redirect()->route('events.show', $event->id)
                          ->with('success', 'Evento atualizado com sucesso!');
     }
+
+    
 }

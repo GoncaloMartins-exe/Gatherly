@@ -30,7 +30,7 @@
             <h2>{{ $user->name }}</h2>
             <p class="text-muted">Membro desde {{ $user->created_at->format('d/m/Y') }}</p>
             
-            <a href="{{ route('profile.edit') }}" class="btn btn-primary">Editar Perfil</a>
+            <a href="{{ route('profile.edit') }}" class="btn btn-outline-primary">Editar Perfil</a>
         </div>
     </div>
 
