@@ -38,24 +38,19 @@
             {{-- Container dos links --}}
             <div class="collapse navbar-collapse" id="navbarMain">
 
-                <form class="d-flex mx-auto position-relative my-2 my-lg-0" style="width: 100%; max-width: 400px;" onsubmit="return false;">
+                <form class="d-flex mx-auto position-relative my-2 my-lg-0" style="width: 100%; max-width: 400px;"
+                    onsubmit="return false;">
                     <div class="input-group">
                         <span class="input-group-text bg-white border-end-0">
                             <i class="bi bi-search"></i> 🔍
                         </span>
-                        <input 
-                            class="form-control border-start-0 ps-0" 
-                            type="search" 
-                            id="search-input"
-                            placeholder="Procurar eventos..." 
-                            aria-label="Search"
-                            autocomplete="off"
-                        >
+                        <input class="form-control border-start-0 ps-0" type="search" id="search-input"
+                            placeholder="Procurar eventos..." aria-label="Search" autocomplete="off">
                     </div>
-                    
+
                     {{-- Lista de Resultados --}}
-                    <div id="search-results" class="list-group position-absolute w-100 shadow mt-1" 
-                         style="top: 100%; z-index: 1050; display: none;">
+                    <div id="search-results" class="list-group position-absolute w-100 shadow mt-1"
+                        style="top: 100%; z-index: 1050; display: none;">
                     </div>
                 </form>
 
@@ -71,6 +66,14 @@
                     @endguest
 
                     @auth
+                        {{-- Botão Admin --}}
+                        @can('admin.view')
+                            <li class="nav-item">
+                                <a class="btn btn-primary" href="{{ route('admin.users') }}">
+                                    Painel Admin
+                                </a>
+                            </li>
+                        @endcan
                         {{-- Criar Evento --}}
                         <li class="nav-item">
                             <a class="btn btn-primary" href="{{ route('events.create') }}">+ Criar Evento</a>

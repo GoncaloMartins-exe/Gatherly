@@ -28,6 +28,7 @@ class User extends Authenticatable
         'password_hash',
         'profile_picture',
         'bio',
+        'is_blocked', 
     ];
 
     /**
@@ -44,6 +45,8 @@ class User extends Authenticatable
     {
         return [
             'created_at' => 'datetime',
+            'password_hash' => 'hashed',
+            'is_blocked' => 'boolean',
         ];
     }
 

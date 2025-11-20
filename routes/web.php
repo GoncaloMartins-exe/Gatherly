@@ -12,6 +12,7 @@ use App\Http\Controllers\PollController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\AdminController;
 
 
 // DEFINIR A NOSSA PÁGINA PRINCIPAL
@@ -113,3 +114,15 @@ Route::put('/events/{event}/comments/{comment}', [CommentController::class, 'upd
 Route::delete('/events/{event}/comments/{comment}', [CommentController::class, 'destroy'])
     ->name('events.comments.destroy')
     ->middleware('auth');
+
+// Grupo de Rotas de Admin
+Route::prefix('admin')->middleware('auth')->group(function () {
+    
+    // Dashboard 
+    Route::get('/users', [AdminController::class, 'index'])->name('admin.users');
+
+    // Ações
+    Route::patch('/users/{user}/block', [AdminController::class, 'toggleBlock'])->name('admin.users.block');
+    Route::delete('/users/{user}', [AdminController::class, 'destroy'])->name('admin.users.delete');
+
+});

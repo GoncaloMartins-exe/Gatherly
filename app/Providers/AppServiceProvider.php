@@ -12,6 +12,7 @@ use App\Models\Report;
 use App\Policies\ReportPolicy;
 use App\Models\Comment;
 use App\Policies\CommentPolicy;
+use App\Policies\AdminPolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -32,5 +33,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(Report::class, ReportPolicy::class);
         Gate::policy(Comment::class, CommentPolicy::class);
+        Gate::define('admin.view', [AdminPolicy::class, 'viewAny']);
+        Gate::define('admin.update', [AdminPolicy::class, 'update']);
+        Gate::define('admin.delete', [AdminPolicy::class, 'delete']);
     }
 }

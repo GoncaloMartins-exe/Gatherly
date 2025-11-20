@@ -13,7 +13,6 @@ class LoginController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
-            // Mudar o redirect de 'cards.index' para a home
             return redirect('/');
         } else {
             return view('auth.login');
@@ -31,6 +30,16 @@ class LoginController extends Controller
         // 2. Tentar autenticar
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             
+            if (Auth::user()->is_blocked) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => 'A tua conta está bloqueada. Contacta o administrador.',
+                ]);
+            }
+
             $request->session()->regenerate();
 
             return redirect()->intended('/'); 
