@@ -36,10 +36,11 @@ class RegisterController extends Controller
         $user = User::create([ 
             'name' => $request->name,
             'email' => $request->email,
-            'password_hash' => Hash::make($request->password) 
+            'password_hash' => Hash::make($request->password),
+            'profile_picture' => $profilePicturePath, 
         ]);
 
-        // 3. Fazer login do user recém-criado
+        // 3. Fazer login do user 
         Auth::login($user); 
 
         $request->session()->regenerate();
