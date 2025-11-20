@@ -103,6 +103,9 @@
                                         <ul class="dropdown-menu dropdown-menu-end">
                                             @if(Auth::id() === $comment->user_id)
                                                 <li><a class="dropdown-item" href="#" onclick="editComment({{ $comment->id }}); return false;">Editar</a></li>
+                                            @endif
+                                            
+                                            @if(Auth::id() === $comment->user_id || Auth::user()->roles->contains('id', 2) || Auth::id() === $event->creator_id)
                                                 <li>
                                                     <form action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}" method="POST" class="d-inline">
                                                         @csrf

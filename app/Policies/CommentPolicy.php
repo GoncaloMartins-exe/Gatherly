@@ -49,7 +49,7 @@ class CommentPolicy
      */
     public function delete(User $user, Comment $comment): bool
     {
-        return $user->id === $comment->user_id;
+        return $user->id === $comment->user_id || $user->roles()->where('role_id', 2)->exists() || $user->id === $comment->event->creator_id;
     }
 
     /**
