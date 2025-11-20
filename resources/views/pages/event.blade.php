@@ -69,11 +69,27 @@
                                 <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
                                      alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                                 <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <strong class="me-2">{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
+                                    <div class="d-flex align-items-center mb-1 gap-2">
+                                        <strong>{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
                                         <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
                                     </div>
                                     <p class="mb-0 text-secondary" style="white-space: pre-wrap;">{{ $comment->content }}</p>
+                                </div>
+                                <div class="dropdown">
+                                    <button class="btn btn-light btn-sm rounded-circle d-flex justify-content-center align-items-center"
+                                            type="button" data-bs-toggle="dropdown"
+                                            style="background: transparent; border: none; width: 32px; height: 32px; transition: border 0.2s;"
+                                            onmouseover="this.style.border='1px solid #d3d3d3';"
+                                            onmouseout="this.style.border='none';">
+                                        ☰
+                                    </button>
+
+
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="#">Editar</a></li>
+                                        <li><a class="dropdown-item text-danger" href="#">Remover</a></li>
+                                        <li><a class="dropdown-item" href="#">Reportar</a></li>
+                                    </ul>
                                 </div>
                             </div>
                         @empty
