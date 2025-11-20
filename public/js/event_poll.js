@@ -43,28 +43,61 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
     }
-});
 
-document.addEventListener('DOMContentLoaded', function() {
-            const textarea = document.getElementById('commentBox');
-            const btns = document.getElementById('commentButtons');
-            const comentarBtn = document.getElementById('comentarBtn');
-            const cancelarBtn = document.getElementById('cancelarBtn');
 
-            if (textarea && btns) {
-                textarea.addEventListener('focus', () => {
-                    btns.style.display = 'flex';
-                });
+    /* ------------------------------------------------------------------
+       2. Lógica do comentário (textarea + botões)
+    ------------------------------------------------------------------ */
 
-                textarea.addEventListener('input', () => {
-                    const hasText = textarea.value.trim().length > 0;
-                    comentarBtn.disabled = !hasText;
-                });
+    const textarea = document.getElementById('commentBox');
+    const btns = document.getElementById('commentButtons');
+    const comentarBtn = document.getElementById('comentarBtn');
+    const cancelarBtn = document.getElementById('cancelarBtn');
 
-                cancelarBtn.addEventListener('click', () => {
-                    textarea.value = '';
+    if (textarea && btns && comentarBtn && cancelarBtn) {
+
+        btns.style.display = 'none';
+        comentarBtn.disabled = true;
+
+        function updateButtons() {
+            const hasText = textarea.value.trim().length > 0;
+
+            if (hasText) {
+                btns.style.display = 'flex';
+                comentarBtn.disabled = false;
+                comentarBtn.style.background = '#007bff';
+                comentarBtn.style.cursor = 'pointer';
+            } else {
+                comentarBtn.disabled = true;
+                comentarBtn.style.background = '#ccc';
+                comentarBtn.style.cursor = 'not-allowed';
+
+                if (document.activeElement !== textarea) {
                     btns.style.display = 'none';
-                    textarea.blur();
-                });
+                }
+            }
+        }
+
+        textarea.addEventListener('focus', () => {
+            btns.style.display = 'flex';
+        });
+
+        textarea.addEventListener('input', updateButtons);
+
+        textarea.addEventListener('blur', () => {
+            if (textarea.value.trim() === '') {
+                btns.style.display = 'none';
             }
         });
+
+        cancelarBtn.addEventListener('click', () => {
+            textarea.value = '';
+            textarea.blur();
+            btns.style.display = 'none';
+            comentarBtn.disabled = true;
+            comentarBtn.style.background = '#ccc';
+            comentarBtn.style.cursor = 'not-allowed';
+        });
+    }
+
+});
