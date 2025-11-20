@@ -18,7 +18,7 @@ tags:
   - name: 'M04: Administration and Static Pages'
 
 paths:
-  # -- M01: AUTHENTICATION --
+  # --- M01: AUTHENTICATION ---
   /login:
     get:
       operationId: R101
@@ -51,7 +51,7 @@ paths:
                 - password
       responses:
         '302':
-          description: 'Redirect to home or intended page.'
+          description: 'Redirect to home.'
 
   /logout:
     post:
@@ -137,7 +137,17 @@ paths:
         '302':
           description: 'Redirect to profile view.'
 
-  # -- M02: EVENTS --
+  /profile/edit:
+    get:
+      operationId: R108
+      summary: 'R108: Show Edit Profile Form'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show Edit Profile UI'
+
+  # --- M02: EVENTS ---
   /events/{id}:
     get:
       operationId: R201
@@ -161,8 +171,6 @@ paths:
       parameters:
         - in: path
           name: id
-          schema:      
-            type: integer
           required: true
       requestBody:
         content:
@@ -180,8 +188,6 @@ paths:
       parameters:
         - in: path
           name: id
-          schema:      
-            type: integer
           required: true
       responses:
         '302':
@@ -202,10 +208,20 @@ paths:
         '302':
           description: 'Redirect to event details.'
 
-  /events/{id}/edit:
+  /events/create:
     get:
       operationId: R205
-      summary: 'R205: Show Edit Event Form'
+      summary: 'R205: Show Create Event Form'
+      tags:
+        - 'M02: Events'
+      responses:
+        '200':
+          description: 'Ok. Show Create Event UI'
+
+  /events/{id}/edit:
+    get:
+      operationId: R206
+      summary: 'R206: Show Edit Event Form'
       tags:
         - 'M02: Events'
       parameters:
@@ -220,8 +236,8 @@ paths:
 
   /api/search:
     get:
-      operationId: R206
-      summary: 'R206: Search Events (AJAX)'
+      operationId: R207
+      summary: 'R207: Search Events (AJAX)'
       tags:
         - 'M02: Events'
       parameters:
@@ -242,15 +258,15 @@ paths:
   
   /my-events:
     get:
-      operationId: R207
-      summary: 'R207: View My Events'
+      operationId: R208
+      summary: 'R208: View My Events'
       tags:
         - 'M02: Events'
       responses:
         '200':
-          description: 'Ok. Show My Events UI'
+          description: 'Ok. Show My Events UI (Tabs)'
 
-  # -- M03: PARTICIPATION --
+  # --- M03: PARTICIPATION AND SOCIAL ---
   /events/{id}/join:
     post:
       operationId: R301
@@ -260,9 +276,9 @@ paths:
       parameters:
         - in: path
           name: id
-          schema:      
-            type: integer
           required: true
+          schema:
+            type: integer
       responses:
         '302':
           description: 'Redirect back.'
@@ -276,25 +292,50 @@ paths:
       parameters:
         - in: path
           name: id
-          schema:      
-            type: integer
           required: true
+          schema:
+            type: integer
       responses:
         '302':
           description: 'Redirect back.'
 
+  /events/{event}/attendee/{user}:
+    delete:
+      operationId: R303
+      summary: 'R303: Remove Attendee (Kick)'
+      description: 'Owner removes a participant from the event.'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: event
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: user
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: 'JSON success (if AJAX)'
+        '302':
+          description: 'Redirect back (if standard request)'
+
+  # --- COMMENTS ---
   /events/{id}/comments:
     post:
-      operationId: R303
-      summary: 'R303: Add Comment'
+      operationId: R304
+      summary: 'R304: Add Comment'
       tags:
         - 'M03: Participation and Social'
       parameters:
         - in: path
           name: id
-          schema:    
-            type: integer
           required: true
+          schema:
+            type: integer
       requestBody:
         content:
           application/x-www-form-urlencoded:
@@ -307,18 +348,67 @@ paths:
         '302':
           description: 'Redirect back.'
 
-  /events/{id}/poll:
-    post:
-      operationId: R304
-      summary: 'R304: Create Poll'
+  /events/{id}/comments/{commentId}:
+    put:
+      operationId: R305
+      summary: 'R305: Update Comment'
       tags:
         - 'M03: Participation and Social'
       parameters:
         - in: path
           name: id
-          schema:      
-            type: integer
           required: true
+          schema:
+            type: integer
+        - in: path
+          name: commentId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+      responses:
+        '302':
+          description: 'Redirect back.'
+    delete:
+      operationId: R306
+      summary: 'R306: Delete Comment'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: path
+          name: commentId
+          required: true
+          schema:
+            type: integer
+      responses:
+        '302':
+          description: 'Redirect back.'
+
+  # --- POLLS & REPORT ---
+  /events/{id}/poll:
+    post:
+      operationId: R306
+      summary: 'R306: Create Poll'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
       requestBody:
         content:
           application/x-www-form-urlencoded:
@@ -334,20 +424,19 @@ paths:
       responses:
         '302':
           description: 'Redirect back.'
-  
-  # -- M04: ADMINISTRATION --
+
   /events/{id}/report:
     post:
-      operationId: R401
-      summary: 'R401: Report Event'
+      operationId: R307
+      summary: 'R307: Report Event'
       tags:
-        - 'M04: Administration and Static Pages'
+        - 'M03: Participation and Social'
       parameters:
         - in: path
           name: id
-          schema:     
-            type: integer
           required: true
+          schema:
+            type: integer
       requestBody:
         content:
           application/x-www-form-urlencoded:
@@ -359,6 +448,84 @@ paths:
                   enum: [spam, fraud, inappropriate, misleading, other]
                 details:
                   type: string
+      responses:
+        '302':
+          description: 'Redirect back with success message.'
+
+  # --- M04: ADMINISTRATION ---
+  /admin/users:
+    get:
+      operationId: R401
+      summary: 'R401: List Users (Dashboard)'
+      tags:
+        - 'M04: Administration and Static Pages'
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+          description: Search term
+      responses:
+        '200':
+          description: 'Ok. Show Admin Users Table'
+    post:
+      operationId: R404
+      summary: 'Create User (Admin)'
+      tags:
+        - 'M04: Administration and Static Pages'
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                name: 
+                  type: string
+                email: 
+                  type: string
+                password: 
+                  type: string
+                is_admin:
+                  type: boolean
+      responses:
+        '302':
+          description: 'Redirect to user list.'
+
+  /admin/users/create:
+    get:
+      operationId: R402
+      summary: 'R402: Show Create User Form'
+      tags:
+        - 'M04: Administration and Static Pages'
+      responses:
+        '200':
+          description: 'Ok. Show Create User UI'
+
+  /admin/users/{user}/block:
+    patch:
+      operationId: R403
+      summary: 'R403: Block/Unblock User'
+      tags:
+        - 'M04: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: user
+          required: true
+          description: User ID
+      responses:
+        '302':
+          description: 'Redirect back with success message.'
+
+  /admin/users/{user}:
+    delete:
+      operationId: R404
+      summary: 'R404: Delete User'
+      tags:
+        - 'M04: Administration and Static Pages'
+      parameters:
+        - in: path
+          name: user
+          required: true
       responses:
         '302':
           description: 'Redirect back with success message.'
