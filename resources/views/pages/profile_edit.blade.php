@@ -57,7 +57,7 @@
                 @enderror
             </div>
 
-            <button type="submit" class="btn btn-primary">Guardar Alterações</button>
+            <button type="submit" class="btn btn-success">Guardar Alterações</button>
             <a href="{{ route('profile.show') }}" class="btn btn-secondary">Cancelar</a>
         </form>
     </section>
