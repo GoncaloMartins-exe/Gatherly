@@ -68,32 +68,47 @@
                             <div class="d-flex mb-4">
                                 <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
                                      alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
-                                <div class="flex-grow-1">
-                                    <div class="d-flex align-items-center mb-1 gap-2">
-                                        <strong>{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
-                                        <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
+                                <div class="d-flex align-items-start py-2" id="comment-{{ $comment->id }}">
+                                    
+                                    {{-- Conteúdo do comentário --}}
+                                    <div class="me-3">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <strong>{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
+                                            <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
+                                        </div>
+
+                                        {{-- Texto normal / textarea de edição --}}
+                                        <p id="comment-content-{{ $comment->id }}">{{ $comment->content }}</p>
+                                        <form id="edit-form-{{ $comment->id }}" class="d-none" method="POST" action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
+                                            @csrf
+                                            @method('PUT')
+                                            <textarea name="content" class="form-control mb-1">{{ $comment->content }}</textarea>
+                                            <div class="d-flex gap-2">
+                                                <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+                                                <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit({{ $comment->id }})">Cancelar</button>
+                                            </div>
+                                        </form>
                                     </div>
-                                    <p class="mb-0 text-secondary" style="white-space: pre-wrap;">{{ $comment->content }}</p>
-                                </div>
-                                <div class="dropdown">
-                                    <button class="btn btn-light btn-sm rounded-circle d-flex justify-content-center align-items-center"
+
+                                    <div class="ms-auto">
+                                        <button class="btn btn-light btn-sm rounded-circle d-flex justify-content-center align-items-center"
                                             type="button" data-bs-toggle="dropdown"
                                             style="background: transparent; border: none; width: 32px; height: 32px; transition: border 0.2s;"
                                             onmouseover="this.style.border='1px solid #d3d3d3';"
                                             onmouseout="this.style.border='none';">
-                                        ☰
-                                    </button>
-
-
-                                    <ul class="dropdown-menu dropdown-menu-end">
-                                        @if(Auth::id() === $comment->user_id)
-                                            <li><a class="dropdown-item" href="#">Editar</a></li>
-                                            <li><a class="dropdown-item text-danger" href="#">Remover</a></li>
-                                        @endif
-                                        <li><a class="dropdown-item" href="#">Reportar</a></li>
-                                    </ul>
+                                            ☰
+                                        </button>
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            @if(Auth::id() === $comment->user_id)
+                                                <li><a class="dropdown-item" href="#" onclick="editComment({{ $comment->id }}); return false;">Editar</a></li>
+                                                <li><a class="dropdown-item text-danger" href="#">Remover</a></li>
+                                            @endif
+                                            <li><a class="dropdown-item" href="#">Reportar</a></li>
+                                        </ul>
+                                    </div>
                                 </div>
                             </div>
+
                         @empty
                             <p class="text-muted text-center py-3">Ainda não há comentários. Sê o primeiro!</p>
                         @endforelse

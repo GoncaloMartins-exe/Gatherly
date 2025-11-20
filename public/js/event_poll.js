@@ -45,10 +45,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
 
-    /* ------------------------------------------------------------------
-       2. Lógica do comentário (textarea + botões)
-    ------------------------------------------------------------------ */
-
+    // 4. Lógica do comentário (textarea + botões)
     const textarea = document.getElementById('commentBox');
     const btns = document.getElementById('commentButtons');
     const comentarBtn = document.getElementById('comentarBtn');
@@ -58,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         btns.style.display = 'none';
         comentarBtn.disabled = true;
-
+        comentarBtn.style.background = '#ccc';
         function updateButtons() {
             const hasText = textarea.value.trim().length > 0;
 
@@ -98,6 +95,26 @@ document.addEventListener('DOMContentLoaded', function () {
             comentarBtn.style.background = '#ccc';
             comentarBtn.style.cursor = 'not-allowed';
         });
+    }
+
+    // 5. Edição de comentários inline
+
+    window.editComment = function(commentId) {
+        const content = document.getElementById('comment-content-' + commentId);
+        const form = document.getElementById('edit-form-' + commentId);
+        if(content && form) {
+            content.classList.add('d-none');
+            form.classList.remove('d-none');
+        }
+    }
+
+    window.cancelEdit = function(commentId) {
+        const content = document.getElementById('comment-content-' + commentId);
+        const form = document.getElementById('edit-form-' + commentId);
+        if(content && form) {
+            form.classList.add('d-none');
+            content.classList.remove('d-none');
+        }
     }
 
 });
