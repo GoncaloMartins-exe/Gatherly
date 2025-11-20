@@ -15,7 +15,7 @@ class SearchController extends Controller
             return response()->json([]);
         }
 
-        // USAR O FULL-TEXT SEARCH DO POSTGRES
+        // FULL-TEXT SEARCH DO POSTGRES
         $events = Event::where('visibility', 'public') // Apenas públicos
             ->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$query])
             ->select('id', 'title', 'location', 'start_date')

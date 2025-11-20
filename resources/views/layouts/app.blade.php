@@ -56,7 +56,6 @@
                     {{-- Lista de Resultados --}}
                     <div id="search-results" class="list-group position-absolute w-100 shadow mt-1" 
                          style="top: 100%; z-index: 1050; display: none;">
-                         {{-- O JS vai pôr aqui os resultados --}}
                     </div>
                 </form>
 

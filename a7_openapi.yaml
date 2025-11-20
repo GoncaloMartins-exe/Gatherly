@@ -1,61 +1,393 @@
 openapi: 3.0.0
+
 info:
-  title: Gatherly API
-  version: 1.0.0
-  description: API para a aplicação Gatherly — gestão de eventos e utilizadores.
+  version: '1.0'
+  title: 'Gatherly Web API'
+  description: 'Web Resources Specification (A7) for Gatherly'
 
 servers:
-  - url: http://localhost/api
-    description: Servidor local
+  - url: http://db.fe.up.pt
+    description: Production server
+  - url: http://localhost:8000
+    description: Local development server
+
+tags:
+  - name: 'M01: Authentication and Individual Profile'
+  - name: 'M02: Events'
+  - name: 'M03: Participation and Social'
+  - name: 'M04: Administration and Static Pages'
 
 paths:
-  /users:
+  # -- M01: AUTHENTICATION --
+  /login:
     get:
-      summary: Lista todos os utilizadores
+      operationId: R101
+      summary: 'Show Login Form'
       tags:
-        - Users
+        - 'M01: Authentication and Individual Profile'
       responses:
         '200':
-          description: Lista de utilizadores
+          description: 'Ok. Show Login UI'
+    post:
+      operationId: R102
+      summary: 'Process Login'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+              required:
+                - email
+                - password
+      responses:
+        '302':
+          description: 'Redirect to home or intended page.'
+
+  /logout:
+    post:
+      operationId: R103
+      summary: 'Logout User'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '302':
+          description: 'Redirect to login page.'
+
+  /register:
+    get:
+      operationId: R104
+      summary: 'Show Register Form'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show Register UI'
+    post:
+      operationId: R105
+      summary: 'Register New User'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                password_confirmation:
+                  type: string
+                  format: password
+                profile_picture:
+                  type: string
+                  format: binary
+              required:
+                - name
+                - email
+                - password
+      responses:
+        '302':
+          description: 'Redirect to home page.'
+
+  /profile:
+    get:
+      operationId: R106
+      summary: 'View My Profile'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show Profile UI'
+    patch:
+      operationId: R107
+      summary: 'Update Profile'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                bio:
+                  type: string
+                profile_picture:
+                  type: string
+                  format: binary
+      responses:
+        '302':
+          description: 'Redirect to profile view.'
+
+  # -- M02: EVENTS --
+  /events/{id}:
+    get:
+      operationId: R201
+      summary: 'View Event Details'
+      tags:
+        - 'M02: Events'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show Event Details UI'
+
+  /events:
+    post:
+      operationId: R202
+      summary: 'Create Event'
+      tags:
+        - 'M02: Events'
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+      responses:
+        '302':
+          description: 'Redirect to event details.'
+
+  /events/{id}/edit:
+    get:
+      operationId: R203
+      summary: 'Show Edit Event Form'
+      tags:
+        - 'M02: Events'
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: 'Ok. Show Edit UI'
+
+  /events/{id}:
+    put:
+      operationId: R204
+      summary: 'Update Event'
+      tags:
+        - 'M02: Events'
+      parameters:
+        - in: path
+          name: id
+          required: true
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventInput'
+      responses:
+        '302':
+          description: 'Redirect to event details.'
+    delete:
+      operationId: R205
+      summary: 'Delete Event'
+      tags:
+        - 'M02: Events'
+      parameters:
+        - in: path
+          name: id
+          required: true
+      responses:
+        '302':
+          description: 'Redirect to home.'
+
+  /api/search:
+    get:
+      operationId: R206
+      summary: 'Search Events (AJAX)'
+      tags:
+        - 'M02: Events'
+      parameters:
+        - in: query
+          name: query
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: 'JSON list of events'
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: '#/components/schemas/User'
-
-  /users/{id}:
+                  $ref: '#/components/schemas/EventSummary'
+  
+  /my-events:
     get:
-      summary: Mostra um utilizador pelo ID
+      operationId: R207
+      summary: 'View My Events'
       tags:
-        - Users
-      parameters:
-        - name: id
-          in: path
-          required: true
-          schema:
-            type: integer
+        - 'M02: Events'
       responses:
         '200':
-          description: Utilizador encontrado
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/User'
-        '404':
-          description: Utilizador não encontrado
+          description: 'Ok. Show My Events UI'
+
+  # -- M03: PARTICIPATION --
+  /events/{id}/join:
+    post:
+      operationId: R301
+      summary: 'Join Event'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+      responses:
+        '302':
+          description: 'Redirect back.'
+
+  /events/{id}/leave:
+    delete:
+      operationId: R302
+      summary: 'Leave Event'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+      responses:
+        '302':
+          description: 'Redirect back.'
+
+  /events/{id}/comments:
+    post:
+      operationId: R303
+      summary: 'Add Comment'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+      responses:
+        '302':
+          description: 'Redirect back.'
+
+  /events/{id}/poll:
+    post:
+      operationId: R304
+      summary: 'Create Poll'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                content:
+                  type: string
+                options:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '302':
+          description: 'Redirect back.'
+  
+  # -- M04: ADMINISTRATION --
+  /events/{id}/report:
+    post:
+      operationId: R401
+      summary: 'Report Event'
+      tags:
+        - 'M04: Administration'
+      parameters:
+        - in: path
+          name: id
+          required: true
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  enum: [spam, fraud, inappropriate, misleading, other]
+                details:
+                  type: string
+      responses:
+        '302':
+          description: 'Redirect back with success message.'
 
 components:
   schemas:
-    User:
+    EventInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        start_date:
+          type: string
+          format: date-time
+        end_date:
+          type: string
+          format: date-time
+        location:
+          type: string
+        visibility:
+          type: string
+          enum: [public, private]
+        capacity:
+          type: integer
+        price:
+          type: number
+      required:
+        - title
+        - start_date
+        - location
+    EventSummary:
       type: object
       properties:
         id:
           type: integer
-          example: 1
-        name:
+        title:
           type: string
-          example: João Silva
-        email:
+        location:
           type: string
-          example: joao@gatherly.pt
+        start_date:
+          type: string
+          format: date-time
