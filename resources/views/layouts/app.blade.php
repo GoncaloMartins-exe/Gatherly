@@ -79,14 +79,19 @@
                             <a class="btn btn-success" href="{{ route('events.create') }}">+ Criar Evento</a>
                         </li>
 
+                        {{-- Todos os Eventos --}}
+                        <li class="nav-item">
+                            <a class="nav-link fw-bold" href="{{ route('events.index') }}">Eventos</a>
+                        </li>
+
                         {{-- Meus Evetnos --}}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('events.my') }}">Meus Eventos</a>
+                            <a class="nav-link fw-bold" href="{{ route('events.my') }}">Meus Eventos</a>
                         </li>
 
                         {{-- Logout --}}
                         <li class="nav-item">
-                            <a class="nav-link" href="{{ route('logout') }}"
+                            <a class="nav-link fw-bold" href="{{ route('logout') }}"
                                 onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                                 Logout
                             </a>
@@ -96,7 +101,7 @@
                         </li>
 
                         {{-- Perfil--}}
-                        <li class="nav-item">
+                        <li class="nav-link fw-bold">
                             <a href="{{ route('profile.show') }}" class="nav-link d-flex align-items-center profile-link"
                                 style="text-decoration: none;">
                                 <span>{{ Auth::user()->name }}</span>

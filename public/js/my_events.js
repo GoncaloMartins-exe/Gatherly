@@ -22,41 +22,42 @@ document.addEventListener('DOMContentLoaded', function() {
                     method: 'POST',
                     headers: {
                         'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json', 
+                        'Accept': 'application/json',
                         'Content-Type': 'application/x-www-form-urlencoded'
                     },
                     body: new URLSearchParams(new FormData(form))
                 })
-                .then(response => {
-                    if (response.ok) {
-                        return response.json();
+                .then(async response => {
+                    const data = await response.json();
+                    
+                    if (!response.ok) {
+                        throw new Error(data.message || 'Erro desconhecido');
                     }
-                    throw new Error('Erro na resposta do servidor');
+                    return data;
                 })
                 .then(data => {
                     const listItem = form.closest('li.list-group-item');
+                    listItem.style.transition = "opacity 0.5s ease, height 0.5s ease";
+                    listItem.style.opacity = 0;
                     
-                    // 2. Efeito visual de desaparecimento
-                    listItem.style.transition = "all 0.5s ease";
-                    listItem.style.opacity = "0";
-                    listItem.style.transform = "translateX(20px)";
-                    
-                    // 3. Remove do HTML após a animação
                     setTimeout(() => {
                         listItem.remove();
-                        
                         const listGroup = form.closest('.list-group');
-                        if (!listGroup || listGroup.children.length === 0) {
+                        if (listGroup.children.length === 0) {
                             const card = form.closest('.card.border-warning');
-                            if (card) card.remove();
+                            card.remove();
+                        } else {
+                            const cardHeader = form.closest('.card').querySelector('.card-header span');
+                            if(cardHeader) cardHeader.textContent = `🔔 ${listGroup.children.length} Pedido(s) de Entrada`;
                         }
                     }, 500);
                 })
                 .catch(error => {
                     console.error('Erro:', error);
-                    alert('Ocorreu um erro. Verifica a consola (F12).');
+                    alert(error.message); 
+                    
+                    // Restaurar botão
                     btn.disabled = false;
-                    btn.style.opacity = '1';
                     btn.innerHTML = originalContent;
                 });
             });

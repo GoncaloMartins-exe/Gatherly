@@ -101,6 +101,19 @@ class EventController extends Controller
     }
 
     /**
+     * Lista todos os eventos públicos
+     */
+    public function index(): View
+    {
+        $events = Event::where('visibility', 'public')
+                     ->whereIn('status', ['scheduled', 'ongoing'])
+                     ->orderBy('start_date', 'asc')
+                     ->paginate(9);
+
+        return view('pages.events_list', compact('events'));
+    }
+
+    /**
      * Elimina um evento
      */
     public function destroy($id): RedirectResponse
@@ -267,10 +280,33 @@ class EventController extends Controller
         $event = Event::findOrFail($eventId);
         Gate::authorize('manage', $event);
 
-        $event->attendees()->updateExistingPivot($userId, ['status' => 'confirmed']);
+        // 1. VERIFICAÇÃO  DE CAPACIDADE
+        $currentConfirmed = $event->attendees()
+                                  ->wherePivot('status', 'confirmed')
+                                  ->count();
+
+        if ($currentConfirmed >= $event->capacity) {
+            $message = 'O evento já atingiu a capacidade máxima!';
+
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 422);
+            }
+            return back()->with('error', $message);
+        }
+
+        // 2. Tentar atualiza
+        try {
+            $event->attendees()->updateExistingPivot($userId, ['status' => 'confirmed']);
+        } catch (\Exception $e) {
+            $message = 'Erro: Capacidade esgotad.';
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 422);
+            }
+            return back()->with('error', $message);
+        }
 
         if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'message' => 'Aceite']);
+            return response()->json(['success' => true, 'message' => 'Participante aceite!']);
         }
 
         return back()->with('success', 'Participante aceite no evento!');
