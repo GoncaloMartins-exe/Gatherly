@@ -265,17 +265,13 @@ class EventController extends Controller
 
    public function addUser(Request $request, $eventId)
     {
-        // Authorization
         $event = Event::findOrFail($eventId);
         Gate::authorize('update', $event);
 
-        // Validate input
         $request->validate([
             'email' => 'required|email'
         ]);
 
-        // --- VERIFICAÇÃO DE CAPACIDADE (NOVO) ---
-        // Conta apenas os participantes que já estão confirmados
         $currentConfirmed = $event->attendees()
                                   ->wherePivot('status', 'confirmed')
                                   ->count();
@@ -283,11 +279,9 @@ class EventController extends Controller
         if ($currentConfirmed >= $event->capacity) {
             return back()->with('error', 'Não é possível adicionar: O evento já atingiu a capacidade máxima!');
         }
-        // ----------------------------------------
 
-        // Find user by email
         $email = $request->input('email');
-        $user = \App\Models\User::where('email', $email)->first();
+        $user = User::where('email', $email)->first();
 
         if (!$user) {
             return back()->with('error', 'O utilizador com este email não existe.');
@@ -296,8 +290,7 @@ class EventController extends Controller
         if ($event->attendees()->where('user_id', $user->id)->exists()) {
             return back()->with('error', 'O utilizador já pertence a este evento.');
         }
-
-        // Add user to attendees pivot
+        
         $event->attendees()->attach($user->id, [
             'status' => 'confirmed',
             'joined_at' => now(),
