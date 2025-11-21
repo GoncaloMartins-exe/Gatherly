@@ -54,12 +54,17 @@
                             <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST">
                                 @csrf
                                 <div class="d-flex align-items-start">
-                                    <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+                                    <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40"
+                                        class="rounded-circle me-3" style="object-fit: cover;">
                                     <div class="flex-grow-1">
-                                        <textarea id="commentBox" name="content" class="form-control" placeholder="Escreve um comentário..." rows="2" required></textarea>
-                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2" style="display: none;">
-                                            <button type="button" id="cancelarBtn" class="btn btn-sm btn-link text-decoration-none text-secondary">Cancelar</button>
-                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary" disabled>Comentar</button>
+                                        <textarea id="commentBox" name="content" class="form-control"
+                                            placeholder="Escreve um comentário..." rows="2" required></textarea>
+                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2"
+                                            style="display: none;">
+                                            <button type="button" id="cancelarBtn"
+                                                class="btn btn-sm btn-link text-decoration-none text-secondary">Cancelar</button>
+                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary"
+                                                disabled>Comentar</button>
                                         </div>
                                     </div>
                                 </div>
@@ -83,59 +88,11 @@
                         @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
                             <div class="d-flex mb-4">
                                 <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
-                                    alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
-                                
-                                <div class="flex-grow-1 d-flex align-items-start py-2" id="comment-{{ $comment->id }}">
-                                    
-                                    {{-- Conteúdo do comentário --}}
-                                    <div class="flex-grow-1 me-3">
-                                        <div class="d-flex align-items-center gap-2 mb-1">
-                                            <strong>{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
-                                            <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
-                                        </div>
-
-                                        {{-- Texto normal / textarea de edição --}}
-                                        <p id="comment-content-{{ $comment->id }}">{{ $comment->content }}</p>
-                                        <form id="edit-form-{{ $comment->id }}" class="d-none" method="POST" action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
-                                            @csrf
-                                            @method('PUT')
-                                            <textarea name="content" class="form-control mb-1">{{ $comment->content }}</textarea>
-                                            <div class="d-flex gap-2">
-                                                <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
-                                                <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit({{ $comment->id }})">Cancelar</button>
-                                            </div>
-                                        </form>
-                                    </div>
-
-                                    {{-- Botão de menu --}}
-                                    <div class="flex-shrink-0">
-                                        <button class="btn btn-light btn-sm rounded-circle d-flex justify-content-center align-items-center"
-                                            type="button" data-bs-toggle="dropdown"
-                                            style="background: transparent; border: none; width: 32px; height: 32px; transition: border 0.2s;"
-                                            onmouseover="this.style.border='1px solid #d3d3d3';"
-                                            onmouseout="this.style.border='none';">
-                                            ☰
-                                        </button>
-                                        @auth                                
-                                        <ul class="dropdown-menu dropdown-menu-end">
-                                            @if(Auth::id() === $comment->user_id)
-                                                <li><a class="dropdown-item" href="#" onclick="editComment({{ $comment->id }}); return false;">Editar</a></li>
-                                            @endif
-                                            
-                                            @if(Auth::id() === $comment->user_id || Auth::user()->roles->contains('id', 2) || Auth::id() === $event->creator_id)
-                                                <li>
-                                                    <form action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}" method="POST" class="d-inline">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Tens a certeza que queres remover este comentário?');">
-                                                            Remover
-                                                        </button>
-                                                    </form>
-                                                </li>
-                                            @endif
-                                            <li><a class="dropdown-item" href="#">Reportar</a></li>
-                                        </ul>
-                                        @endauth
+                                     alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between align-items-center mb-1">
+                                        <strong class="me-2">{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
+                                        <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
                                     </div>
                                 </div>
                             </div>
@@ -331,9 +288,13 @@
                 <div class="modal-body">
                     <div class="list-group list-group-flush">
                         @foreach($event->attendees as $attendee)
-                            <div class="list-group-item d-flex align-items-center px-0">
+
+                            <div id="attendee-row-{{ $attendee->id }}"
+                                class="list-group-item d-flex align-items-center px-2 py-2">
+
                                 <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
                                     class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;">
+
                                 <div>
                                     <span class="fw-bold d-block">{{ $attendee->name }}</span>
                                     <small class="text-muted">
@@ -341,7 +302,28 @@
                                         {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
                                     </small>
                                 </div>
-                            </div>
+
+                                @can('removeAttendee', $event)
+                                    @if($attendee->id !== Auth::id())
+                                        <form
+                                            action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}"
+                                            method="POST" class="ms-auto remove-attendee-form pe-2" data-attendee-id="{{ $attendee->id }}">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="btn btn-link p-0 text-decoration-none"
+                                                title="Remover participante" style="opacity: 0.7; transition: opacity 0.2s;">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#dc3545"
+                                                    class="bi bi-x-circle-fill" viewBox="0 0 16 16">
+                                                    <path
+                                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293 5.354 4.646z" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    @endif
+                                @endcan
+
+                            </div> 
                         @endforeach
                     </div>
                 </div>

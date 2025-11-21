@@ -227,5 +227,35 @@ class EventController extends Controller
                          ->with('success', 'Evento atualizado com sucesso!');
     }
 
-    
+    /**
+     * Remove um participante do evento
+     */
+    public function removeAttendee(Request $request, $eventId, $userId)
+    {
+        $event = Event::findOrFail($eventId);
+        
+        // Autorização
+        Gate::authorize('removeAttendee', $event);
+
+        if ($userId == $event->creator_id) {
+            // Resposta JSON para erro
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'Não te podes remover a ti próprio.'], 422);
+            }
+            return back()->with('error', 'Não te podes remover a ti próprio.');
+        }
+
+        $event->attendees()->detach($userId);
+
+        // Resposta JSON para sucesso (AJAX)
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Participante removido.',
+                'new_count' => $event->attendees()->count()
+            ]);
+        }
+
+        return back()->with('success', 'Participante removido com sucesso.');
+    }
 }
