@@ -190,7 +190,7 @@
                     <h6 class="text-muted">Onde</h6>
                     <p>{{ $event->location }}</p>
 
-                    {{-- Botão Adicionar Usuario --}}
+                    {{-- LÓGICA DOS BOTÕES JOIN/LEAVE/CANCEL --}}
                     <div class="d-grid mt-4">
                         @auth
                             @if($isOwner)
@@ -207,6 +207,28 @@
                                 <form action="{{ route('events.join', $event->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="btn btn-success w-100">Juntar-me ao Evento</button>
+                                </form>
+
+                            @elseif($myAttendance->membership->status === 'pending')
+                                {{-- PENDENTE --}}
+                                <div class="alert alert-warning py-2 text-center mb-2" style="font-size: 0.9rem;">
+                                    <i class="bi bi-hourglass-split"></i> Aguardando aprovação...
+                                </div>
+                                <form action="{{ route('events.leave', $event->id) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline-secondary w-100">Cancelar Candidatura</button>
+                                </form>
+
+                            @else
+                                {{-- Participação CONFIRMADA --}}
+                                <div class="alert alert-success py-2 text-center mb-2" style="font-size: 0.9rem;">
+                                    <i class="bi bi-check-circle-fill"></i> Presença Confirmada
+                                </div>
+                                <form action="{{ route('events.leave', $event->id) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline-danger w-100">Sair do Evento</button>
                                 </form>
                             @endif
                         @endauth
@@ -364,13 +386,11 @@
                                             @csrf
                                             @method('DELETE')
 
-                                            <button type="submit" class="btn btn-link p-0 text-decoration-none"
-                                                title="Remover participante" style="opacity: 0.7; transition: opacity 0.2s;">
-                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#dc3545"
-                                                    class="bi bi-x-circle-fill" viewBox="0 0 16 16">
-                                                    <path
-                                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293 5.354 4.646z" />
-                                                </svg>
+                                            <button type="submit" 
+                                                    class="btn btn-link p-0 text-decoration-none text-muted remove-btn" 
+                                                    title="Remover participante"
+                                                    style="transition: color 0.2s ease;">
+                                                <i class="bi bi-x-lg" style="font-size: 1.1rem;"></i>
                                             </button>
                                         </form>
                                     @endif

@@ -127,12 +127,12 @@ class EventController extends Controller
         $user = Auth::user();
 
         if (!$event->attendees()->where('user_id', $user->id)->exists()) {
+            $event->attendees()->attach($user->id, ['status' => 'pending']);
             
-            // Adiciona o utilizador à tabela 'userevent'
-            $event->attendees()->attach($user->id, ['status' => 'confirmed']);
+            return back()->with('success', 'Candidatura enviada! Aguarda aprovação do organizador.');
         }
 
-        return back()->with('success', 'Juntaste-te ao evento com sucesso!');
+        return back()->with('info', 'Já te candidataste a este evento.');
     }
 
     /**
@@ -293,5 +293,37 @@ class EventController extends Controller
         }
 
         return back()->with('success', 'Participante removido com sucesso.');
+    }
+
+    /**
+     * Aceitar a candidatura de um utilizador.
+     */
+    public function acceptRequest($eventId, $userId): RedirectResponse
+    {
+        $event = Event::findOrFail($eventId);
+        
+        // 1. Autorização
+        Gate::authorize('manage', $event);
+
+        // 2. Atualizar o status
+        $event->attendees()->updateExistingPivot($userId, ['status' => 'confirmed']);
+
+        return back()->with('success', 'Participante aceite no evento!');
+    }
+
+    /**
+     * Rejeitar a candidatura de um utilizador.
+     */
+    public function rejectRequest($eventId, $userId): RedirectResponse
+    {
+        $event = Event::findOrFail($eventId);
+        
+        // 1. Autorização
+        Gate::authorize('manage', $event);
+
+        // 2. Remover da tabela
+        $event->attendees()->detach($userId);
+
+        return back()->with('success', 'Candidatura rejeitada.');
     }
 }

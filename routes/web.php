@@ -112,3 +112,9 @@ Route::put('/events/{id}', [EventController::class, 'update'])
 Route::delete('/events/{event}/attendee/{user}', [EventController::class, 'removeAttendee'])
      ->middleware('auth')
      ->name('events.attendee.remove');
+
+// Gestão de Candidaturas
+Route::controller(EventController::class)->middleware('auth')->group(function() {
+    Route::patch('/events/{event}/attendee/{user}/accept', 'acceptRequest')->name('events.attendee.accept');
+    Route::delete('/events/{event}/attendee/{user}/reject', 'rejectRequest')->name('events.attendee.reject');
+});
