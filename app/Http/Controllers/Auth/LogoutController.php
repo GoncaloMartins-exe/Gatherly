@@ -17,6 +17,6 @@ class LogoutController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/login')
-            ->withSuccess('You have logged out successfully!');
+            ->withSuccess('Logout bem sucedido!');
     }
 }

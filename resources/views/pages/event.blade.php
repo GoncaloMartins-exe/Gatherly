@@ -89,7 +89,7 @@
                         @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
                             <div class="d-flex mb-4">
                                 <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
-                                    alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+                                     alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                                 
                                 <div class="flex-grow-1 d-flex align-items-start py-2" id="comment-{{ $comment->id }}">
                                     
@@ -342,9 +342,12 @@
                 <div class="modal-body">
                     <div class="list-group list-group-flush">
                         @foreach($event->attendees as $attendee)
-                            <div class="list-group-item d-flex align-items-center px-0">
+
+                            <div class="list-group-item d-flex align-items-center px-0"></div>
+
                                 <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
                                     class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;">
+
                                 <div>
                                     <span class="fw-bold d-block">{{ $attendee->name }}</span>
                                     <small class="text-muted">
@@ -352,7 +355,28 @@
                                         {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
                                     </small>
                                 </div>
-                            </div>
+
+                                @can('removeAttendee', $event)
+                                    @if($attendee->id !== Auth::id())
+                                        <form
+                                            action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}"
+                                            method="POST" class="ms-auto remove-attendee-form pe-2" data-attendee-id="{{ $attendee->id }}">
+                                            @csrf
+                                            @method('DELETE')
+
+                                            <button type="submit" class="btn btn-link p-0 text-decoration-none"
+                                                title="Remover participante" style="opacity: 0.7; transition: opacity 0.2s;">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="#dc3545"
+                                                    class="bi bi-x-circle-fill" viewBox="0 0 16 16">
+                                                    <path
+                                                        d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293 5.354 4.646z" />
+                                                </svg>
+                                            </button>
+                                        </form>
+                                    @endif
+                                @endcan
+
+                            </div> 
                         @endforeach
                     </div>
                 </div>

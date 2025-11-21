@@ -103,3 +103,12 @@ Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->
     Route::patch('/users/{user}/block', 'toggleBlock')->name('admin.users.block');
     Route::delete('/users/{user}', 'destroy')->name('admin.users.delete');
 }); 
+// Guardar as alterações
+Route::put('/events/{id}', [EventController::class, 'update'])
+     ->middleware('auth')
+     ->name('events.update');
+
+// Remover um participante
+Route::delete('/events/{event}/attendee/{user}', [EventController::class, 'removeAttendee'])
+     ->middleware('auth')
+     ->name('events.attendee.remove');

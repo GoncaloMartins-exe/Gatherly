@@ -48,4 +48,10 @@ class EventPolicy
     {
         return $user->id === $event->creator_id;
     }
+
+    public function removeAttendee(User $user, Event $event): bool
+    {
+        // Apenas o criador pode remover pessoas
+        return $user->id === $event->creator_id;
+    }
 }

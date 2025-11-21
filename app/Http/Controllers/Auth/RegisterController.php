@@ -47,6 +47,6 @@ class RegisterController extends Controller
 
         // 5. Redirect para a home
         return redirect('/') 
-            ->withSuccess('You have successfully registered & logged in!');
+            ->withSuccess('Registo e Login bem sucedidos!');
     }
 }

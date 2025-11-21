@@ -47,7 +47,7 @@ class LoginController extends Controller
 
         // 4. Falha
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => 'Email ou passoword incorretos',
         ])->onlyInput('email');
     }
 }

@@ -20,6 +20,7 @@
 
     {{-- Tab content --}}
     <div class="tab-content" id="adminTabsContent">
+
         {{-- Users Tab --}}
         <div class="tab-pane fade show active" id="usersTab" role="tabpanel" aria-labelledby="users-tab">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -63,7 +64,7 @@
                                         </div>
                                     </td>
                                     <td>{{ $user->email }}</td>
-                                    <td>{{ $user->created_at->format('d/m/Y') }}</td>
+                                    <td>{{ $user->created_at ? $user->created_at->format('d/m/Y') : '-' }}</td>
                                     <td class="text-end">
                                         @if(Auth::id() !== $user->id)
                                             {{-- Bloquear/Desbloquear --}}
@@ -89,7 +90,11 @@
             </div>
 
             <div class="mt-3">
-                {{ $users->links() }}
+                <nav>
+                    {{ $users->appends([
+                            'reports_page' => request()->get('reports_page', 1),
+                        ])->links('pagination::bootstrap-5', ['class' => 'pagination pagination-sm']) }}
+                </nav>
             </div>
         </div>
 
@@ -135,7 +140,11 @@
             </div>
 
             <div class="mt-3">
-                {{ $reports->links() }}
+                <nav>
+                    {{ $reports->appends([
+                            'users_page' => request()->get('users_page', 1),
+                        ])->links('pagination::bootstrap-5', ['class' => 'pagination pagination-sm']) }}
+                </nav>
             </div>
         </div>
     </div>

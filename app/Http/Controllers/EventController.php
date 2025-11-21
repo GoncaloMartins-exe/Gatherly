@@ -195,7 +195,10 @@ class EventController extends Controller
         // Autorização: Verifica se o user tem permissão para 'update'
         Gate::authorize('update', $event);
 
-        return view('pages.edit_event', compact('event'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('pages.edit_event', compact('event', 'categories'));
+
     }
 
     public function update(Request $request, $id): RedirectResponse
@@ -215,10 +218,14 @@ class EventController extends Controller
             'visibility' => 'required|in:public,private',
             'capacity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
+            'categories' => 'required|array|min:1', 
+            'categories.*' => 'exists:category,id',
         ]);
 
         // Atualizar
         $event->update($validated);
+
+        $event->categories()->sync($validated['categories']);
 
         return redirect()->route('events.show', $event->id)
                          ->with('success', 'Evento atualizado com sucesso!');
@@ -256,5 +263,35 @@ class EventController extends Controller
         return back()->with('success', 'Utilizador adicionado com sucesso!');
     }
 
-    
+    /**
+     * Remove um participante do evento
+     */
+    public function removeAttendee(Request $request, $eventId, $userId)
+    {
+        $event = Event::findOrFail($eventId);
+        
+        // Autorização
+        Gate::authorize('removeAttendee', $event);
+
+        if ($userId == $event->creator_id) {
+            // Resposta JSON para erro
+            if ($request->wantsJson()) {
+                return response()->json(['message' => 'Não te podes remover a ti próprio.'], 422);
+            }
+            return back()->with('error', 'Não te podes remover a ti próprio.');
+        }
+
+        $event->attendees()->detach($userId);
+
+        // Resposta JSON para sucesso (AJAX)
+        if ($request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'message' => 'Participante removido.',
+                'new_count' => $event->attendees()->count()
+            ]);
+        }
+
+        return back()->with('success', 'Participante removido com sucesso.');
+    }
 }
