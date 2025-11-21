@@ -650,5 +650,13 @@ INSERT INTO Vote (user_id, option_id, voted_at) VALUES
 -- 8. REPORTS (Para testar Painel Admin)
 INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
 (5, 12, 'spam', 'Este evento parece ser publicidade enganosa de apostas.', 'pending');
+INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
+(6, 11, 'fraud', 'Suspeita de fraude financeira associada ao evento.', 'pending');
+INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
+(7, 10, 'inappropriate', 'Conteúdo inapropriado para menores de idade.', 'pending');
+INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
+(8, 9, 'misleading', 'O título do evento induz em erro quanto ao conteúdo real.', 'pending');
+INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
+(9, 8, 'other', 'O evento apresenta outro tipo de problema não categorizado.', 'pending');
 
 -- FIM DO SCRIPT
