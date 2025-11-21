@@ -223,6 +223,11 @@
                                 <div class="alert alert-success py-2 text-center mb-2" style="font-size: 0.9rem;">
                                     <i class="bi bi-check-circle-fill"></i> Presença Confirmada
                                 </div>
+
+                                <button class="btn btn-primary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#inviteParticipantModal">
+                                    Convidar Participante
+                                </button>
+
                                 <form action="{{ route('events.leave', $event->id) }}" method="POST">
                                     @csrf
                                     @method('DELETE')
@@ -472,6 +477,33 @@
                     </div>
                 </form>
 
+            </div>
+        </div>
+    </div>
+
+    {{-- Pop up convidar participante --}}
+    <div class="modal fade" id="inviteParticipantModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form action="{{ route('events.invite', $event->id) }}" method="POST">
+                    @csrf
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">Convidar Participante</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        <label>Email do utilizador</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-primary">Enviar Convite</button>
+                    </div>
+
+                </form>
             </div>
         </div>
     </div>

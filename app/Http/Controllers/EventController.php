@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Comment;
 use App\Models\Category;
+use \App\Models\User;
+use \App\Models\Invitation;
 
 class EventController extends Controller
 {
@@ -244,7 +246,7 @@ class EventController extends Controller
 
         // Find user by email
         $email = $request->input('email');
-        $user = \App\Models\User::where('email', $email)->first();
+        $user = User::where('email', $email)->first();
 
         if (!$user) {
             return back()->with('error', 'O utilizador com este email não existe.');
@@ -325,5 +327,54 @@ class EventController extends Controller
         $event->attendees()->detach($userId);
 
         return back()->with('success', 'Candidatura rejeitada.');
+    }
+
+    public function inviteUser(Request $request, $eventId)
+    {
+        $event = Event::findOrFail($eventId);
+        $sender = Auth::user();
+
+        $isOwner = $sender->id === $event->creator_id;
+
+        $isConfirmedParticipant = $event->attendees()
+            ->where('user_id', $sender->id)
+            ->where('status', 'confirmed')
+            ->exists();
+
+        if (!$isOwner && !$isConfirmedParticipant) {
+            return back()->with('error', 'Não tens permissão para enviar convites.');
+        }
+
+        $receiver = User::where('email', $request->email)->first();
+
+        if (!$receiver) {
+            return back()->with('error', 'O utilizador não existe.');
+        }
+
+        if ($receiver->id === $sender->id) {
+            return back()->with('error', 'Não podes convidar-te a ti próprio.');
+        }
+
+        if ($event->attendees->contains($receiver->id)) {
+            return back()->with('error', 'Esse utilizador já faz parte do evento.');
+        }
+
+        $alreadyInvited = Invitation::where('receiver_id', $receiver->id)
+            ->where('event_id', $eventId)
+            ->where('status', 'pending')
+            ->exists();
+
+        if ($alreadyInvited) {
+            return back()->with('error', 'Esse utilizador já foi convidado.');
+        }
+
+        Invitation::create([
+            'sender_id'   => $sender->id,
+            'receiver_id' => $receiver->id,
+            'event_id'    => $eventId,
+            'status'      => 'pending',
+        ]);
+
+        return back()->with('success', 'Convite enviado com sucesso!');
     }
 }
