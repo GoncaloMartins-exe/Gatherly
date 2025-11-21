@@ -112,6 +112,7 @@
                                             onmouseout="this.style.border='none';">
                                             ☰
                                         </button>
+                                        @auth                                
                                         <ul class="dropdown-menu dropdown-menu-end">
                                             @if(Auth::id() === $comment->user_id)
                                                 <li><a class="dropdown-item" href="#" onclick="editComment({{ $comment->id }}); return false;">Editar</a></li>
@@ -130,6 +131,7 @@
                                             @endif
                                             <li><a class="dropdown-item" href="#">Reportar</a></li>
                                         </ul>
+                                        @endauth
                                     </div>
                                 </div>
                             </div>
