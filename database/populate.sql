@@ -9,7 +9,6 @@ INSERT INTO UserRole (user_id, role_id) VALUES
 (1, 2),
 (2, 1),
 (3, 1),
-(4, 1),
 (5, 1);
 
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id) VALUES
