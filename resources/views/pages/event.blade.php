@@ -126,18 +126,39 @@
                     <h6 class="text-muted">Onde</h6>
                     <p>{{ $event->location }}</p>
 
-                    {{-- LÓGICA DOS BOTÕES JOIN/LEAVE --}}
+                    {{-- LÓGICA DOS BOTÕES JOIN/LEAVE/CANCEL --}}
                     <div class="d-grid mt-4">
                         @auth
-                            @if($event->attendees->contains(Auth::user()))
-                                <form action="{{ route('events.leave', $event->id) }}" method="POST">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger w-100">Sair do Evento</button>
-                                </form>
-                            @else
+                            @php
+                                $myAttendance = $event->attendees->find(Auth::id());
+                            @endphp
+
+                            @if(!$myAttendance)
                                 <form action="{{ route('events.join', $event->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="btn btn-primary w-100">Juntar-me ao Evento</button>
+                                    <button type="submit" class="btn btn-success w-100">Juntar-me ao Evento</button>
+                                </form>
+
+                            @elseif($myAttendance->membership->status === 'pending')
+                                {{-- PENDENTE --}}
+                                <div class="alert alert-warning py-2 text-center mb-2" style="font-size: 0.9rem;">
+                                    <i class="bi bi-hourglass-split"></i> Aguardando aprovação...
+                                </div>
+                                <form action="{{ route('events.leave', $event->id) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline-secondary w-100">Cancelar Candidatura</button>
+                                </form>
+
+                            @else
+                                {{-- Participação CONFIRMADA --}}
+                                <div class="alert alert-success py-2 text-center mb-2" style="font-size: 0.9rem;">
+                                    <i class="bi bi-check-circle-fill"></i> Presença Confirmada
+                                </div>
+                                <form action="{{ route('events.leave', $event->id) }}" method="POST">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-outline-danger w-100">Sair do Evento</button>
                                 </form>
                             @endif
                         @endauth
