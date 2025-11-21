@@ -126,7 +126,18 @@
                                     <td>{{ ucfirst($report->status) }}</td>
                                     <td>{{ $report->created_at->format('d/m/Y H:i') }}</td>
                                     <td class="text-end">
-                                        <button class="btn btn-sm btn-outline-primary me-1">Ver</button>
+                                        <button 
+                                            class="btn btn-sm btn-outline-primary me-1 verReportBtn"
+                                            data-id="{{ $report->id }}"
+                                            data-event="{{ $report->event->title ?? 'Evento removido' }}"
+                                            data-reporter="{{ $report->reporter->name }}"
+                                            data-reason="{{ ucfirst($report->reason) }}"
+                                            data-status="{{ ucfirst($report->status) }}"
+                                            data-date="{{ $report->created_at->format('d/m/Y H:i') }}"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#reportModal">
+                                                Ver
+                                        </button>
                                     </td>
                                 </tr>
                             @empty
@@ -149,4 +160,44 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalhes do Report</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p><strong>ID:</strong> <span id="modalReportId"></span></p>
+                <p><strong>Evento:</strong> <span id="modalReportEvent"></span></p>
+                <p><strong>Reportado por:</strong> <span id="modalReportReporter"></span></p>
+                <p><strong>Motivo:</strong> <span id="modalReportReason"></span></p>
+                <p><strong>Status:</strong> <span id="modalReportStatus"></span></p>
+                <p><strong>Data:</strong> <span id="modalReportDate"></span></p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.verReportBtn').forEach(btn => {
+            btn.addEventListener('click', function () {
+                document.getElementById('modalReportId').textContent = this.dataset.id;
+                document.getElementById('modalReportEvent').textContent = this.dataset.event;
+                document.getElementById('modalReportReporter').textContent = this.dataset.reporter;
+                document.getElementById('modalReportReason').textContent = this.dataset.reason;
+                document.getElementById('modalReportStatus').textContent = this.dataset.status;
+                document.getElementById('modalReportDate').textContent = this.dataset.date;
+            });
+        });
+    });
+</script>
