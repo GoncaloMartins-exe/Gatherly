@@ -165,6 +165,24 @@ paths:
         '200':
           description: 'Ok. Show Delete Confirmation UI'
 
+  /users/{id}:
+    get:
+      operationId: R111
+      summary: 'R111 : View Public Profile'
+      description: 'View the profile of another user. Access: USR'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID of the user to view
+      responses:
+        '200':
+          description: 'Ok. Show Public Profile UI'
+
   # --- M02: EVENTS ---
   /events/{id}:
     get:
@@ -656,6 +674,32 @@ paths:
         '302':
           description: 'Redirect back with success message.'
 
+  /reports/{report}/status:
+    patch:
+      operationId: R406
+      summary: 'R406: Update Report Status'
+      description: 'R406: Change the status of a report'
+      tags:
+        - 'M04: Administration'
+      parameters:
+        - in: path
+          name: report
+          required: true
+          schema:
+            type: integer
+          description: ID of the report
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, resolved, rejected]
+      responses:
+        '302':
+          description: 'Redirect back with success message.'
 components:
   schemas:
     EventInput:
