@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
 
     // 2. GESTÃO/PARTICIPAÇÃO DE EVENTOS
     Route::controller(EventController::class)->group(function () {
-        // Meus Eventos
+        // Eventos
         Route::get('/my-events', 'myEvents')->name('events.my');
 
         // Criar Evento
@@ -91,9 +91,6 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
-
-
 // --- ADMIN---
 Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->group(function () {
     // Dashboard
@@ -124,3 +121,6 @@ Route::controller(EventController::class)->middleware('auth')->group(function() 
 // Aceitar ou Recusar Convites
 Route::post('/invites/{invite}/accept', [InvitationController::class, 'accept'])->name('invites.accept');
 Route::delete('/invites/{invite}/decline', [InvitationController::class, 'decline'])->name('invites.decline');
+
+Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
+Route::get('/events', [EventController::class, 'index'])->name('events.index');

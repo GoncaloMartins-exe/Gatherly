@@ -112,6 +112,19 @@ class EventController extends Controller
     }
 
     /**
+     * Lista todos os eventos públicos
+     */
+    public function index(): View
+    {
+        $events = Event::where('visibility', 'public')
+                     ->whereIn('status', ['scheduled', 'ongoing'])
+                     ->orderBy('start_date', 'asc')
+                     ->paginate(9);
+
+        return view('pages.events_list', compact('events'));
+    }
+
+    /**
      * Elimina um evento
      */
     public function destroy($id): RedirectResponse
@@ -229,6 +242,18 @@ class EventController extends Controller
             'categories.*' => 'exists:category,id',
         ]);
 
+        $currentConfirmed = $event->attendees()
+                                  ->wherePivot('status', 'confirmed')
+                                  ->count();
+
+        if ($validated['capacity'] < $currentConfirmed) {
+            return back()
+                ->withInput()
+                ->withErrors([
+                    'capacity' => "A capacidade não pode ser inferior ao número atual de participantes confirmados ($currentConfirmed)."
+                ]);
+        }
+
         // Atualizar
         $event->update($validated);
 
@@ -238,9 +263,9 @@ class EventController extends Controller
                          ->with('success', 'Evento atualizado com sucesso!');
     }
 
-    public function addUser(Request $request, $eventId)
+   public function addUser(Request $request, $eventId)
     {
-        // Authorization — you may want event.update instead of admin.view:
+        // Authorization
         $event = Event::findOrFail($eventId);
         Gate::authorize('update', $event);
 
@@ -249,9 +274,20 @@ class EventController extends Controller
             'email' => 'required|email'
         ]);
 
+        // --- VERIFICAÇÃO DE CAPACIDADE (NOVO) ---
+        // Conta apenas os participantes que já estão confirmados
+        $currentConfirmed = $event->attendees()
+                                  ->wherePivot('status', 'confirmed')
+                                  ->count();
+
+        if ($currentConfirmed >= $event->capacity) {
+            return back()->with('error', 'Não é possível adicionar: O evento já atingiu a capacidade máxima!');
+        }
+        // ----------------------------------------
+
         // Find user by email
         $email = $request->input('email');
-        $user = User::where('email', $email)->first();
+        $user = \App\Models\User::where('email', $email)->first();
 
         if (!$user) {
             return back()->with('error', 'O utilizador com este email não existe.');
@@ -261,7 +297,7 @@ class EventController extends Controller
             return back()->with('error', 'O utilizador já pertence a este evento.');
         }
 
-        // Add user to attendees pivot (default status = confirmed)
+        // Add user to attendees pivot
         $event->attendees()->attach($user->id, [
             'status' => 'confirmed',
             'joined_at' => now(),
@@ -305,31 +341,53 @@ class EventController extends Controller
     /**
      * Aceitar a candidatura de um utilizador.
      */
-    public function acceptRequest($eventId, $userId): RedirectResponse
+    public function acceptRequest(Request $request, $eventId, $userId)
     {
         $event = Event::findOrFail($eventId);
-        
-        // 1. Autorização
         Gate::authorize('manage', $event);
 
-        // 2. Atualizar o status
-        $event->attendees()->updateExistingPivot($userId, ['status' => 'confirmed']);
+        // 1. VERIFICAÇÃO  DE CAPACIDADE
+        $currentConfirmed = $event->attendees()
+                                  ->wherePivot('status', 'confirmed')
+                                  ->count();
+
+        if ($currentConfirmed >= $event->capacity) {
+            $message = 'O evento já atingiu a capacidade máxima!';
+
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 422);
+            }
+            return back()->with('error', $message);
+        }
+
+        // 2. Tentar atualiza
+        try {
+            $event->attendees()->updateExistingPivot($userId, ['status' => 'confirmed']);
+        } catch (\Exception $e) {
+            $message = 'Erro: Capacidade esgotad.';
+            if ($request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => $message], 422);
+            }
+            return back()->with('error', $message);
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Participante aceite!']);
+        }
 
         return back()->with('success', 'Participante aceite no evento!');
     }
 
-    /**
-     * Rejeitar a candidatura de um utilizador.
-     */
-    public function rejectRequest($eventId, $userId): RedirectResponse
+    public function rejectRequest(Request $request, $eventId, $userId)
     {
         $event = Event::findOrFail($eventId);
-        
-        // 1. Autorização
         Gate::authorize('manage', $event);
 
-        // 2. Remover da tabela
         $event->attendees()->detach($userId);
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Rejeitado']);
+        }
 
         return back()->with('success', 'Candidatura rejeitada.');
     }
