@@ -150,30 +150,34 @@
                             {{-- EVENT CARD --}}
                             <x-event_card :event="$invite->event" />
 
-                            {{-- TOP BADGE --}}
-                            <span class="position-absolute top-0 start-0 m-2 badge bg-warning text-dark shadow-sm">
-                                📩 Convite Pendente
-                            </span>
+                            <div class="card mt-2 border-warning shadow-sm">
+                                {{-- CARD HEADER --}}
+                                <div class="card-header bg-warning bg-opacity-10 border-warning py-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>
+                                            ✉️ Aceitar convite?
+                                        </span>
 
-                            <div class="card-body border-top mt-2 pt-3">
-                                {{-- BUTTONS --}}
-                                <div class="d-grid gap-2">
-                                    {{-- ACEITAR --}}
-                                    <form action="{{ route('invites.accept', $invite->id) }}" method="POST">
-                                        @csrf
-                                        <button type="submit" class="btn btn-success">
-                                            Aceitar Convite
-                                        </button>
-                                    </form>
+                                        <div class="d-flex gap-1">
+                                            {{-- ACEITAR --}}
+                                            <form action="{{ route('invites.accept', $invite->id) }}" method="POST">
+                                                @csrf
+ 
+                                                <button type="submit" class="btn btn-sm btn-success py-0 px-2" title="Aceitar" style="line-height: 1.8;">
+                                                    <i class="bi bi-check-lg"></i>
+                                                </button>
+                                            </form>
 
-                                    {{-- RECUSAR --}}
-                                    <form action="{{ route('invites.decline', $invite->id) }}" method="POST">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-danger">
-                                            Recusar
-                                        </button>
-                                    </form>
+                                            {{-- RECUSAR --}}
+                                            <form action="{{ route('invites.decline', $invite->id) }}" method="POST">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Rejeitar" style="line-height: 1.8;">
+                                                    <i class="bi bi-x-lg"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </div>
 
                                 </div>
                             </div>
