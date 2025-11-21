@@ -117,12 +117,37 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @php
+                            function reasonColor($reason) {
+                                return match($reason) {
+                                    'fraud' => 'bg-danger',
+                                    'spam' => 'bg-warning text-dark',
+                                    'inappropriate' => 'bg-secondary',
+                                    'misleading' => 'bg-info text-dark',
+                                    default => 'bg-secondary',
+                                };
+                            }
+                            @endphp
                             @forelse($reports as $report)
                                 <tr>
                                     <td>{{ $report->id }}</td>
-                                    <td>{{ $report->event->title ?? 'Evento removido' }}</td>
+                                    <td>
+                                        @if($report->event)
+                                            <a href="{{ route('events.show', $report->event->id) }}"
+                                            target="_blank"
+                                            class="text-primary text-decoration-underline">
+                                                {{ $report->event->title }}
+                                            </a>
+                                        @else
+                                            <span class="text-muted">Evento removido</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $report->reporter->name }}</td>
-                                    <td>{{ ucfirst($report->reason) }}</td>
+                                    <td>
+                                        <span class="badge {{ reasonColor($report->reason) }}">
+                                            {{ ucfirst($report->reason) }}
+                                        </span>
+                                    </td>
                                     <td>{{ ucfirst($report->status) }}</td>
                                     <td>{{ $report->created_at->format('d/m/Y H:i') }}</td>
                                     <td class="text-end">
@@ -130,6 +155,7 @@
                                             class="btn btn-sm btn-outline-primary me-1 verReportBtn"
                                             data-id="{{ $report->id }}"
                                             data-event="{{ $report->event->title ?? 'Evento removido' }}"
+                                            data-eventlink="{{ $report->event ? route('events.show', $report->event->id) : '' }}"
                                             data-reporter="{{ $report->reporter->name }}"
                                             data-reason="{{ ucfirst($report->reason) }}"
                                             data-status="{{ ucfirst($report->status) }}"
@@ -171,9 +197,9 @@
 
             <div class="modal-body">
                 <p><strong>ID:</strong> <span id="modalReportId"></span></p>
-                <p><strong>Evento:</strong> <span id="modalReportEvent"></span></p>
+                <p><strong>Evento: </strong><a id="modalReportEvent" href="#" target="_blank" class="text-primary text-decoration-underline"></a></p>
                 <p><strong>Reportado por:</strong> <span id="modalReportReporter"></span></p>
-                <p><strong>Motivo:</strong> <span id="modalReportReason"></span></p>
+                <p><strong>Motivo:</strong> <span id="modalReportReason" class="badge"></span></span></p>
                 <p><strong>Status:</strong> <span id="modalReportStatus"></span></p>
                 <p><strong>Data:</strong> <span id="modalReportDate"></span></p>
             </div>
@@ -188,16 +214,48 @@
 @endsection
 
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.verReportBtn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                document.getElementById('modalReportId').textContent = this.dataset.id;
-                document.getElementById('modalReportEvent').textContent = this.dataset.event;
-                document.getElementById('modalReportReporter').textContent = this.dataset.reporter;
-                document.getElementById('modalReportReason').textContent = this.dataset.reason;
-                document.getElementById('modalReportStatus').textContent = this.dataset.status;
-                document.getElementById('modalReportDate').textContent = this.dataset.date;
-            });
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.verReportBtn').forEach(btn => {
+        btn.addEventListener('click', function () {
+
+            document.getElementById('modalReportId').textContent = this.dataset.id;
+
+            const modalEvent = document.getElementById('modalReportEvent');
+            modalEvent.textContent = this.dataset.event;
+            if (this.dataset.eventlink) {
+                modalEvent.href = this.dataset.eventlink;
+                modalEvent.classList.remove('text-muted');
+            } else {
+                modalEvent.href = "#";
+                modalEvent.classList.add('text-muted');
+            }
+
+            document.getElementById('modalReportReporter').textContent = this.dataset.reporter;
+
+            const reason = this.dataset.reason.toLowerCase();
+            const modalReason = document.getElementById('modalReportReason');
+
+            modalReason.textContent = reason.charAt(0).toUpperCase() + reason.slice(1);
+
+            modalReason.className = "badge";
+
+            const colorClasses = {
+                fraud: "bg-danger text-white",
+                spam: "bg-warning text-dark",
+                inappropriate: "bg-secondary text-white",
+                misleading: "bg-info text-dark",
+                other: "bg-secondary text-white"
+            };
+
+            (colorClasses[reason] || "bg-secondary text-white")
+                .split(" ")
+                .forEach(c => modalReason.classList.add(c));
+
+            document.getElementById('modalReportStatus').textContent = this.dataset.status;
+            document.getElementById('modalReportDate').textContent = this.dataset.date;
         });
     });
+});
 </script>
+
+
