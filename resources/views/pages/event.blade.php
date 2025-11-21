@@ -11,6 +11,12 @@
         </div>
     @endif
 
+    {{-- Mensagem de Erro --}}
+    @if (session('error'))
+    <div class="alert alert-danger" role="alert">
+        {{ session('error') }}
+    </div>
+    @endif
 
     <div class="row g-4">
 
@@ -46,7 +52,11 @@
                     <h5 class="card-title mb-4">Comentários</h5>
 
                     @auth
-                        @can('create', [App\Models\Comment::class, $event])
+                        @php
+                            $canComment = Auth::id() === $event->user_id || Auth::user()->can('create', [App\Models\Comment::class, $event]);
+                        @endphp
+
+                        @if($canComment)
                             <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST">
                                 @csrf
                                 <div class="d-flex align-items-start">
@@ -65,7 +75,7 @@
                                 <i class="bi bi-info-circle me-1"></i>
                                 Apenas participantes confirmados podem comentar. Junta-te ao evento!
                             </div>
-                        @endcan
+                        @endif
                     @else
                         <div class="alert alert-light border text-center">
                             <a href="{{ route('login') }}" class="fw-bold">Inicie sessão</a> para participar na conversa.
@@ -180,14 +190,19 @@
                     <h6 class="text-muted">Onde</h6>
                     <p>{{ $event->location }}</p>
 
-                    {{-- LÓGICA DOS BOTÕES JOIN/LEAVE --}}
+                    {{-- Botão Adicionar Usuario --}}
                     <div class="d-grid mt-4">
                         @auth
-                            @if($event->attendees->contains(Auth::user()))
-                                <form action="{{ route('events.leave', $event->id) }}" method="POST">
-                                    @csrf @method('DELETE')
-                                    <button type="submit" class="btn btn-outline-danger w-100">Sair do Evento</button>
-                                </form>
+                            @if($isOwner)
+                                <button class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#addParticipantModal">
+                                    Adicionar Participantes
+                                </button>
+
+                            @elseif($isParticipant)
+                                <button class="btn btn-secondary w-100" disabled>
+                                    Já és participante
+                                </button>
+
                             @else
                                 <form action="{{ route('events.join', $event->id) }}" method="POST">
                                     @csrf
@@ -391,6 +406,35 @@
             </div>
         </div>
     @endauth
+
+    
+    {{-- Pop up adicionar users --}}
+    <div class="modal fade" id="addParticipantModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">Adicionar Participante</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <form action="{{ route('events.addUser', $event->id) }}" method="POST">
+                    @csrf
+                    <div class="modal-body">
+                        <label class="form-label">Email do utilizador:</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="submit" class="btn btn-success">Adicionar</button>
+                    </div>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+
 
 @endsection
 

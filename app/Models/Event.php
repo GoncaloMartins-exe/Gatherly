@@ -89,16 +89,16 @@ class Event extends Model
      * Obtém todos os users que são attendes deste evento
      */
     public function attendees(): BelongsToMany
-{
-    return $this->belongsToMany(
-        User::class,      
-        'userevent',      
-        'event_id',      
-        'user_id'        
-    )
-    ->withPivot('status', 'joined_at') 
-    ->as('membership'); 
-}
+    {
+        return $this->belongsToMany(
+            User::class,      
+            'userevent',      
+            'event_id',      
+            'user_id'        
+        )
+        ->withPivot('status', 'joined_at') 
+        ->as('membership'); 
+    }
 
     /**
      * Obtém todas as categorias a que este evento pertence.

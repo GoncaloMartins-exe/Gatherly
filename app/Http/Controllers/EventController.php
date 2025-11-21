@@ -19,13 +19,17 @@ class EventController extends Controller
      */
     public function show($id): View
     {
-        // 1. Procurar o evento pelo ID.
-        $event = Event::findOrFail($id);
+        $event = Event::with(['attendees', 'categories', 'creator'])->findOrFail($id);
 
-        // 2. (A implementar futuramente - policies, BRs)
-        $event = Event::with(['attendees', 'categories'])->findOrFail($id);
-        // 3. Devolver a View com os dados do evento.
-        return view('pages.event', compact('event'));
+        $user = auth()->user();
+
+        $isOwner = $user && $event->creator_id === $user->id;
+
+        $isParticipant = $user
+            ? $event->attendees->contains($user->id)
+            : false;
+
+        return view('pages.event', compact('event', 'isOwner', 'isParticipant'));
     }
 
     /**
@@ -218,6 +222,38 @@ class EventController extends Controller
 
         return redirect()->route('events.show', $event->id)
                          ->with('success', 'Evento atualizado com sucesso!');
+    }
+
+    public function addUser(Request $request, $eventId)
+    {
+        // Authorization — you may want event.update instead of admin.view:
+        $event = Event::findOrFail($eventId);
+        Gate::authorize('update', $event);
+
+        // Validate input
+        $request->validate([
+            'email' => 'required|email'
+        ]);
+
+        // Find user by email
+        $email = $request->input('email');
+        $user = \App\Models\User::where('email', $email)->first();
+
+        if (!$user) {
+            return back()->with('error', 'O utilizador com este email não existe.');
+        }
+
+        if ($event->attendees()->where('user_id', $user->id)->exists()) {
+            return back()->with('error', 'O utilizador já pertence a este evento.');
+        }
+
+        // Add user to attendees pivot (default status = confirmed)
+        $event->attendees()->attach($user->id, [
+            'status' => 'confirmed',
+            'joined_at' => now(),
+        ]);
+
+        return back()->with('success', 'Utilizador adicionado com sucesso!');
     }
 
     

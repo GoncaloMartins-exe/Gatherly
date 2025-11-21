@@ -71,6 +71,8 @@ Route::middleware('auth')->group(function () {
         // JOIN LEAVE
         Route::post('/events/{id}/join', 'join')->name('events.join');
         Route::delete('/events/{id}/leave', 'leave')->name('events.leave');
+
+        Route::post('/events/{id}/add-user', [EventController::class, 'addUser'])->name('events.addUser');
     });
     
     // Votações 
