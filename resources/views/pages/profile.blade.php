@@ -31,6 +31,8 @@
             <p class="text-muted">Membro desde {{ $user->created_at->format('d/m/Y') }}</p>
             
             <a href="{{ route('profile.edit') }}" class="btn btn-outline-primary">Editar Perfil</a>
+
+            <a href="{{ route('profile.delete_account') }}" class="btn btn-danger">Eliminar Conta</a>
         </div>
     </div>
 

@@ -7,6 +7,7 @@ use Illuminate\View\View;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
@@ -70,4 +71,37 @@ class ProfileController extends Controller
                          ->with('success', 'Perfil atualizado com sucesso!');
     }
 
+    public function deleteAccountPage(){
+        return view('auth.delete');
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required'],
+        ]);
+
+        $email = trim($request->email);
+        $password = trim($request->password);
+
+        if ($email !== $user->email) {
+            return back()->withErrors(['email' => 'O email introduzido não corresponde ao da conta.']);
+        }
+
+        if (!Hash::check($password, $user->password_hash)) {
+            return back()->withErrors(['password' => 'Password incorreta.']);
+        }
+
+        Auth::logout();
+
+        $user->delete();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/')->with('success', 'A tua conta foi eliminada com sucesso.');
+    }
 }

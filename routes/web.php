@@ -50,6 +50,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/', 'show')->name('profile.show');      
         Route::get('/edit', 'edit')->name('profile.edit');   
         Route::patch('/', 'update')->name('profile.update'); 
+        Route::get('/delete-account', 'deleteAccountPage')->name('profile.delete_account');
+        Route::delete('/', 'destroy')->name('profile.destroy');
     });
 
     // 2. GESTÃO/PARTICIPAÇÃO DE EVENTOS
