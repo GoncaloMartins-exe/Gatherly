@@ -46,7 +46,7 @@
                 </div>
             </div>
             
-            {{-- Polls --}}
+            {{-- Votações --}}
             @if($openPolls->isNotEmpty())
                 <div class="card shadow-sm border-0 mb-4">
                     <div class="card-body p-4">
@@ -74,7 +74,7 @@
                                         </form>
                                     @endif
                                 </div>
-
+                                
                                 <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
                                     @csrf
                                     @foreach($poll->options as $option)
@@ -85,9 +85,50 @@
                                             </label>
                                         </div>
                                     @endforeach
-
-                                    <button type="submit" class="btn btn-primary btn-sm mt-2">Votar</button>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <button type="submit" class="btn btn-primary btn-sm mt-2">Votar</button>
+                                        
+                                        <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#pollStatsModal-{{ $poll->id }}">
+                                            <i class="bi bi-bar-chart"></i> Estatísticas
+                                        </button>
+                                    </div>
                                 </form>
+
+                                {{-- Pop up estatisticas da votação --}}
+                                <div class="modal fade" id="pollStatsModal-{{ $poll->id }}" tabindex="-1" aria-labelledby="pollStatsModalLabel-{{ $poll->id }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="pollStatsModalLabel-{{ $poll->id }}">Estatísticas da Votação</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                @php
+                                                    $totalVotes = $poll->options->sum(fn($opt) => $opt->votes->count());
+                                                @endphp
+
+                                                <p><strong>Total de Votos:</strong> {{ $totalVotes }}</p>
+
+                                                @foreach($poll->options as $option)
+                                                    @php
+                                                        $votesCount = $option->votes->count();
+                                                        $percentage = $totalVotes > 0 ? round(($votesCount / $totalVotes) * 100) : 0;
+                                                    @endphp
+
+                                                    <div class="mb-2">
+                                                        <strong>{{ $option->option_text }}</strong>
+                                                        <div class="progress" style="height: 20px;">
+                                                            <div class="progress-bar" role="progressbar" style="width: {{ $percentage }}%;" aria-valuenow="{{ $percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                                                {{ $votesCount }} ({{ $percentage }}%)
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         @endforeach
                     </div>
@@ -571,9 +612,6 @@
             </div>
         </div>
     </div>
-
-
-
 @endsection
 
 @push('scripts')
