@@ -62,7 +62,7 @@
                         <hr class="my-4">
 
                         @foreach($openPolls as $poll)
-                            <div class="mb-4">
+                            <div class="mb-4 p-3 border rounded bg-light bg-opacity-25">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <p class="fw-semibold mb-0">{{ $poll->content }}</p>
 
@@ -163,7 +163,7 @@
                         <hr class="my-4">
 
                         @foreach($closedPolls as $poll)
-                            <div class="mb-4">
+                            <div class="mb-4 p-3 border rounded bg-light bg-opacity-25">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <p class="fw-semibold mb-0">{{ $poll->content }}</p>
 
