@@ -63,38 +63,43 @@
         <div class="tab-pane fade" id="created" role="tabpanel">
             <div class="row g-4">
                 @forelse ($createdEvents as $event)
-                    <div class="col-12 col-md-6 col-lg-6">
+                    <div class="col-12 col-md-6 col-lg-4 d-flex flex-column">
                         
-                        <x-event_card :event="$event" />
+                        <div class="flex-grow-1">
+                            <x-event_card :event="$event" />
+                        </div>
 
-                        {{-- GESTÃO DE PEDIDOS --}}
+                        {{-- HUB DE GESTÃO DE PEDIDOS --}}
                         @php
                             $pendingUsers = $event->attendees()->wherePivot('status', 'pending')->get();
                         @endphp
 
                         @if($pendingUsers->count() > 0)
                             <div class="card mt-2 border-warning shadow-sm">
-                                <div class="card-header bg-warning bg-opacity-10 border-warning d-flex justify-content-between align-items-center">
-                                    <span class="text-dark fw-bold small">
-                                        🔔 {{ $pendingUsers->count() }} Pedido(s) de Entrada
-                                    </span>
+                                <div class="card-header bg-warning bg-opacity-10 border-warning py-2">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-dark fw-bold small">
+                                            🔔 {{ $pendingUsers->count() }} Pedido(s)
+                                        </span>
+                                        <span class="badge bg-warning text-dark" style="font-size: 0.7rem;">Ação Necessária</span>
+                                    </div>
                                 </div>
                                 <ul class="list-group list-group-flush">
                                     @foreach($pendingUsers as $user)
-                                        <li class="list-group-item d-flex justify-content-between align-items-center p-2">
+                                        <li class="list-group-item d-flex justify-content-between align-items-center p-2 bg-light">
                                             {{-- Info do User --}}
-                                            <div class="d-flex align-items-center">
+                                            <div class="d-flex align-items-center text-truncate" style="max-width: 60%;">
                                                 <img src="{{ $user->getProfileImage() }}" 
-                                                     class="rounded-circle me-2" width="32" height="32" style="object-fit: cover;">
-                                                <span class="small fw-bold">{{ $user->name }}</span>
+                                                     class="rounded-circle me-2 border border-white" width="24" height="24" style="object-fit: cover;">
+                                                <span class="small fw-bold text-truncate" title="{{ $user->name }}">{{ $user->name }}</span>
                                             </div>
 
-                                            {{-- Botões--}}
+                                            {{-- Botões de Ação --}}
                                             <div class="d-flex gap-1">
                                                 {{-- ACEITAR --}}
                                                 <form action="{{ route('events.attendee.accept', ['event' => $event->id, 'user' => $user->id]) }}" method="POST">
                                                     @csrf @method('PATCH')
-                                                    <button type="submit" class="btn btn-sm btn-success" title="Aceitar">
+                                                    <button type="submit" class="btn btn-sm btn-success py-0 px-2" title="Aceitar" style="line-height: 1.8;">
                                                         <i class="bi bi-check-lg"></i>
                                                     </button>
                                                 </form>
@@ -102,7 +107,7 @@
                                                 {{-- REJEITAR --}}
                                                 <form action="{{ route('events.attendee.reject', ['event' => $event->id, 'user' => $user->id]) }}" method="POST">
                                                     @csrf @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Rejeitar">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Rejeitar" style="line-height: 1.8;">
                                                         <i class="bi bi-x-lg"></i>
                                                     </button>
                                                 </form>
