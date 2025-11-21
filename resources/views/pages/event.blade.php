@@ -193,17 +193,15 @@
                     {{-- LÓGICA DOS BOTÕES JOIN/LEAVE/CANCEL --}}
                     <div class="d-grid mt-4">
                         @auth
+                            @php
+                                $myAttendance = $event->attendees->find(Auth::id());
+                            @endphp
+
                             @if($isOwner)
                                 <button class="btn btn-warning w-100" data-bs-toggle="modal" data-bs-target="#addParticipantModal">
                                     Adicionar Participantes
                                 </button>
-
-                            @elseif($isParticipant)
-                                <button class="btn btn-secondary w-100" disabled>
-                                    Já és participante
-                                </button>
-
-                            @else
+                            @elseif(!$myAttendance)
                                 <form action="{{ route('events.join', $event->id) }}" method="POST">
                                     @csrf
                                     <button type="submit" class="btn btn-success w-100">Juntar-me ao Evento</button>
