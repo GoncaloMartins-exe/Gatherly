@@ -157,9 +157,10 @@
                                             data-event="{{ $report->event->title ?? 'Evento removido' }}"
                                             data-eventlink="{{ $report->event ? route('events.show', $report->event->id) : '' }}"
                                             data-reporter="{{ $report->reporter->name }}"
-                                            data-reason="{{ ucfirst($report->reason) }}"
-                                            data-status="{{ ucfirst($report->status) }}"
+                                            data-reason="{{ $report->reason }}"
+                                            data-status="{{ $report->status }}"
                                             data-date="{{ $report->created_at->format('d/m/Y H:i') }}"
+                                            data-details="{{ $report->details }}"
                                             data-bs-toggle="modal"
                                             data-bs-target="#reportModal">
                                                 Ver
@@ -200,6 +201,7 @@
                 <p><strong>Evento: </strong><a id="modalReportEvent" href="#" target="_blank" class="text-primary text-decoration-underline"></a></p>
                 <p><strong>Reportado por:</strong> <span id="modalReportReporter"></span></p>
                 <p><strong>Motivo:</strong> <span id="modalReportReason" class="badge"></span></span></p>
+                <p><strong>Detalhes:</strong> <span id="modalReportDetails" class="text-break"></span></p>
                 <p><strong>Status:</strong> <span id="modalReportStatus"></span></p>
                 <p><strong>Data:</strong> <span id="modalReportDate"></span></p>
             </div>
@@ -251,6 +253,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 .split(" ")
                 .forEach(c => modalReason.classList.add(c));
 
+            document.getElementById('modalReportDetails').textContent = this.dataset.details || '—';
             document.getElementById('modalReportStatus').textContent = this.dataset.status;
             document.getElementById('modalReportDate').textContent = this.dataset.date;
         });
