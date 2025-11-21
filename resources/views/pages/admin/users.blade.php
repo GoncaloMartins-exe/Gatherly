@@ -1,97 +1,124 @@
 @extends('layouts.app')
 
-@section('title', 'Administração de Utilizadores')
+@section('title', 'Administração - Gatherly')
 
 @section('content')
-    <div class="container">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h2>Gestão de Utilizadores</h2>
+<div class="container">
+    {{-- Tabs --}}
+    <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="users-tab" data-bs-toggle="tab" data-bs-target="#usersTab" type="button" role="tab" aria-controls="usersTab" aria-selected="true">
+                Gestão de Utilizadores
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reportsTab" type="button" role="tab" aria-controls="reportsTab" aria-selected="false">
+                Gestão de Reports
+            </button>
+        </li>
+    </ul>
 
-            <div class="d-flex gap-2"></div>
+    {{-- Tab content --}}
+    <div class="tab-content" id="adminTabsContent">
+        {{-- Users Tab --}}
+        <div class="tab-pane fade show active" id="usersTab" role="tabpanel" aria-labelledby="users-tab">
+            <div class="d-flex justify-content-between align-items-center mb-3">
                 <a href="{{ route('admin.users.create') }}" class="btn btn-success">
                     <i class="bi bi-person-plus"></i> Criar Utilizador
                 </a>
                 {{-- Barra de Pesquisa --}}
                 <form action="{{ route('admin.users') }}" method="GET" class="d-flex">
-                    <input class="form-control me-2" type="search" name="query" placeholder="Pesquisar utilizador..."
-                        value="{{ $query }}">
+                    <input class="form-control me-2" type="search" name="query" placeholder="Pesquisar utilizador..." value="{{ $query }}">
                     <button class="btn btn-outline-primary" type="submit">Pesquisar</button>
                 </form>
-        </div>
-    </div>
+            </div>
 
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
+            @if(session('success'))
+                <div class="alert alert-success">{{ session('success') }}</div>
+            @endif
 
-    <div class="card shadow-sm">
-        <div class="card-body p-0">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>ID</th>
-                        <th>Utilizador</th>
-                        <th>Email</th>
-                        <th>Data Registo</th>
-                        <th class="text-end">Ações</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($users as $user)
-                        <tr>
-                            <td>{{ $user->id }}</td>
-                            <td>
-                                <div class="d-flex align-items-center">
-                                    <img src="{{ $user->getProfileImage() }}" class="rounded-circle me-2" width="32"
-                                        height="32">
-                                    <span>{{ $user->name }}</span>
-                                    @if($user->roles->contains('name', 'admin'))
-                                        <span class="badge bg-warning text-dark ms-2">Admin</span>
-                                    @endif
-                                </div>
-                            </td>
-                            <td>{{ $user->email }}</td>
-                            <td>{{ $user->created_at->format('d/m/Y') }}</td>
-                            <td class="text-end">
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Utilizador</th>
+                                <th>Email</th>
+                                <th>Data Registo</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($users as $user)
+                                <tr>
+                                    <td>{{ $user->id }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ $user->getProfileImage() }}" class="rounded-circle me-2" width="32" height="32">
+                                            <span>{{ $user->name }}</span>
+                                            @if($user->roles->contains('name', 'admin'))
+                                                <span class="badge bg-warning text-dark ms-2">Admin</span>
+                                            @endif
+                                        </div>
+                                    </td>
+                                    <td>{{ $user->email }}</td>
+                                    <td>{{ $user->created_at->format('d/m/Y') }}</td>
+                                    <td class="text-end">
+                                        @if(Auth::id() !== $user->id)
+                                            {{-- Bloquear/Desbloquear --}}
+                                            <form action="{{ route('admin.users.block', $user->id) }}" method="POST" class="d-inline">
+                                                @csrf @method('PATCH')
+                                                <button type="submit" class="btn btn-sm {{ $user->is_blocked ? 'btn-success' : 'btn-warning' }} me-1">
+                                                    {{ $user->is_blocked ? 'Desbloquear' : 'Bloquear' }}
+                                                </button>
+                                            </form>
 
-                                @if(Auth::id() !== $user->id)
-
-                                    {{-- BOTÃO BLOQUEAR/DESBLOQUEAR --}}
-                                    <form action="{{ route('admin.users.block', $user->id) }}" method="POST" class="d-inline">
-                                        @csrf @method('PATCH')
-                                        @if($user->is_blocked)
-                                            <button type="submit" class="btn btn-sm btn-success me-1">
-                                                Desbloquear
-                                            </button>
-                                        @else
-                                            <button type="submit" class="btn btn-sm btn-warning me-1">
-                                                Bloquear
-                                            </button>
+                                            {{-- Apagar --}}
+                                            <form action="{{ route('admin.users.delete', $user->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Tem a certeza?');">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
+                                            </form>
                                         @endif
-                                    </form>
-                                @endif
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
 
-                                @if(Auth::id() !== $user->id)
+            <div class="mt-3">
+                {{ $users->links() }}
+            </div>
+        </div>
 
-                                    {{-- Botão Apagar --}}
-                                    <form action="{{ route('admin.users.delete', $user->id) }}" method="POST" class="d-inline"
-                                        onsubmit="return confirm('Tem a certeza?');">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">
-                                            Eliminar
-                                        </button>
-                                    </form>
-                                @endif
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        {{-- Reports Tab --}}
+        <div class="tab-pane fade" id="reportsTab" role="tabpanel" aria-labelledby="reports-tab">
+            <p class="text-muted mb-3">Lista de reports será implementada aqui.</p>
+
+            <div class="card shadow-sm">
+                <div class="card-body p-0">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Reportado Por</th>
+                                <th>Tipo</th>
+                                <th>Data</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {{-- VAZIO por enquanto --}}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">Nenhum report disponível por enquanto.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
-
-    <div class="mt-3">
-        {{ $users->links() }}
-    </div>
-    </div>
+</div>
 @endsection
