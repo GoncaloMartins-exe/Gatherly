@@ -15,10 +15,10 @@ tags:
   - name: 'M01: Authentication and Individual Profile'
   - name: 'M02: Events'
   - name: 'M03: Participation and Social'
-  - name: 'M04: Administration and Static Pages'
+  - name: 'M04: Administration'
 
 paths:
-  # --- M01: AUTHENTICATION ---
+  # --- M01: AUTHENTICATION & PROFILE ---
   /login:
     get:
       operationId: R101
@@ -51,7 +51,7 @@ paths:
                 - password
       responses:
         '302':
-          description: 'Redirect to home.'
+          description: 'Redirect to home or intended page.'
 
   /logout:
     post:
@@ -136,16 +136,52 @@ paths:
       responses:
         '302':
           description: 'Redirect to profile view.'
+    delete:
+      operationId: R108
+      summary: 'R108: Delete Account'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '302':
+          description: 'Redirect to home page.'
 
   /profile/edit:
     get:
-      operationId: R108
-      summary: 'R108: Show Edit Profile Form'
+      operationId: R109
+      summary: 'R109: Show Edit Profile Form'
       tags:
         - 'M01: Authentication and Individual Profile'
       responses:
         '200':
           description: 'Ok. Show Edit Profile UI'
+
+  /profile/delete-account:
+    get:
+      operationId: R110
+      summary: 'R110: Show Delete Account Confirmation'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      responses:
+        '200':
+          description: 'Ok. Show Delete Confirmation UI'
+
+  /users/{id}:
+    get:
+      operationId: R111
+      summary: 'R111 : View Public Profile'
+      description: 'View the profile of another user. Access: USR'
+      tags:
+        - 'M01: Authentication and Individual Profile'
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID of the user to view
+      responses:
+        '200':
+          description: 'Ok. Show Public Profile UI'
 
   # --- M02: EVENTS ---
   /events/{id}:
@@ -194,9 +230,17 @@ paths:
           description: 'Redirect to home.'
 
   /events:
-    post:
+    get:
       operationId: R204
-      summary: 'R204: Create Event'
+      summary: 'R204: List All Events'
+      tags:
+        - 'M02: Events'
+      responses:
+        '200':
+          description: 'Ok. Show Events List UI'
+    post:
+      operationId: R205
+      summary: 'R205: Create Event'
       tags:
         - 'M02: Events'
       requestBody:
@@ -210,8 +254,8 @@ paths:
 
   /events/create:
     get:
-      operationId: R205
-      summary: 'R205: Show Create Event Form'
+      operationId: R206
+      summary: 'R206: Show Create Event Form'
       tags:
         - 'M02: Events'
       responses:
@@ -220,8 +264,8 @@ paths:
 
   /events/{id}/edit:
     get:
-      operationId: R206
-      summary: 'R206: Show Edit Event Form'
+      operationId: R207
+      summary: 'R207: Show Edit Event Form'
       tags:
         - 'M02: Events'
       parameters:
@@ -236,8 +280,8 @@ paths:
 
   /api/search:
     get:
-      operationId: R207
-      summary: 'R207: Search Events (AJAX)'
+      operationId: R208
+      summary: 'R208: Search Events (AJAX)'
       tags:
         - 'M02: Events'
       parameters:
@@ -258,8 +302,8 @@ paths:
   
   /my-events:
     get:
-      operationId: R208
-      summary: 'R208: View My Events'
+      operationId: R209
+      summary: 'R209: View My Events'
       tags:
         - 'M02: Events'
       responses:
@@ -277,8 +321,6 @@ paths:
         - in: path
           name: id
           required: true
-          schema:
-            type: integer
       responses:
         '302':
           description: 'Redirect back.'
@@ -293,16 +335,60 @@ paths:
         - in: path
           name: id
           required: true
-          schema:
-            type: integer
+      responses:
+        '302':
+          description: 'Redirect back.'
+
+  /events/{id}/add-user:
+    post:
+      operationId: R303
+      summary: 'R303: Add User to Event (Owner)'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+      responses:
+        '302':
+          description: 'Redirect back.'
+
+  /events/{id}/invite:
+    post:
+      operationId: R304
+      summary: 'R304: Invite User to Event'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
       responses:
         '302':
           description: 'Redirect back.'
 
   /events/{event}/attendee/{user}:
     delete:
-      operationId: R303
-      summary: 'R303: Remove Attendee (Kick)'
+      operationId: R305
+      summary: 'R305: Remove Attendee (Kick)'
       description: 'Owner removes a participant from the event.'
       tags:
         - 'M03: Participation and Social'
@@ -323,11 +409,78 @@ paths:
         '302':
           description: 'Redirect back (if standard request)'
 
-  # --- COMMENTS ---
+  /events/{event}/attendee/{user}/accept:
+    patch:
+      operationId: R306
+      summary: 'R306: Accept Attendee Request'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: event
+          required: true
+        - in: path
+          name: user
+          required: true
+      responses:
+        '200':
+          description: 'JSON success'
+        '302':
+          description: 'Redirect back'
+
+  /events/{event}/attendee/{user}/reject:
+    delete:
+      operationId: R307
+      summary: 'R307: Reject Attendee Request'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: event
+          required: true
+        - in: path
+          name: user
+          required: true
+      responses:
+        '200':
+          description: 'JSON success'
+        '302':
+          description: 'Redirect back'
+
+  /invites/{invite}/accept:
+    post:
+      operationId: R308
+      summary: 'R308: Accept Invitation'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: invite
+          required: true
+          description: ID of the invitation
+      responses:
+        '302':
+          description: 'Redirect back.'
+
+  /invites/{invite}/decline:
+    delete:
+      operationId: R309
+      summary: 'R309: Decline Invitation'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: invite
+          required: true
+          description: ID of the invitation
+      responses:
+        '302':
+          description: 'Redirect back.'
+
   /events/{id}/comments:
     post:
-      operationId: R304
-      summary: 'R304: Add Comment'
+      operationId: R310
+      summary: 'R310: Add Comment'
       tags:
         - 'M03: Participation and Social'
       parameters:
@@ -348,23 +501,19 @@ paths:
         '302':
           description: 'Redirect back.'
 
-  /events/{id}/comments/{commentId}:
+  /events/{event}/comments/{comment}:
     put:
-      operationId: R305
-      summary: 'R305: Update Comment'
+      operationId: R311
+      summary: 'R311: Update Comment'
       tags:
         - 'M03: Participation and Social'
       parameters:
         - in: path
-          name: id
+          name: event
           required: true
-          schema:
-            type: integer
         - in: path
-          name: commentId
+          name: comment
           required: true
-          schema:
-            type: integer
       requestBody:
         content:
           application/x-www-form-urlencoded:
@@ -377,30 +526,25 @@ paths:
         '302':
           description: 'Redirect back.'
     delete:
-      operationId: R306
-      summary: 'R306: Delete Comment'
+      operationId: R312
+      summary: 'R312: Delete Comment'
       tags:
         - 'M03: Participation and Social'
       parameters:
         - in: path
-          name: id
+          name: event
           required: true
-          schema:
-            type: integer
         - in: path
-          name: commentId
+          name: comment
           required: true
-          schema:
-            type: integer
       responses:
         '302':
           description: 'Redirect back.'
 
-  # --- POLLS & REPORT ---
   /events/{id}/poll:
     post:
-      operationId: R306
-      summary: 'R306: Create Poll'
+      operationId: R313
+      summary: 'R313: Create Poll'
       tags:
         - 'M03: Participation and Social'
       parameters:
@@ -427,8 +571,8 @@ paths:
 
   /events/{id}/report:
     post:
-      operationId: R307
-      summary: 'R307: Report Event'
+      operationId: R314
+      summary: 'R314: Report Event'
       tags:
         - 'M03: Participation and Social'
       parameters:
@@ -456,9 +600,9 @@ paths:
   /admin/users:
     get:
       operationId: R401
-      summary: 'R401: List Users (Dashboard)'
+      summary: ' R401: List Users'
       tags:
-        - 'M04: Administration and Static Pages'
+        - 'M04: Administration'
       parameters:
         - in: query
           name: query
@@ -469,10 +613,10 @@ paths:
         '200':
           description: 'Ok. Show Admin Users Table'
     post:
-      operationId: R404
-      summary: 'Create User (Admin)'
+      operationId: R402
+      summary: 'R402: Create User (Admin)'
       tags:
-        - 'M04: Administration and Static Pages'
+        - 'M04: Administration'
       requestBody:
         content:
           application/x-www-form-urlencoded:
@@ -493,20 +637,20 @@ paths:
 
   /admin/users/create:
     get:
-      operationId: R402
-      summary: 'R402: Show Create User Form'
+      operationId: R403
+      summary: 'R403: Show Create User Form'
       tags:
-        - 'M04: Administration and Static Pages'
+        - 'M04: Administration'
       responses:
         '200':
           description: 'Ok. Show Create User UI'
 
   /admin/users/{user}/block:
     patch:
-      operationId: R403
-      summary: 'R403: Block/Unblock User'
+      operationId: R404
+      summary: 'R404: Block/Unblock User'
       tags:
-        - 'M04: Administration and Static Pages'
+        - 'M04: Administration'
       parameters:
         - in: path
           name: user
@@ -518,10 +662,10 @@ paths:
 
   /admin/users/{user}:
     delete:
-      operationId: R404
-      summary: 'R404: Delete User'
+      operationId: R405
+      summary: 'R405: Delete User'
       tags:
-        - 'M04: Administration and Static Pages'
+        - 'M04: Administration'
       parameters:
         - in: path
           name: user
@@ -530,6 +674,32 @@ paths:
         '302':
           description: 'Redirect back with success message.'
 
+  /reports/{report}/status:
+    patch:
+      operationId: R406
+      summary: 'R406: Update Report Status'
+      description: 'R406: Change the status of a report'
+      tags:
+        - 'M04: Administration'
+      parameters:
+        - in: path
+          name: report
+          required: true
+          schema:
+            type: integer
+          description: ID of the report
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum: [pending, resolved, rejected]
+      responses:
+        '302':
+          description: 'Redirect back with success message.'
 components:
   schemas:
     EventInput:

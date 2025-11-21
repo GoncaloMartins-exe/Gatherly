@@ -136,3 +136,27 @@ a:hover {
     color: #dc3545 !important; 
     transform: scale(1.2);
 }
+
+/* Cor dos links de paginação normais */
+.page-link {
+    color: #212529;    
+    background-color: #fff;
+    border-color: #dee2e6; 
+}
+
+.page-link:hover {
+    color: #000;
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+}
+
+.page-item.active .page-link {
+    background-color: #3d4247;
+    border-color: #212529;    
+    color: #fff;             
+}
+
+
+.page-link:focus {
+    box-shadow: 0 0 0 0.25rem rgba(33, 37, 41, 0.1);
+}

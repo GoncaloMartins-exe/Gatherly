@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
 
     // 2. GESTÃO/PARTICIPAÇÃO DE EVENTOS
     Route::controller(EventController::class)->group(function () {
-        // Meus Eventos
+        // Eventos
         Route::get('/my-events', 'myEvents')->name('events.my');
 
         // Criar Evento
@@ -91,9 +91,6 @@ Route::middleware('auth')->group(function () {
     });
 });
 
-Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
-
-
 // --- ADMIN---
 Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->group(function () {
     // Dashboard
@@ -104,6 +101,9 @@ Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->
     Route::post('/users', 'store')->name('admin.users.store');
     Route::patch('/users/{user}/block', 'toggleBlock')->name('admin.users.block');
     Route::delete('/users/{user}', 'destroy')->name('admin.users.delete');
+
+    // Atualizar status do report via modal
+    Route::patch('/reports/{report}/status', 'updateReportStatus')->name('admin.reports.status');
 }); 
 // Guardar as alterações
 Route::put('/events/{id}', [EventController::class, 'update'])
@@ -124,6 +124,11 @@ Route::controller(EventController::class)->middleware('auth')->group(function() 
 // Aceitar ou Recusar Convites
 Route::post('/invites/{invite}/accept', [InvitationController::class, 'accept'])->name('invites.accept');
 Route::delete('/invites/{invite}/decline', [InvitationController::class, 'decline'])->name('invites.decline');
+
+Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
+Route::get('/events', [EventController::class, 'index'])->name('events.index');
+
+Route::get('/users/{id}', [ProfileController::class, 'showPublic'])->name('users.show');
 
 // Votar ou Deletar Votações
 Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('poll.vote')->middleware('auth');

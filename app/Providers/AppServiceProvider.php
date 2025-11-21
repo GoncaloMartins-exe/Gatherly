@@ -13,6 +13,7 @@ use App\Policies\ReportPolicy;
 use App\Models\Comment;
 use App\Policies\CommentPolicy;
 use App\Policies\AdminPolicy;
+use Illuminate\Pagination\Paginator;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Paginator::useBootstrapFive();
+        
         Gate::policy(User::class, ProfilePolicy::class);
         Gate::policy(Event::class, EventPolicy::class);
         Gate::policy(Report::class, ReportPolicy::class);

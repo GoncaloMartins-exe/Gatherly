@@ -27,7 +27,7 @@ class EventPolicy
 
     public function update(User $user, Event $event): bool
     {
-        return $user->id === $event->creator_id || $user->roles->contains('name', 'admin');
+        return $user->id === $event->creator_id || $user->roles->contains('name');
     }
 
     public function delete(User $user, Event $event): bool

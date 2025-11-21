@@ -107,4 +107,23 @@ class AdminController extends Controller
                          ->with('success', 'Utilizador criado com sucesso.');
     }
 
+    public function updateReportStatus(Request $request, Report $report)
+    {
+        try {
+            $validated = $request->validate([
+                'status' => 'required|in:pending,action_taken,rejected',
+            ]);
+
+            $report->status = $validated['status'];
+            $report->save();
+
+            return response()->json(['success' => true, 'status' => $report->status]);
+        } catch (\Exception $e) {
+            \Log::error('Erro ao atualizar status do report ID '.$report->id.': '.$e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Erro interno do servidor. Veja logs.'
+            ], 500);
+        }
+    }
 }

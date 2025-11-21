@@ -117,16 +117,55 @@
                             </tr>
                         </thead>
                         <tbody>
+                            @php
+                            function reasonColor($reason) {
+                                return match($reason) {
+                                    'inappropriate' => 'bg-danger text-white', 
+                                    'fraud' => 'bg-warning text-dark',          
+                                    'spam' => 'bg-info text-dark',             
+                                    'misleading' => 'bg-secondary text-white',
+                                    'other' => "bg-primary text-white",
+                                    default => 'bg-light text-dark',
+                                };
+                            }
+                            @endphp
                             @forelse($reports as $report)
                                 <tr>
                                     <td>{{ $report->id }}</td>
-                                    <td>{{ $report->event->title ?? 'Evento removido' }}</td>
+                                    <td>
+                                        @if($report->event)
+                                            <a href="{{ route('events.show', $report->event->id) }}"
+                                            target="_blank"
+                                            class="text-primary text-decoration-underline">
+                                                {{ $report->event->title }}
+                                            </a>
+                                        @else
+                                            <span class="text-muted">Evento removido</span>
+                                        @endif
+                                    </td>
                                     <td>{{ $report->reporter->name }}</td>
-                                    <td>{{ ucfirst($report->reason) }}</td>
-                                    <td>{{ ucfirst($report->status) }}</td>
+                                    <td>
+                                        <span class="badge {{ reasonColor($report->reason) }}">
+                                            {{ ucfirst($report->reason) }}
+                                        </span>
+                                    </td>
+                                    <td>{{$report->status}}</td>
                                     <td>{{ $report->created_at->format('d/m/Y H:i') }}</td>
                                     <td class="text-end">
-                                        <button class="btn btn-sm btn-outline-primary me-1">Ver</button>
+                                        <button 
+                                            class="btn btn-sm btn-outline-primary me-1 verReportBtn"
+                                            data-id="{{ $report->id }}"
+                                            data-event="{{ $report->event->title ?? 'Evento removido' }}"
+                                            data-eventlink="{{ $report->event ? route('events.show', $report->event->id) : '' }}"
+                                            data-reporter="{{ $report->reporter->name }}"
+                                            data-reason="{{ $report->reason }}"
+                                            data-status="{{ $report->status }}"
+                                            data-date="{{ $report->created_at->format('d/m/Y H:i') }}"
+                                            data-details="{{ $report->details }}"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#reportModal">
+                                                Ver
+                                        </button>
                                     </td>
                                 </tr>
                             @empty
@@ -149,4 +188,121 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title">Detalhes do Report</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <p><strong>ID:</strong> <span id="modalReportId"></span></p>
+                <p><strong>Evento:</strong> <a id="modalReportEvent" href="#" target="_blank" class="text-primary text-decoration-underline"></a></p>
+                <p><strong>Reportado por:</strong> <span id="modalReportReporter"></span></p>
+                <p><strong>Motivo:</strong> <span id="modalReportReason" class="badge"></span></p>
+                <p><strong>Detalhes:</strong> <span id="modalReportDetails" class="text-break"></span></p>
+
+                <div class="mb-2">
+                    <strong>Status:</strong>
+                    <div class="d-flex gap-2 mt-1">
+                        <select id="modalReportStatusSelect" class="form-select form-select-sm w-auto">
+                            <option value="pending">Pending</option>
+                            <option value="action_taken">Action Taken</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                        <button id="updateReportStatusBtn" class="btn btn-sm btn-primary">Confirmar</button>
+                    </div>
+                </div>
+
+                <p><strong>Data:</strong> <span id="modalReportDate"></span></p>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const statusSelect = document.getElementById('modalReportStatusSelect');
+    const updateBtn = document.getElementById('updateReportStatusBtn');
+    const modalEl = document.getElementById('reportModal');
+    const bsModal = new bootstrap.Modal(modalEl);
+
+    document.querySelectorAll('.verReportBtn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const reportId = this.dataset.id;
+
+            document.getElementById('modalReportId').textContent = reportId;
+
+            const modalEvent = document.getElementById('modalReportEvent');
+            modalEvent.textContent = this.dataset.event;
+            modalEvent.href = this.dataset.eventlink || "#";
+            modalEvent.classList.toggle('text-muted', !this.dataset.eventlink);
+
+            document.getElementById('modalReportReporter').textContent = this.dataset.reporter;
+
+            const reason = this.dataset.reason.toLowerCase();
+            const modalReason = document.getElementById('modalReportReason');
+            modalReason.textContent = reason.charAt(0).toUpperCase() + reason.slice(1);
+            modalReason.className = "badge " + ({
+                fraud: "bg-warning text-dark",
+                spam: "bg-info text-dark",
+                inappropriate: "bg-danger text-white",
+                misleading: "bg-secondary text-white",
+                other: "bg-primary text-white"
+            }[reason] || "bg-light text-dark");
+
+            document.getElementById('modalReportDetails').textContent = this.dataset.details || '—';
+
+            statusSelect.value = this.dataset.status.toLowerCase();
+            updateBtn.dataset.reportId = reportId;
+
+            document.getElementById('modalReportDate').textContent = this.dataset.date || '—';
+
+            bsModal.show();
+        });
+    });
+
+    updateBtn.addEventListener('click', function () {
+        const reportId = this.dataset.reportId;
+        const newStatus = statusSelect.value;
+
+        fetch(`/admin/reports/${reportId}/status`, {
+            method: 'PATCH',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ status: newStatus })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                const row = document.querySelector(`.verReportBtn[data-id="${reportId}"]`).closest('tr');
+                const displayStatus = newStatus === 'action_taken' ? 'Action Taken' : newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
+
+                row.children[4].textContent = displayStatus;
+
+                const btn = row.querySelector('.verReportBtn');
+                btn.dataset.status = newStatus;
+
+                bsModal.hide();
+            } else {
+                alert(data.message || 'Erro ao atualizar status.');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert('Erro na requisição. Verifica o console para detalhes.');
+        });
+    });
+});
+</script>

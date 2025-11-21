@@ -16,25 +16,36 @@ class InvitationController extends Controller
     {
         $user = Auth::user();
 
-        // Verifica se o convite pertence ao utilizador autenticado
+        // 1. Verifica permissão
         if ($invite->receiver_id !== $user->id) {
             abort(403, 'Não tens permissão para aceitar este convite.');
         }
 
-        // Adiciona o utilizador ao evento (status confirmado)
-        $invite->event->attendees()->syncWithoutDetaching([
+        // 2. VERIFICAÇÃO DE CAPACIDADE
+        $event = $invite->event;
+        
+        $currentConfirmed = $event->attendees()
+                                  ->wherePivot('status', 'confirmed')
+                                  ->count();
+
+        if ($currentConfirmed >= $event->capacity) {
+            return back()->with('error', 'Não foi possível aceitar: O evento já atingiu a capacidade máxima!');
+        }
+
+        // 3. Adiciona o utilizador ao evento 
+        $event->attendees()->syncWithoutDetaching([
             $user->id => ['status' => 'confirmed', 'joined_at' => now()]
         ]);
 
-        // Atualiza status do convite
+        // 4. Atualiza status do convite
         $invite->status = 'accepted';
         $invite->save();
 
-        return back()->with('success', 'Convite aceite com sucesso!');
+        return back()->with('success', 'Convite aceite com sucesso! Estás inscrito.');
     }
 
     /**
-     * Recusa um convite: apenas remove o convite.
+     * Recusa um convite.
      */
     public function decline(Invitation $invite): RedirectResponse
     {
@@ -44,10 +55,9 @@ class InvitationController extends Controller
             abort(403, 'Não tens permissão para recusar este convite.');
         }
 
-        $invite->status = 'declined';
+        $invite->status = 'rejected'; 
         $invite->save();
 
         return back()->with('success', 'Convite recusado.');
     }
 }
-

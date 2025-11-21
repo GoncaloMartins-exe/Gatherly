@@ -13,9 +13,9 @@
 
     {{-- Mensagem de Erro --}}
     @if (session('error'))
-    <div class="alert alert-danger" role="alert">
-        {{ session('error') }}
-    </div>
+        <div class="alert alert-danger" role="alert">
+            {{ session('error') }}
+        </div>
     @endif
 
     <div class="row g-4">
@@ -30,8 +30,8 @@
             @if($event->categories->isNotEmpty())
                 <div class="d-flex flex-wrap gap-2 mb-4">
                     @foreach($event->categories as $category)
-                        <span class="badge rounded-pill bg-white text-dark border shadow-sm px-3 py-2 fw-normal" 
-                              style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                        <span class="badge rounded-pill bg-white text-dark border shadow-sm px-3 py-2 fw-normal"
+                            style="font-size: 0.85rem; letter-spacing: 0.5px;">
                             {{ $category->name }}
                         </span>
                     @endforeach
@@ -259,12 +259,17 @@
                             <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST">
                                 @csrf
                                 <div class="d-flex align-items-start">
-                                    <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+                                    <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40"
+                                        class="rounded-circle me-3" style="object-fit: cover;">
                                     <div class="flex-grow-1">
-                                        <textarea id="commentBox" name="content" class="form-control" placeholder="Escreve um comentário..." rows="2" required></textarea>
-                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2" style="display: none;">
-                                            <button type="button" id="cancelarBtn" class="btn btn-sm btn-link text-decoration-none text-secondary">Cancelar</button>
-                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary" disabled>Comentar</button>
+                                        <textarea id="commentBox" name="content" class="form-control"
+                                            placeholder="Escreve um comentário..." rows="2" required></textarea>
+                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2"
+                                            style="display: none;">
+                                            <button type="button" id="cancelarBtn"
+                                                class="btn btn-sm btn-link text-decoration-none text-secondary">Cancelar</button>
+                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary"
+                                                disabled>Comentar</button>
                                         </div>
                                     </div>
                                 </div>
@@ -288,58 +293,67 @@
                         @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
                             <div class="d-flex mb-4">
                                 <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
-                                     alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
-                                
+                                    alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+
                                 <div class="flex-grow-1 d-flex align-items-start py-2" id="comment-{{ $comment->id }}">
-                                    
+
                                     {{-- Conteúdo do comentário --}}
                                     <div class="flex-grow-1 me-3">
                                         <div class="d-flex align-items-center gap-2 mb-1">
                                             <strong>{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
-                                            <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
+                                            <small class="text-muted"
+                                                style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
                                         </div>
 
                                         {{-- Texto normal / textarea de edição --}}
                                         <p id="comment-content-{{ $comment->id }}">{{ $comment->content }}</p>
-                                        <form id="edit-form-{{ $comment->id }}" class="d-none" method="POST" action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
+                                        <form id="edit-form-{{ $comment->id }}" class="d-none" method="POST"
+                                            action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
                                             @csrf
                                             @method('PUT')
-                                            <textarea name="content" class="form-control mb-1">{{ $comment->content }}</textarea>
+                                            <textarea name="content"
+                                                class="form-control mb-1">{{ $comment->content }}</textarea>
                                             <div class="d-flex gap-2">
                                                 <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
-                                                <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit({{ $comment->id }})">Cancelar</button>
+                                                <button type="button" class="btn btn-sm btn-secondary"
+                                                    onclick="cancelEdit({{ $comment->id }})">Cancelar</button>
                                             </div>
                                         </form>
                                     </div>
 
                                     {{-- Botão de menu --}}
                                     <div class="flex-shrink-0">
-                                        <button class="btn btn-light btn-sm rounded-circle d-flex justify-content-center align-items-center"
+                                        <button
+                                            class="btn btn-light btn-sm rounded-circle d-flex justify-content-center align-items-center"
                                             type="button" data-bs-toggle="dropdown"
                                             style="background: transparent; border: none; width: 32px; height: 32px; transition: border 0.2s;"
                                             onmouseover="this.style.border='1px solid #d3d3d3';"
                                             onmouseout="this.style.border='none';">
                                             ☰
                                         </button>
-                                        @auth                                
-                                        <ul class="dropdown-menu dropdown-menu-end">
-                                            @if(Auth::id() === $comment->user_id)
-                                                <li><a class="dropdown-item" href="#" onclick="editComment({{ $comment->id }}); return false;">Editar</a></li>
-                                            @endif
-                                            
-                                            @if(Auth::id() === $comment->user_id || Auth::user()->roles->contains('id', 2) || Auth::id() === $event->creator_id)
-                                                <li>
-                                                    <form action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}" method="POST" class="d-inline">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Tens a certeza que queres remover este comentário?');">
-                                                            Remover
-                                                        </button>
-                                                    </form>
-                                                </li>
-                                            @endif
-                                            <li><a class="dropdown-item" href="#">Reportar</a></li>
-                                        </ul>
+                                        @auth
+                                            <ul class="dropdown-menu dropdown-menu-end">
+                                                @if(Auth::id() === $comment->user_id)
+                                                    <li><a class="dropdown-item" href="#"
+                                                            onclick="editComment({{ $comment->id }}); return false;">Editar</a></li>
+                                                @endif
+
+                                                @if(Auth::id() === $comment->user_id || Auth::user()->roles->contains('id', 2) || Auth::id() === $event->creator_id)
+                                                    <li>
+                                                        <form
+                                                            action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}"
+                                                            method="POST" class="d-inline">
+                                                            @csrf
+                                                            @method('DELETE')
+                                                            <button type="submit" class="dropdown-item text-danger"
+                                                                onclick="return confirm('Tens a certeza que queres remover este comentário?');">
+                                                                Remover
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                @endif
+                                                <li><a class="dropdown-item" href="#">Reportar</a></li>
+                                            </ul>
                                         @endauth
                                     </div>
                                 </div>
@@ -363,31 +377,74 @@
                     <h5 class="card-title mb-3">Detalhes do Evento</h5>
 
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <strong>Organizador:</strong>
-                            <span>{{ $event->creator->name ?? 'N/A' }}</span>
+                        
+                        {{-- Organizador --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary">
+                                <i class="bi bi-person-circle me-2"></i> 
+                                <span>Organizador</span>
+                            </div>
+                            <span class="fw-bold text-dark">{{ $event->creator->name ?? 'N/A' }}</span>
                         </li>
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <strong>Preço:</strong>
-                            <span>{{ $event->price > 0 ? $event->price . ' €' : 'Gratuito' }}</span>
+
+                        {{-- Preço --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary">
+                                <i class="bi bi-tag me-2"></i>
+                                <span>Preço</span>
+                            </div>
+                            @if($event->price > 0)
+                                <span class="fw-bold text-dark">{{ $event->price }} €</span>
+                            @else
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success px-2">Gratuito</span>
+                            @endif
                         </li>
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <strong>Capacidade:</strong>
-                            <span>{{ $event->capacity }} pessoas</span>
+
+                        {{-- Capacidade --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary">
+                                <i class="bi bi-people me-2"></i>
+                                <span>Capacidade</span>
+                            </div>
+                            <span class="fw-bold text-dark">{{ $event->capacity }} pessoas</span>
                         </li>
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <strong>Visibilidade:</strong>
-                            <span class="text-capitalize">{{ $event->visibility }}</span>
+
+                        {{-- Visibilidade --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary">
+                                @if($event->visibility === 'public')
+                                    <i class="bi bi-globe me-2"></i>
+                                @else
+                                    <i class="bi bi-lock me-2"></i>
+                                @endif
+                                <span>Visibilidade</span>
+                            </div>
+                            <span class="text-capitalize fw-bold text-dark">{{ $event->visibility }}</span>
                         </li>
                     </ul>
 
                     <hr class="my-3">
 
-                    <h6 class="text-muted">Quando</h6>
-                    <p class="mb-2">{{ $event->start_date->format('d/m/Y, \à\s H:i') }}</p>
+                    <ul class="list-group list-group-flush">
+                        {{-- Quando --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary" style="min-width: 110px;"> {{-- Largura fixa para alinhar --}}
+                                <i class="bi bi-calendar-event me-2"></i>
+                                <span>Quando</span>
+                            </div>
+                            <span class="text-dark">{{ $event->start_date->format('d/m/Y, \à\s H:i') }}</span>
+                        </li>
 
-                    <h6 class="text-muted">Onde</h6>
-                    <p>{{ $event->location }}</p>
+                        {{-- Onde --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary" style="min-width: 110px;">
+                                <i class="bi bi-geo-alt me-2"></i>
+                                <span>Onde</span>
+                            </div>
+                            <span class="text-dark">{{ $event->location }}</span>
+                        </li>
+                        
+                    </ul>
 
                     {{-- LÓGICA DOS BOTÕES JOIN/LEAVE/CANCEL --}}
                     <div class="d-grid mt-4">
@@ -423,7 +480,8 @@
                                     <i class="bi bi-check-circle-fill"></i> Presença Confirmada
                                 </div>
 
-                                <button class="btn btn-primary w-100 mb-2" data-bs-toggle="modal" data-bs-target="#inviteParticipantModal">
+                                <button class="btn btn-primary w-100 mb-2" data-bs-toggle="modal"
+                                    data-bs-target="#inviteParticipantModal">
                                     Convidar Participante
                                 </button>
 
@@ -451,7 +509,7 @@
 
                     @can('update', $event)
                         <div class="d-grid mt-3">
-                            <a href="{{ route('events.edit', $event->id) }}" class="btn btn-outline-primary">
+                            <a href="{{ route('events.edit', $event->id) }}" class="btn btn-success">
                                 <i class="bi bi-pencil"></i> Editar Evento
                             </a>
                         </div>
@@ -498,13 +556,13 @@
                         <div class="d-flex flex-column gap-3">
                             @foreach($confirmedAttendees->take(5) as $attendee)
                                 <div class="d-flex align-items-center">
-                                    <img src="{{ $attendee->getProfileImage() }}" 
-                                         alt="{{ $attendee->name }}" 
-                                         class="rounded-circle me-2" 
-                                         width="40" height="40" 
-                                         style="object-fit: cover;">
+                                    <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
+                                        class="rounded-circle me-2" width="40" height="40" style="object-fit: cover;">
                                     <div>
-                                        <span class="fw-bold d-block" style="font-size: 0.9rem;">{{ $attendee->name }}</span>
+                                        <a href="{{ route('users.show', $attendee->id) }}"
+                                            class="fw-bold d-block text-dark text-decoration-none">
+                                            {{ $attendee->name }}
+                                        </a>
                                         <small class="text-muted">Confirmado</small>
                                     </div>
                                 </div>
@@ -566,7 +624,7 @@
     <div class="modal fade" id="attendeesModal" tabindex="-1" aria-labelledby="attendeesModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
-                
+
                 <div class="modal-header">
                     <h5 class="modal-title" id="attendeesModalLabel">Participantes do Evento</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -575,38 +633,38 @@
                 <div class="modal-body">
                     <div class="list-group list-group-flush">
                         @forelse($event->attendees->where('membership.status', 'confirmed') as $attendee)
-                            
-                            <div id="attendee-row-{{ $attendee->id }}" class="list-group-item d-flex align-items-center px-2 py-2">
-                                
+
+                            <div id="attendee-row-{{ $attendee->id }}"
+                                class="list-group-item d-flex align-items-center px-2 py-2">
+
                                 {{-- 1. Imagem --}}
-                                <img src="{{ $attendee->getProfileImage() }}" 
-                                     alt="{{ $attendee->name }}" 
-                                     class="rounded-circle me-3" 
-                                     width="40" height="40" 
-                                     style="object-fit: cover;">
-                                
+                                <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
+                                    class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;">
+
                                 {{-- 2. Nome e Data --}}
-                                <div class="flex-grow-1"> 
-                                    <span class="fw-bold d-block text-dark">{{ $attendee->name }}</span>
+                                <div class="flex-grow-1">
+                                    <a href="{{ route('users.show', $attendee->id) }}"
+                                        class="fw-bold d-block text-dark text-decoration-none">
+                                        {{ $attendee->name }}
+                                    </a>
                                     <small class="text-muted">
-                                        Entrou em {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
+                                        Entrou em
+                                        {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
                                     </small>
                                 </div>
 
-                                {{-- 3. Botão de Remover  --}}
+                                {{-- 3. Botão de Remover --}}
                                 @can('removeAttendee', $event)
                                     @if($attendee->id !== Auth::id())
-                                        <form action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}" 
-                                              method="POST" 
-                                              class="ms-auto remove-attendee-form ps-2" 
-                                              data-attendee-id="{{ $attendee->id }}">
+                                        <form
+                                            action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}"
+                                            method="POST" class="ms-auto remove-attendee-form ps-2"
+                                            data-attendee-id="{{ $attendee->id }}">
                                             @csrf
                                             @method('DELETE')
-                                            
-                                            <button type="submit" 
-                                                    class="btn btn-link p-0 text-decoration-none text-muted remove-btn" 
-                                                    title="Remover participante"
-                                                    style="transition: color 0.2s ease;">
+
+                                            <button type="submit" class="btn btn-link p-0 text-decoration-none text-muted remove-btn"
+                                                title="Remover participante" style="transition: color 0.2s ease;">
                                                 <i class="bi bi-x-lg" style="font-size: 1.1rem;"></i>
                                             </button>
                                         </form>
@@ -667,7 +725,7 @@
         </div>
     @endauth
 
-    
+
     {{-- Pop up adicionar users --}}
     <div class="modal fade" id="addParticipantModal" tabindex="-1">
         <div class="modal-dialog">
