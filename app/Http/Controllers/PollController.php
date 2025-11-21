@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use App\Models\Event;
 use App\Models\Poll;
 use App\Models\PollOption;
@@ -55,5 +56,19 @@ class PollController extends Controller
         ]);
 
         return back()->with('success', 'Voto registado com sucesso!');
-    }   
+    }
+    
+    public function destroy(Poll $poll)
+    {
+        $user = Auth::user();
+
+        // Only the event creator or admin can delete
+        if ($user->id !== $poll->event->creator_id && !$user->roles->contains('name', 'admin')) {
+            return redirect()->back()->with('error', 'Não tens permissão para eliminar esta votação.');
+        }
+
+        $poll->delete();
+
+        return redirect()->back()->with('success', 'Votação eliminada com sucesso.');
+    }
 }

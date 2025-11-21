@@ -126,3 +126,5 @@ Route::post('/invites/{invite}/accept', [InvitationController::class, 'accept'])
 Route::delete('/invites/{invite}/decline', [InvitationController::class, 'decline'])->name('invites.decline');
 
 Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('poll.vote')->middleware('auth');
+Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->name('poll.destroy');
+

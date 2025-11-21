@@ -50,11 +50,30 @@
             @if($openPolls->isNotEmpty())
                 <div class="card shadow-sm border-0 mb-4">
                     <div class="card-body p-4">
-                        <h5 class="card-title mb-3">Votações Abertas</h5>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title mb-0">Votações Abertas</h5>
+                        </div>
 
                         @foreach($openPolls as $poll)
                             <div class="mb-4">
-                                <p class="fw-semibold mb-2">{{ $poll->content }}</p>
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <p class="fw-semibold mb-0">{{ $poll->content }}</p>
+
+                                    @php
+                                        $user = Auth::user();
+                                        $canDeletePoll = $user && ($user->id === $event->creator_id || $user->roles->contains('name', 'admin'));
+                                    @endphp
+
+                                    @if($canDeletePoll)
+                                        <form action="{{ route('poll.destroy', $poll->id) }}" method="POST" onsubmit="return confirm('Tens a certeza que queres eliminar esta votação?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                </div>
 
                                 <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
                                     @csrf
@@ -74,6 +93,7 @@
                     </div>
                 </div>
             @endif
+
 
 
             {{-- Card dos Comentários --}}
