@@ -283,19 +283,27 @@
             {{-- Card Participantes --}}
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
+
+                    @php
+                        $confirmedAttendees = $event->attendees->where('membership.status', 'confirmed');
+                    @endphp
+
                     <h5 class="card-title mb-3">
                         Participantes
-                        <span class="badge bg-secondary float-end">{{ $event->attendees->count() }}</span>
+                        <span class="badge bg-secondary float-end">{{ $confirmedAttendees->count() }}</span>
                     </h5>
 
                     @if($event->attendees->isEmpty())
                         <p class="text-muted small">Sê o primeiro a participar!</p>
                     @else
                         <div class="d-flex flex-column gap-3">
-                            @foreach($event->attendees->take(5) as $attendee)
+                            @foreach($confirmedAttendees->take(5) as $attendee)
                                 <div class="d-flex align-items-center">
-                                    <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
-                                        class="rounded-circle me-2" width="40" height="40" style="object-fit: cover;">
+                                    <img src="{{ $attendee->getProfileImage() }}" 
+                                         alt="{{ $attendee->name }}" 
+                                         class="rounded-circle me-2" 
+                                         width="40" height="40" 
+                                         style="object-fit: cover;">
                                     <div>
                                         <span class="fw-bold d-block" style="font-size: 0.9rem;">{{ $attendee->name }}</span>
                                         <small class="text-muted">Confirmado</small>
@@ -355,40 +363,47 @@
         </div>
     @endcan
 
-
     {{-- POP UP DE PARTICIPANTES --}}
     <div class="modal fade" id="attendeesModal" tabindex="-1" aria-labelledby="attendeesModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
+                
                 <div class="modal-header">
                     <h5 class="modal-title" id="attendeesModalLabel">Participantes do Evento</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
+
                 <div class="modal-body">
                     <div class="list-group list-group-flush">
-                        @foreach($event->attendees as $attendee)
-
-                            <div class="list-group-item d-flex align-items-center px-0"></div>
-
-                                <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
-                                    class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;">
-
-                                <div>
-                                    <span class="fw-bold d-block">{{ $attendee->name }}</span>
+                        @forelse($event->attendees->where('membership.status', 'confirmed') as $attendee)
+                            
+                            <div id="attendee-row-{{ $attendee->id }}" class="list-group-item d-flex align-items-center px-2 py-2">
+                                
+                                {{-- 1. Imagem --}}
+                                <img src="{{ $attendee->getProfileImage() }}" 
+                                     alt="{{ $attendee->name }}" 
+                                     class="rounded-circle me-3" 
+                                     width="40" height="40" 
+                                     style="object-fit: cover;">
+                                
+                                {{-- 2. Nome e Data --}}
+                                <div class="flex-grow-1"> 
+                                    <span class="fw-bold d-block text-dark">{{ $attendee->name }}</span>
                                     <small class="text-muted">
-                                        Entrou em
-                                        {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
+                                        Entrou em {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
                                     </small>
                                 </div>
 
+                                {{-- 3. Botão de Remover  --}}
                                 @can('removeAttendee', $event)
                                     @if($attendee->id !== Auth::id())
-                                        <form
-                                            action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}"
-                                            method="POST" class="ms-auto remove-attendee-form pe-2" data-attendee-id="{{ $attendee->id }}">
+                                        <form action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}" 
+                                              method="POST" 
+                                              class="ms-auto remove-attendee-form ps-2" 
+                                              data-attendee-id="{{ $attendee->id }}">
                                             @csrf
                                             @method('DELETE')
-
+                                            
                                             <button type="submit" 
                                                     class="btn btn-link p-0 text-decoration-none text-muted remove-btn" 
                                                     title="Remover participante"
@@ -399,12 +414,11 @@
                                     @endif
                                 @endcan
 
-                            </div> 
-                        @endforeach
+                            </div>
+                        @empty
+                            <p class="text-center text-muted py-3">Ainda não há participantes confirmados.</p>
+                        @endforelse
                     </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
                 </div>
             </div>
         </div>
