@@ -33,7 +33,10 @@ class EventController extends Controller
 
         $openPolls = $event->polls()->where('is_open', true)->with('options')->get();
 
-        return view('pages.event', compact('event', 'isOwner', 'isParticipant', 'openPolls'));
+        $closedPolls = $event->polls()->where('is_open', false)->with('options.votes')->get();
+
+
+        return view('pages.event', compact('event', 'isOwner', 'isParticipant', 'openPolls', 'closedPolls'));
     }
 
     /**

@@ -45,6 +45,11 @@
                     <p class="card-text" style="white-space: pre-wrap;">{{ $event->description }}</p>
                 </div>
             </div>
+
+            @php
+                $user = Auth::user();
+                $canDeletePoll = $user && ($user->id === $event->creator_id || $user->roles->contains('name', 'admin'));
+            @endphp
             
             {{-- Votações --}}
             @if($openPolls->isNotEmpty())
@@ -54,25 +59,35 @@
                             <h5 class="card-title mb-0">Votações Abertas</h5>
                         </div>
 
+                        <hr class="my-4">
+
                         @foreach($openPolls as $poll)
                             <div class="mb-4">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
                                     <p class="fw-semibold mb-0">{{ $poll->content }}</p>
 
-                                    @php
-                                        $user = Auth::user();
-                                        $canDeletePoll = $user && ($user->id === $event->creator_id || $user->roles->contains('name', 'admin'));
-                                    @endphp
-
-                                    @if($canDeletePoll)
-                                        <form action="{{ route('poll.destroy', $poll->id) }}" method="POST" onsubmit="return confirm('Tens a certeza que queres eliminar esta votação?');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="bi bi-trash"></i>
-                                            </button>
-                                        </form>
-                                    @endif
+                                    <div class="d-flex align-items-center gap-2">
+                                        @if($canDeletePoll)
+                                            {{-- Fechar Votação --}}
+                                            @if($poll->is_open)
+                                                <form action="{{ route('poll.close', $poll->id) }}" method="POST" onsubmit="return confirm('Tens a certeza que queres fechar esta votação?');">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                                        <i class="bi bi-lock-fill"></i> Fechar
+                                                    </button>
+                                                </form>
+                                            @endif
+                                            
+                                            <form action="{{ route('poll.destroy', $poll->id) }}" method="POST" onsubmit="return confirm('Tens a certeza que queres eliminar esta votação?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </div>
                                 
                                 <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
@@ -89,6 +104,98 @@
                                     <div class="d-flex justify-content-between align-items-center mb-2">
                                         <button type="submit" class="btn btn-primary btn-sm mt-2">Votar</button>
                                         
+                                        @if($canDeletePoll)
+                                            <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#pollStatsModal-{{ $poll->id }}">
+                                                <i class="bi bi-bar-chart"></i> Estatísticas
+                                            </button>
+                                        @endif
+                                    </div>
+                                </form>
+
+                                {{-- Pop up estatisticas da votação --}}
+                                <div class="modal fade" id="pollStatsModal-{{ $poll->id }}" tabindex="-1" aria-labelledby="pollStatsModalLabel-{{ $poll->id }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="pollStatsModalLabel-{{ $poll->id }}">Estatísticas da Votação</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                @php
+                                                    $totalVotes = $poll->options->sum(fn($opt) => $opt->votes->count());
+                                                @endphp
+
+                                                <p><strong>Total de Votos:</strong> {{ $totalVotes }}</p>
+
+                                                @foreach($poll->options as $option)
+                                                    @php
+                                                        $votesCount = $option->votes->count();
+                                                        $percentage = $totalVotes > 0 ? round(($votesCount / $totalVotes) * 100) : 0;
+                                                    @endphp
+
+                                                    <div class="mb-2">
+                                                        <strong>{{ $option->option_text }}</strong>
+                                                        <div class="progress" style="height: 20px;">
+                                                            <div class="progress-bar" role="progressbar" style="width: {{ $percentage }}%;" aria-valuenow="{{ $percentage }}" aria-valuemin="0" aria-valuemax="100">
+                                                                {{ $votesCount }} ({{ $percentage }}%)
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
+            {{-- Votações Encerradas --}}
+            @if($closedPolls->isNotEmpty() && $canDeletePoll)
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h5 class="card-title mb-0">Votações Encerradas</h5>
+                        </div>
+
+                        <hr class="my-4">
+
+                        @foreach($closedPolls as $poll)
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <p class="fw-semibold mb-0">{{ $poll->content }}</p>
+
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="badge bg-secondary">Encerrada</span>
+
+                                        @if($canDeletePoll)
+                                            <form action="{{ route('poll.destroy', $poll->id) }}" method="POST" 
+                                                onsubmit="return confirm('Tens a certeza que queres eliminar esta votação?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        @endif
+
+                                    </div>
+                                </div>
+
+                                {{-- Vote form is disabled --}}
+                                <form>
+                                    @foreach($poll->options as $option)
+                                        <div class="form-check mb-1">
+                                            <input class="form-check-input" type="radio" disabled>
+                                            <label class="form-check-label">
+                                                {{ $option->option_text }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                    
+                                    <div class="d-flex justify-content-end align-items-center mb-2 mt-2">
                                         <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#pollStatsModal-{{ $poll->id }}">
                                             <i class="bi bi-bar-chart"></i> Estatísticas
                                         </button>
@@ -129,6 +236,7 @@
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
                         @endforeach
                     </div>

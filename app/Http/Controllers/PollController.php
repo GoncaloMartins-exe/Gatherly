@@ -71,4 +71,16 @@ class PollController extends Controller
 
         return redirect()->back()->with('success', 'Votação eliminada com sucesso.');
     }
+
+    public function close(Poll $poll)
+    {
+        $user = Auth::user();
+        if ($user->id !== $poll->event->creator_id && !$user->roles->contains('name', 'admin')) {
+            return redirect()->back()->with('error', 'Não tens permissão para fechar esta votação.');
+        }
+
+        $poll->update(['is_open' => false]);
+
+        return redirect()->back()->with('success', 'A votação foi fechada com sucesso.');
+    }
 }

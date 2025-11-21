@@ -125,6 +125,9 @@ Route::controller(EventController::class)->middleware('auth')->group(function() 
 Route::post('/invites/{invite}/accept', [InvitationController::class, 'accept'])->name('invites.accept');
 Route::delete('/invites/{invite}/decline', [InvitationController::class, 'decline'])->name('invites.decline');
 
+// Votar ou Deletar Votações
 Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('poll.vote')->middleware('auth');
 Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->name('poll.destroy');
+Route::patch('/polls/{poll}/close', [PollController::class, 'close'])->name('poll.close');
+
 
