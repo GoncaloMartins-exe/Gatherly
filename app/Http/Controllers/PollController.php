@@ -44,6 +44,15 @@ class PollController extends Controller
 
     public function vote(Request $request, Poll $poll)
     {
+        $isConfirmed = $poll->event->attendees()
+                            ->where('user_id', Auth::id())
+                            ->wherePivot('status', 'confirmed')
+                            ->exists();
+
+        if (!$isConfirmed) {
+            return back()->with('error', 'Apenas participantes confirmados podem votar.');
+        }
+
         $option = $poll->options()->findOrFail($request->option_id);
 
         if (Vote::where('user_id', auth()->id())->whereIn('option_id', $poll->options->pluck('id'))->exists()) {
