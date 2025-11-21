@@ -26,6 +26,13 @@
                 <span class="badge bg-secondary ms-1">{{ $createdEvents->count() }}</span>
             </button>
         </li>
+        {{-- Aba 3 --}}
+        <li class="nav-item" role="presentation">
+            <button class="nav-link text-dark" id="invited-tab" data-bs-toggle="tab" data-bs-target="#invited" type="button" role="tab">
+                Convites Pendentes
+                <span class="badge bg-secondary ms-1">{{ $invitedEvents->count() }}</span>
+            </button>
+        </li>
     </ul>
 
     <div class="tab-content" id="myEventsTabContent">
@@ -129,6 +136,59 @@
                         </div>
                     </div>
                 @endforelse
+            </div>
+        </div>
+
+
+        <div class="tab-pane fade" id="invited" role="tabpanel">
+            <div class="row g-4">
+
+                @forelse ($invitedEvents as $invite)
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="card shadow-sm h-100 position-relative">
+
+                            {{-- EVENT CARD --}}
+                            <x-event_card :event="$invite->event" />
+
+                            {{-- TOP BADGE --}}
+                            <span class="position-absolute top-0 start-0 m-2 badge bg-warning text-dark shadow-sm">
+                                📩 Convite Pendente
+                            </span>
+
+                            <div class="card-body border-top mt-2 pt-3">
+                                {{-- BUTTONS --}}
+                                <div class="d-grid gap-2">
+                                    {{-- ACEITAR --}}
+                                    <form action="{{ route('invites.accept', $invite->id) }}" method="POST">
+                                        @csrf
+                                        <button type="submit" class="btn btn-success">
+                                            Aceitar Convite
+                                        </button>
+                                    </form>
+
+                                    {{-- RECUSAR --}}
+                                    <form action="{{ route('invites.decline', $invite->id) }}" method="POST">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-outline-danger">
+                                            Recusar
+                                        </button>
+                                    </form>
+
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                @empty
+                    <div class="col-12">
+                        <div class="alert alert-light border text-center text-muted">
+                            Não tens convites pendentes.
+                        </div>
+                    </div>
+                @endforelse
+
             </div>
         </div>
         

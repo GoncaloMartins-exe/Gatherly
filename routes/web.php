@@ -14,6 +14,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\InvitationController;
 
 /*
 |--------------------
@@ -119,3 +120,7 @@ Route::controller(EventController::class)->middleware('auth')->group(function() 
     Route::patch('/events/{event}/attendee/{user}/accept', 'acceptRequest')->name('events.attendee.accept');
     Route::delete('/events/{event}/attendee/{user}/reject', 'rejectRequest')->name('events.attendee.reject');
 });
+
+// Aceitar ou Recusar Convites
+Route::post('/invites/{invite}/accept', [InvitationController::class, 'accept'])->name('invites.accept');
+Route::delete('/invites/{invite}/decline', [InvitationController::class, 'decline'])->name('invites.decline');

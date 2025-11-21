@@ -103,7 +103,12 @@ class EventController extends Controller
                                ->orderBy('start_date', 'asc')
                                ->get();
 
-        return view('pages.my_events', ['createdEvents' => $createdEvents, 'attendedEvents' => $attendedEvents]);
+        // 3. Convites pendentes
+        $invitedEvents = Invitation::where('receiver_id', Auth::id())->where('status', 'pending')
+                                                                     ->with('event')   // so event info is available
+                                                                     ->get();
+
+        return view('pages.my_events', ['createdEvents' => $createdEvents, 'attendedEvents' => $attendedEvents, 'invitedEvents'  => $invitedEvents]);
     }
 
     /**
