@@ -54,17 +54,12 @@
                             <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST">
                                 @csrf
                                 <div class="d-flex align-items-start">
-                                    <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40"
-                                        class="rounded-circle me-3" style="object-fit: cover;">
+                                    <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
                                     <div class="flex-grow-1">
-                                        <textarea id="commentBox" name="content" class="form-control"
-                                            placeholder="Escreve um comentário..." rows="2" required></textarea>
-                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2"
-                                            style="display: none;">
-                                            <button type="button" id="cancelarBtn"
-                                                class="btn btn-sm btn-link text-decoration-none text-secondary">Cancelar</button>
-                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary"
-                                                disabled>Comentar</button>
+                                        <textarea id="commentBox" name="content" class="form-control" placeholder="Escreve um comentário..." rows="2" required></textarea>
+                                        <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2" style="display: none;">
+                                            <button type="button" id="cancelarBtn" class="btn btn-sm btn-link text-decoration-none text-secondary">Cancelar</button>
+                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary" disabled>Comentar</button>
                                         </div>
                                     </div>
                                 </div>
@@ -89,10 +84,58 @@
                             <div class="d-flex mb-4">
                                 <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
                                      alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
-                                <div class="flex-grow-1">
-                                    <div class="d-flex justify-content-between align-items-center mb-1">
-                                        <strong class="me-2">{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
-                                        <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
+                                
+                                <div class="flex-grow-1 d-flex align-items-start py-2" id="comment-{{ $comment->id }}">
+                                    
+                                    {{-- Conteúdo do comentário --}}
+                                    <div class="flex-grow-1 me-3">
+                                        <div class="d-flex align-items-center gap-2 mb-1">
+                                            <strong>{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
+                                            <small class="text-muted" style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
+                                        </div>
+
+                                        {{-- Texto normal / textarea de edição --}}
+                                        <p id="comment-content-{{ $comment->id }}">{{ $comment->content }}</p>
+                                        <form id="edit-form-{{ $comment->id }}" class="d-none" method="POST" action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
+                                            @csrf
+                                            @method('PUT')
+                                            <textarea name="content" class="form-control mb-1">{{ $comment->content }}</textarea>
+                                            <div class="d-flex gap-2">
+                                                <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
+                                                <button type="button" class="btn btn-sm btn-secondary" onclick="cancelEdit({{ $comment->id }})">Cancelar</button>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    {{-- Botão de menu --}}
+                                    <div class="flex-shrink-0">
+                                        <button class="btn btn-light btn-sm rounded-circle d-flex justify-content-center align-items-center"
+                                            type="button" data-bs-toggle="dropdown"
+                                            style="background: transparent; border: none; width: 32px; height: 32px; transition: border 0.2s;"
+                                            onmouseover="this.style.border='1px solid #d3d3d3';"
+                                            onmouseout="this.style.border='none';">
+                                            ☰
+                                        </button>
+                                        @auth                                
+                                        <ul class="dropdown-menu dropdown-menu-end">
+                                            @if(Auth::id() === $comment->user_id)
+                                                <li><a class="dropdown-item" href="#" onclick="editComment({{ $comment->id }}); return false;">Editar</a></li>
+                                            @endif
+                                            
+                                            @if(Auth::id() === $comment->user_id || Auth::user()->roles->contains('id', 2) || Auth::id() === $event->creator_id)
+                                                <li>
+                                                    <form action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}" method="POST" class="d-inline">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Tens a certeza que queres remover este comentário?');">
+                                                            Remover
+                                                        </button>
+                                                    </form>
+                                                </li>
+                                            @endif
+                                            <li><a class="dropdown-item" href="#">Reportar</a></li>
+                                        </ul>
+                                        @endauth
                                     </div>
                                 </div>
                             </div>
@@ -289,8 +332,7 @@
                     <div class="list-group list-group-flush">
                         @foreach($event->attendees as $attendee)
 
-                            <div id="attendee-row-{{ $attendee->id }}"
-                                class="list-group-item d-flex align-items-center px-2 py-2">
+                            <div class="list-group-item d-flex align-items-center px-0"></div>
 
                                 <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
                                     class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;">
