@@ -54,4 +54,8 @@ class EventPolicy
         // Apenas o criador pode remover pessoas
         return $user->id === $event->creator_id;
     }
+    public function manage(User $user, Event $event): bool
+    {
+        return $user->id === $event->creator_id;
+    }
 }
