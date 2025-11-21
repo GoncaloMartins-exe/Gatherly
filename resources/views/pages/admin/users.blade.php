@@ -112,13 +112,30 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {{-- VAZIO por enquanto --}}
-                            <tr>
-                                <td colspan="7" class="text-center text-muted">Nenhum report disponível por enquanto.</td>
-                            </tr>
+                            @forelse($reports as $report)
+                                <tr>
+                                    <td>{{ $report->id }}</td>
+                                    <td>{{ $report->event->title ?? 'Evento removido' }}</td>
+                                    <td>{{ $report->reporter->name }}</td>
+                                    <td>{{ ucfirst($report->reason) }}</td>
+                                    <td>{{ ucfirst($report->status) }}</td>
+                                    <td>{{ $report->created_at->format('d/m/Y H:i') }}</td>
+                                    <td class="text-end">
+                                        <button class="btn btn-sm btn-outline-primary me-1">Ver</button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted">Nenhum report disponível por enquanto.</td>
+                                </tr>
+                            @endforelse
                         </tbody>
                     </table>
                 </div>
+            </div>
+
+            <div class="mt-3">
+                {{ $reports->links() }}
             </div>
         </div>
     </div>

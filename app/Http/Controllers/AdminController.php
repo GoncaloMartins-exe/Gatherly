@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\Report;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
@@ -19,19 +20,25 @@ class AdminController extends Controller
 
         // 2. Pesquisa 
         $query = $request->input('query');
-        
+
+        // Users
         $users = User::query();
 
         if ($query) {
             $users->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$query])
-                  ->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$query]);
+                ->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$query]);
         } else {
             $users->orderBy('id', 'asc');
         }
 
         $users = $users->paginate(10);
 
-        return view('pages.admin.users', compact('users', 'query'));
+        // Reports
+        $reports = Report::with(['event', 'reporter'])
+            ->orderByDesc('created_at')
+            ->paginate(10);
+
+        return view('pages.admin.users', compact('users', 'query', 'reports'));
     }
 
     /**
