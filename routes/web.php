@@ -130,7 +130,7 @@ Route::get('/events', [EventController::class, 'index'])->name('events.index');
 
 Route::get('/users/{id}', [ProfileController::class, 'showPublic'])->name('users.show');
 
-// Votar ou Deletar Votações
+// Votar ou Apagar Votações
 Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('poll.vote')->middleware('auth');
 Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->name('poll.destroy');
 Route::patch('/polls/{poll}/close', [PollController::class, 'close'])->name('poll.close');

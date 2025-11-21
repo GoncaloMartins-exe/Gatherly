@@ -568,11 +568,73 @@ paths:
       responses:
         '302':
           description: 'Redirect back.'
+  /polls/{id}/vote:
+    post:
+      operationId: R314
+      summary: 'R314: Vote in Poll'
+      description: 'Submit a vote for a specific poll option. Access: Confirmed Attendee'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID of the poll
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                option_id:
+                  type: integer
+                  description: ID of the selected option
+      responses:
+        '302':
+          description: 'Redirect back with success message.'
+
+  /polls/{id}/close:
+    patch:
+      operationId: R315
+      summary: 'R315: Close Poll'
+      description: 'Close a poll to prevent further voting. Access: OWN, ADM'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID of the poll
+      responses:
+        '302':
+          description: 'Redirect back with success message.'
+
+  /polls/{id}:
+    delete:
+      operationId: R316
+      summary: 'R316: Delete Poll'
+      description: 'Permanently remove a poll. Access: OWN, ADM'
+      tags:
+        - 'M03: Participation and Social'
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+          description: ID of the poll
+      responses:
+        '302':
+          description: 'Redirect back with success message.'
 
   /events/{id}/report:
     post:
-      operationId: R314
-      summary: 'R314: Report Event'
+      operationId: R317
+      summary: 'R317: Report Event'
       tags:
         - 'M03: Participation and Social'
       parameters:
