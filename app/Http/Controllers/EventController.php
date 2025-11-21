@@ -31,7 +31,9 @@ class EventController extends Controller
             ? $event->attendees->contains($user->id)
             : false;
 
-        return view('pages.event', compact('event', 'isOwner', 'isParticipant'));
+        $openPolls = $event->polls()->where('is_open', true)->with('options')->get();
+
+        return view('pages.event', compact('event', 'isOwner', 'isParticipant', 'openPolls'));
     }
 
     /**

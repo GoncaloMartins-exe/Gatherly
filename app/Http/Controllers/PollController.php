@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Event;
 use App\Models\Poll;
 use App\Models\PollOption;
+use App\Models\Vote;
 
 class PollController extends Controller
 {
@@ -39,4 +40,20 @@ class PollController extends Controller
 
         return redirect()->back()->with('success', 'Votação Criada');
     }
+
+    public function vote(Request $request, Poll $poll)
+    {
+        $option = $poll->options()->findOrFail($request->option_id);
+
+        if (Vote::where('user_id', auth()->id())->whereIn('option_id', $poll->options->pluck('id'))->exists()) {
+            return back()->with('error', 'Já votaste nesta votação.');
+        }
+
+        Vote::create([
+            'user_id' => auth()->id(),
+            'option_id' => $option->id,
+        ]);
+
+        return back()->with('success', 'Voto registado com sucesso!');
+    }   
 }

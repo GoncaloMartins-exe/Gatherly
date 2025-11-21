@@ -45,6 +45,36 @@
                     <p class="card-text" style="white-space: pre-wrap;">{{ $event->description }}</p>
                 </div>
             </div>
+            
+            {{-- Polls --}}
+            @if($openPolls->isNotEmpty())
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body p-4">
+                        <h5 class="card-title mb-3">Votações Abertas</h5>
+
+                        @foreach($openPolls as $poll)
+                            <div class="mb-4">
+                                <p class="fw-semibold mb-2">{{ $poll->content }}</p>
+
+                                <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
+                                    @csrf
+                                    @foreach($poll->options as $option)
+                                        <div class="form-check mb-1">
+                                            <input class="form-check-input" type="radio" name="option_id" id="option-{{ $option->id }}" value="{{ $option->id }}" required>
+                                            <label class="form-check-label" for="option-{{ $option->id }}">
+                                                {{ $option->option_text }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+
+                                    <button type="submit" class="btn btn-primary btn-sm mt-2">Votar</button>
+                                </form>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
 
             {{-- Card dos Comentários --}}
             <div class="card shadow-sm border-0">

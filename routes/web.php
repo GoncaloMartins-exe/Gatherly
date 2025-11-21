@@ -124,3 +124,5 @@ Route::controller(EventController::class)->middleware('auth')->group(function() 
 // Aceitar ou Recusar Convites
 Route::post('/invites/{invite}/accept', [InvitationController::class, 'accept'])->name('invites.accept');
 Route::delete('/invites/{invite}/decline', [InvitationController::class, 'decline'])->name('invites.decline');
+
+Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('poll.vote')->middleware('auth');
