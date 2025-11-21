@@ -37,7 +37,6 @@
             @if(Auth::id() === $user->id)
             <a href="{{ route('profile.delete_account') }}" class="btn btn-danger">Eliminar Conta</a>
             @endif
-
         </div>
     </div>
 
@@ -65,7 +64,7 @@
                 <div class="card-body p-4">
                     <h5 class="card-title mb-3">Detalhes</h5>
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item px-0">
+                        <li class="list-group-item bg-transparent border-0 px-0"> 
                             <h6 class="text-muted">Email</h6>
                             <span>{{ $user->email }}</span>
                         </li>

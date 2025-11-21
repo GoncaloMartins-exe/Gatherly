@@ -178,31 +178,74 @@
                     <h5 class="card-title mb-3">Detalhes do Evento</h5>
 
                     <ul class="list-group list-group-flush">
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <strong>Organizador:</strong>
-                            <span>{{ $event->creator->name ?? 'N/A' }}</span>
+                        
+                        {{-- Organizador --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary">
+                                <i class="bi bi-person-circle me-2"></i> 
+                                <span>Organizador</span>
+                            </div>
+                            <span class="fw-bold text-dark">{{ $event->creator->name ?? 'N/A' }}</span>
                         </li>
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <strong>Preço:</strong>
-                            <span>{{ $event->price > 0 ? $event->price . ' €' : 'Gratuito' }}</span>
+
+                        {{-- Preço --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary">
+                                <i class="bi bi-tag me-2"></i>
+                                <span>Preço</span>
+                            </div>
+                            @if($event->price > 0)
+                                <span class="fw-bold text-dark">{{ $event->price }} €</span>
+                            @else
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success px-2">Gratuito</span>
+                            @endif
                         </li>
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <strong>Capacidade:</strong>
-                            <span>{{ $event->capacity }} pessoas</span>
+
+                        {{-- Capacidade --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary">
+                                <i class="bi bi-people me-2"></i>
+                                <span>Capacidade</span>
+                            </div>
+                            <span class="fw-bold text-dark">{{ $event->capacity }} pessoas</span>
                         </li>
-                        <li class="list-group-item d-flex justify-content-between px-0">
-                            <strong>Visibilidade:</strong>
-                            <span class="text-capitalize">{{ $event->visibility }}</span>
+
+                        {{-- Visibilidade --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary">
+                                @if($event->visibility === 'public')
+                                    <i class="bi bi-globe me-2"></i>
+                                @else
+                                    <i class="bi bi-lock me-2"></i>
+                                @endif
+                                <span>Visibilidade</span>
+                            </div>
+                            <span class="text-capitalize fw-bold text-dark">{{ $event->visibility }}</span>
                         </li>
                     </ul>
 
                     <hr class="my-3">
 
-                    <h6 class="text-muted">Quando</h6>
-                    <p class="mb-2">{{ $event->start_date->format('d/m/Y, \à\s H:i') }}</p>
+                    <ul class="list-group list-group-flush">
+                        {{-- Quando --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary" style="min-width: 110px;"> {{-- Largura fixa para alinhar --}}
+                                <i class="bi bi-calendar-event me-2"></i>
+                                <span>Quando</span>
+                            </div>
+                            <span class="text-dark">{{ $event->start_date->format('d/m/Y, \à\s H:i') }}</span>
+                        </li>
 
-                    <h6 class="text-muted">Onde</h6>
-                    <p>{{ $event->location }}</p>
+                        {{-- Onde --}}
+                        <li class="list-group-item bg-transparent border-0 d-flex align-items-center px-0 py-3">
+                            <div class="d-flex align-items-center text-secondary" style="min-width: 110px;">
+                                <i class="bi bi-geo-alt me-2"></i>
+                                <span>Onde</span>
+                            </div>
+                            <span class="text-dark">{{ $event->location }}</span>
+                        </li>
+                        
+                    </ul>
 
                     {{-- LÓGICA DOS BOTÕES JOIN/LEAVE/CANCEL --}}
                     <div class="d-grid mt-4">
