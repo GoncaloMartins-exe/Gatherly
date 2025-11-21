@@ -191,7 +191,10 @@ class EventController extends Controller
         // Autorização: Verifica se o user tem permissão para 'update'
         Gate::authorize('update', $event);
 
-        return view('pages.edit_event', compact('event'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('pages.edit_event', compact('event', 'categories'));
+
     }
 
     public function update(Request $request, $id): RedirectResponse
@@ -211,10 +214,14 @@ class EventController extends Controller
             'visibility' => 'required|in:public,private',
             'capacity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
+            'categories' => 'required|array|min:1', 
+            'categories.*' => 'exists:category,id',
         ]);
 
         // Atualizar
         $event->update($validated);
+
+        $event->categories()->sync($validated['categories']);
 
         return redirect()->route('events.show', $event->id)
                          ->with('success', 'Evento atualizado com sucesso!');
