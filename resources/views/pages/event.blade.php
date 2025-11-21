@@ -46,7 +46,11 @@
                     <h5 class="card-title mb-4">Comentários</h5>
 
                     @auth
-                        @can('create', [App\Models\Comment::class, $event])
+                        @php
+                            $canComment = Auth::id() === $event->user_id || Auth::user()->can('create', [App\Models\Comment::class, $event]);
+                        @endphp
+
+                        @if($canComment)
                             <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST">
                                 @csrf
                                 <div class="d-flex align-items-start">
@@ -65,7 +69,7 @@
                                 <i class="bi bi-info-circle me-1"></i>
                                 Apenas participantes confirmados podem comentar. Junta-te ao evento!
                             </div>
-                        @endcan
+                        @endif
                     @else
                         <div class="alert alert-light border text-center">
                             <a href="{{ route('login') }}" class="fw-bold">Inicie sessão</a> para participar na conversa.
