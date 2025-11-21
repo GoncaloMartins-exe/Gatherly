@@ -95,7 +95,7 @@
 
         {{-- Reports Tab --}}
         <div class="tab-pane fade" id="reportsTab" role="tabpanel" aria-labelledby="reports-tab">
-            <p class="text-muted mb-3">Lista de reports será implementada aqui.</p>
+            <p class="text-muted mb-3">Lista de reports registados no sistema.</p>
 
             <div class="card shadow-sm">
                 <div class="card-body p-0">
@@ -103,8 +103,10 @@
                         <thead class="table-light">
                             <tr>
                                 <th>ID</th>
+                                <th>Evento</th>
                                 <th>Reportado Por</th>
-                                <th>Tipo</th>
+                                <th>Motivo</th>
+                                <th>Status</th>
                                 <th>Data</th>
                                 <th class="text-end">Ações</th>
                             </tr>
@@ -112,7 +114,7 @@
                         <tbody>
                             {{-- VAZIO por enquanto --}}
                             <tr>
-                                <td colspan="5" class="text-center text-muted">Nenhum report disponível por enquanto.</td>
+                                <td colspan="7" class="text-center text-muted">Nenhum report disponível por enquanto.</td>
                             </tr>
                         </tbody>
                     </table>
