@@ -36,3 +36,8 @@ a:hover {
     background-color: var(--bs-light) !important; 
     border-bottom: 1px solid #e0e0e0;
 }
+
+.remove-btn:hover {
+    color: #dc3545 !important; 
+    transform: scale(1.2);
+}

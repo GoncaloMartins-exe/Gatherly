@@ -11,8 +11,8 @@
     {{-- ADICIONAR BOOTSTRAP --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     @stack('styles')
 
@@ -41,7 +41,7 @@
                 <form class="d-flex mx-auto position-relative my-2 my-lg-0" style="width: 100%; max-width: 400px;" onsubmit="return false;">
                     <div class="input-group">
                         <span class="input-group-text bg-white border-end-0">
-                            <i class="bi bi-search"></i> 🔍
+                            <i class="bi bi-search"></i>
                         </span>
                         <input 
                             class="form-control border-start-0 ps-0" 
