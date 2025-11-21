@@ -30,9 +30,14 @@
             <h2>{{ $user->name }}</h2>
             <p class="text-muted">Membro desde {{ $user->created_at->format('d/m/Y') }}</p>
             
-            <a href="{{ route('profile.edit') }}" class="btn btn-outline-primary">Editar Perfil</a>
+            @if(Auth::id() === $user->id)
+                <a href="{{ route('profile.edit') }}" class="btn btn-primary">Editar Perfil</a>
+            @endif
 
+            @if(Auth::id() === $user->id)
             <a href="{{ route('profile.delete_account') }}" class="btn btn-danger">Eliminar Conta</a>
+            @endif
+
         </div>
     </div>
 

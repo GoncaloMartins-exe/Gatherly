@@ -124,3 +124,5 @@ Route::delete('/invites/{invite}/decline', [InvitationController::class, 'declin
 
 Route::get('/events/{id}', [EventController::class, 'show'])->name('events.show');
 Route::get('/events', [EventController::class, 'index'])->name('events.index');
+
+Route::get('/users/{id}', [ProfileController::class, 'showPublic'])->name('users.show');

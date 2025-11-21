@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use App\Models\User;
 
 class ProfileController extends Controller
 {
@@ -103,5 +104,23 @@ class ProfileController extends Controller
         $request->session()->regenerateToken();
 
         return redirect('/')->with('success', 'A tua conta foi eliminada com sucesso.');
+    }
+
+    /**
+     * Mostra o perfil de QUALQUER utilizador
+     */
+    public function showPublic($id): View
+    {
+        // 1. Tenta encontrar o utilizador pelo ID
+        $user = User::findOrFail($id);
+
+        if (Auth::check() && Auth::id() == $user->id) {
+            return redirect()->route('profile.show');
+        }
+
+        // 2. Reutiliza a mesma View 
+        return view('pages.profile', [
+            'user' => $user
+        ]);
     }
 }
