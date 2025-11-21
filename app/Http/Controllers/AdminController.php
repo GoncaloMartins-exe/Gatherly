@@ -30,13 +30,13 @@ class AdminController extends Controller
         } else {
             $users->orderBy('id', 'asc');
         }
-
-        $users = $users->paginate(10);
+        // Define a chave de paginação específica
+        $users = $users->paginate(10, ['*'], 'users_page');
 
         // Reports
         $reports = Report::with(['event', 'reporter'])
-            ->orderByDesc('created_at')
-            ->paginate(10);
+                        ->orderByDesc('created_at')
+                        ->paginate(10, ['*'], 'reports_page');
 
         return view('pages.admin.users', compact('users', 'query', 'reports'));
     }
