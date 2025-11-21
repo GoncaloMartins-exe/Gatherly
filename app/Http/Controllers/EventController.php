@@ -262,31 +262,30 @@ class EventController extends Controller
     /**
      * Aceitar a candidatura de um utilizador.
      */
-    public function acceptRequest($eventId, $userId): RedirectResponse
+    public function acceptRequest(Request $request, $eventId, $userId)
     {
         $event = Event::findOrFail($eventId);
-        
-        // 1. Autorização
         Gate::authorize('manage', $event);
 
-        // 2. Atualizar o status
         $event->attendees()->updateExistingPivot($userId, ['status' => 'confirmed']);
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Aceite']);
+        }
 
         return back()->with('success', 'Participante aceite no evento!');
     }
 
-    /**
-     * Rejeitar a candidatura de um utilizador.
-     */
-    public function rejectRequest($eventId, $userId): RedirectResponse
+    public function rejectRequest(Request $request, $eventId, $userId)
     {
         $event = Event::findOrFail($eventId);
-        
-        // 1. Autorização
         Gate::authorize('manage', $event);
 
-        // 2. Remover da tabela
         $event->attendees()->detach($userId);
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Rejeitado']);
+        }
 
         return back()->with('success', 'Candidatura rejeitada.');
     }

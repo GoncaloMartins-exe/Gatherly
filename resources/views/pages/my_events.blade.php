@@ -97,7 +97,9 @@
                                             {{-- Botões de Ação --}}
                                             <div class="d-flex gap-1">
                                                 {{-- ACEITAR --}}
-                                                <form action="{{ route('events.attendee.accept', ['event' => $event->id, 'user' => $user->id]) }}" method="POST">
+                                                <form action="{{ route('events.attendee.accept', ['event' => $event->id, 'user' => $user->id]) }}" 
+                                                      method="POST" 
+                                                      class="manage-request-form"> 
                                                     @csrf @method('PATCH')
                                                     <button type="submit" class="btn btn-sm btn-success py-0 px-2" title="Aceitar" style="line-height: 1.8;">
                                                         <i class="bi bi-check-lg"></i>
@@ -105,7 +107,9 @@
                                                 </form>
 
                                                 {{-- REJEITAR --}}
-                                                <form action="{{ route('events.attendee.reject', ['event' => $event->id, 'user' => $user->id]) }}" method="POST">
+                                                <form action="{{ route('events.attendee.reject', ['event' => $event->id, 'user' => $user->id]) }}" 
+                                                      method="POST"
+                                                      class="manage-request-form"> 
                                                     @csrf @method('DELETE')
                                                     <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2" title="Rejeitar" style="line-height: 1.8;">
                                                         <i class="bi bi-x-lg"></i>
@@ -134,3 +138,7 @@
         
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/my_events.js') }}"></script>
+@endpush
