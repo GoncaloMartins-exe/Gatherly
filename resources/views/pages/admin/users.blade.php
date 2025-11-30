@@ -125,7 +125,23 @@
                                 <th>Evento</th>
                                 <th>Reportado Por</th>
                                 <th>Motivo</th>
-                                <th>Status</th>
+                                <th>
+                                    <div class="dropdown">
+                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" 
+                                                type="button" 
+                                                data-bs-toggle="dropdown" 
+                                                aria-expanded="false">
+                                            Status <i class="bi ms-1"></i>
+                                        </button>
+                                        <ul class="dropdown-menu shadow">
+                                            <li><a class="dropdown-item" href="#" onclick="filterByStatus('all', this)">Todos</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByStatus('pending', this)">Pendente</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByStatus('action_taken', this)">Ação Tomada</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByStatus('rejected', this)">Rejeitado</a></li>
+                                        </ul>
+                                    </div>
+                                </th>
                                 <th>Data</th>
                                 <th class="text-end">Ações</th>
                             </tr>
@@ -154,7 +170,7 @@
                             @endphp
 
                             @forelse($reports as $report)
-                                <tr class="report-row" data-type="{{ $report->event ? 'event' : ($report->comment ? 'comment' : 'unknown') }}">
+                                <tr class="report-row" data-type="{{ $report->event ? 'event' : ($report->comment ? 'comment' : 'unknown') }}" data-status="{{ $report->status }}">
                                     <td>{{ $report->id }}</td>
                                     <td>
                                         @if($report->event)

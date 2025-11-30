@@ -104,26 +104,42 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
+
+let currentTypeFilter = 'all';
+let currentStatusFilter = 'all';
+
+function applyFilters() {
+    const rows = document.querySelectorAll('.report-row');
+
+    rows.forEach(row => {
+        const rowType = row.getAttribute('data-type');
+        const rowStatus = row.getAttribute('data-status');
+
+        const typeMatch = (currentTypeFilter === 'all') || (rowType === currentTypeFilter);
+
+        const statusMatch = (currentStatusFilter === 'all') || (rowStatus === currentStatusFilter);
+
+        if (typeMatch && statusMatch) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+}
+
 window.filterReports = function(type, btn) {
     document.querySelectorAll('.filter-btn').forEach(b => {
         b.classList.remove('btn-primary');
         b.classList.add('btn-outline-primary');
     });
-
     btn.classList.remove('btn-outline-primary');
     btn.classList.add('btn-primary');
 
-    const rows = document.querySelectorAll('.report-row');
+    currentTypeFilter = type;
+    applyFilters();
+};
 
-    rows.forEach(row => {
-        if (type === 'all') {
-            row.style.display = '';
-        } else {
-            if (row.getAttribute('data-type') === type) {
-                row.style.display = '';
-            } else {
-                row.style.display = 'none';
-            }
-        }
-    });
+window.filterByStatus = function(status, item) {    
+    currentStatusFilter = status;
+    applyFilters();
 };
