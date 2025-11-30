@@ -142,15 +142,23 @@
                                     default => 'bg-light text-dark',
                                 };
                             }
+
+                            function translateStatus($status) {
+                                return match($status) {
+                                    'pending' => 'Pendente',
+                                    'action_taken' => 'Ação Tomada',
+                                    'rejected' => 'Rejeitado',
+                                    default => $status,
+                                };
+                            }
                             @endphp
+
                             @forelse($reports as $report)
-                                <tr>
+                                <tr class="report-row" data-type="{{ $report->event ? 'event' : ($report->comment ? 'comment' : 'unknown') }}">
                                     <td>{{ $report->id }}</td>
                                     <td>
                                         @if($report->event)
-                                            <a href="{{ route('events.show', $report->event->id) }}"
-                                            target="_blank"
-                                            class="text-primary text-decoration-underline">
+                                            <a href="{{ route('events.show', $report->event->id) }}" target="_blank" class="text-primary text-decoration-underline">
                                                 {{ $report->event->title }}
                                             </a>
                                         @else
@@ -163,7 +171,9 @@
                                             {{ ucfirst($report->reason) }}
                                         </span>
                                     </td>
-                                    <td>{{$report->status}}</td>
+                                    
+                                    <td>{{ translateStatus($report->status) }}</td>
+                                    
                                     <td>{{ $report->created_at->format('d/m/Y H:i') }}</td>
                                     <td class="text-end">
                                         <button 
@@ -222,9 +232,9 @@
                     <strong>Status:</strong>
                     <div class="d-flex gap-2 mt-1">
                         <select id="modalReportStatusSelect" class="form-select form-select-sm w-auto">
-                            <option value="pending">Pending</option>
-                            <option value="action_taken">Action Taken</option>
-                            <option value="rejected">Rejected</option>
+                            <option value="pending">Pendente</option>
+                            <option value="action_taken">Ação Tomada</option>
+                            <option value="rejected">Rejeitado</option>
                         </select>
                         <button id="updateReportStatusBtn" class="btn btn-sm btn-primary">Confirmar</button>
                     </div>

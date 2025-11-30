@@ -21,6 +21,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const updateBtn = document.getElementById('updateReportStatusBtn');
     const modalEl = document.getElementById('reportModal');
     
+    const statusTranslations = {
+        'pending': 'Pendente',
+        'action_taken': 'Ação Tomada',
+        'rejected': 'Rejeitado'
+    };
+
     if (modalEl) {
         const bsModal = new bootstrap.Modal(modalEl);
 
@@ -77,7 +83,8 @@ document.addEventListener('DOMContentLoaded', function () {
             .then(data => {
                 if (data.success) {
                     const row = document.querySelector(`.verReportBtn[data-id="${reportId}"]`).closest('tr');
-                    const displayStatus = newStatus === 'action_taken' ? 'Action Taken' : newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
+                    
+                    const displayStatus = statusTranslations[newStatus] || newStatus;
 
                     row.children[4].textContent = displayStatus;
 
