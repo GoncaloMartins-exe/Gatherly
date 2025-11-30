@@ -100,27 +100,19 @@
 
         {{-- Reports Tab --}}
         <div class="tab-pane fade" id="reportsTab" role="tabpanel" aria-labelledby="reports-tab">
-            
-            {{-- Filtros de Reports --}}
+
+            {{-- Filtros de Reports (Botões) --}}
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div class="btn-group" role="group" aria-label="Filtro de Reports">
-                    {{-- Botão Todos --}}
-                    <a href="{{ request()->fullUrlWithQuery(['report_type' => null, 'reports_page' => 1]) }}" 
-                       class="btn {{ !request('report_type') ? 'btn-primary' : 'btn-outline-primary' }}">
+                    <button type="button" class="btn btn-primary filter-btn" onclick="filterReports('all', this)">
                         <i class="bi bi-grid-fill me-1"></i> Todos
-                    </a>
-
-                    {{-- Botão Eventos --}}
-                    <a href="{{ request()->fullUrlWithQuery(['report_type' => 'event', 'reports_page' => 1]) }}" 
-                       class="btn {{ request('report_type') == 'event' ? 'btn-primary' : 'btn-outline-primary' }}">
+                    </button>
+                    <button type="button" class="btn btn-outline-primary filter-btn" onclick="filterReports('event', this)">
                         <i class="bi bi-calendar-event me-1"></i> Eventos
-                    </a>
-
-                    {{-- Botão Comentários --}}
-                    <a href="{{ request()->fullUrlWithQuery(['report_type' => 'comment', 'reports_page' => 1]) }}" 
-                       class="btn {{ request('report_type') == 'comment' ? 'btn-primary' : 'btn-outline-primary' }}">
+                    </button>
+                    <button type="button" class="btn btn-outline-primary filter-btn" onclick="filterReports('comment', this)">
                         <i class="bi bi-chat-dots me-1"></i> Comentários
-                    </a>
+                    </button>
                 </div>
             </div>
 
@@ -248,83 +240,6 @@
     </div>
 </div>
 
+<script src="{{ asset('js/admin/reports.js') }}"></script>
+
 @endsection
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const statusSelect = document.getElementById('modalReportStatusSelect');
-    const updateBtn = document.getElementById('updateReportStatusBtn');
-    const modalEl = document.getElementById('reportModal');
-    const bsModal = new bootstrap.Modal(modalEl);
-
-    document.querySelectorAll('.verReportBtn').forEach(btn => {
-        btn.addEventListener('click', function () {
-            const reportId = this.dataset.id;
-
-            document.getElementById('modalReportId').textContent = reportId;
-
-            const modalEvent = document.getElementById('modalReportEvent');
-            modalEvent.textContent = this.dataset.event;
-            modalEvent.href = this.dataset.eventlink || "#";
-            modalEvent.classList.toggle('text-muted', !this.dataset.eventlink);
-
-            document.getElementById('modalReportReporter').textContent = this.dataset.reporter;
-
-            const reason = this.dataset.reason.toLowerCase();
-            const modalReason = document.getElementById('modalReportReason');
-            modalReason.textContent = reason.charAt(0).toUpperCase() + reason.slice(1);
-            modalReason.className = "badge " + ({
-                fraud: "bg-warning text-dark",
-                spam: "bg-info text-dark",
-                inappropriate: "bg-danger text-white",
-                misleading: "bg-secondary text-white",
-                other: "bg-primary text-white"
-            }[reason] || "bg-light text-dark");
-
-            document.getElementById('modalReportDetails').textContent = this.dataset.details || '—';
-
-            statusSelect.value = this.dataset.status.toLowerCase();
-            updateBtn.dataset.reportId = reportId;
-
-            document.getElementById('modalReportDate').textContent = this.dataset.date || '—';
-
-            bsModal.show();
-        });
-    });
-
-    updateBtn.addEventListener('click', function () {
-        const reportId = this.dataset.reportId;
-        const newStatus = statusSelect.value;
-
-        fetch(`/admin/reports/${reportId}/status`, {
-            method: 'PATCH',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-            body: JSON.stringify({ status: newStatus })
-        })
-        .then(res => res.json())
-        .then(data => {
-            if (data.success) {
-                const row = document.querySelector(`.verReportBtn[data-id="${reportId}"]`).closest('tr');
-                const displayStatus = newStatus === 'action_taken' ? 'Action Taken' : newStatus.charAt(0).toUpperCase() + newStatus.slice(1);
-
-                row.children[4].textContent = displayStatus;
-
-                const btn = row.querySelector('.verReportBtn');
-                btn.dataset.status = newStatus;
-
-                bsModal.hide();
-            } else {
-                alert(data.message || 'Erro ao atualizar status.');
-            }
-        })
-        .catch(err => {
-            console.error(err);
-            alert('Erro na requisição. Verifica o console para detalhes.');
-        });
-    });
-});
-</script>
