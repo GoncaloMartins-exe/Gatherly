@@ -100,7 +100,29 @@
 
         {{-- Reports Tab --}}
         <div class="tab-pane fade" id="reportsTab" role="tabpanel" aria-labelledby="reports-tab">
-            <p class="text-muted mb-3">Lista de reports registados no sistema.</p>
+            
+            {{-- Filtros de Reports --}}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="btn-group" role="group" aria-label="Filtro de Reports">
+                    {{-- Botão Todos --}}
+                    <a href="{{ request()->fullUrlWithQuery(['report_type' => null, 'reports_page' => 1]) }}" 
+                       class="btn {{ !request('report_type') ? 'btn-primary' : 'btn-outline-primary' }}">
+                        <i class="bi bi-grid-fill me-1"></i> Todos
+                    </a>
+
+                    {{-- Botão Eventos --}}
+                    <a href="{{ request()->fullUrlWithQuery(['report_type' => 'event', 'reports_page' => 1]) }}" 
+                       class="btn {{ request('report_type') == 'event' ? 'btn-primary' : 'btn-outline-primary' }}">
+                        <i class="bi bi-calendar-event me-1"></i> Eventos
+                    </a>
+
+                    {{-- Botão Comentários --}}
+                    <a href="{{ request()->fullUrlWithQuery(['report_type' => 'comment', 'reports_page' => 1]) }}" 
+                       class="btn {{ request('report_type') == 'comment' ? 'btn-primary' : 'btn-outline-primary' }}">
+                        <i class="bi bi-chat-dots me-1"></i> Comentários
+                    </a>
+                </div>
+            </div>
 
             <div class="card shadow-sm">
                 <div class="card-body p-0">
