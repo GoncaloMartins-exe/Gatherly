@@ -153,7 +153,6 @@
             <div class="row g-4">
                 @forelse($events as $event)
                      <div class="col-12 col-md-6 col-lg-4 d-flex flex-column">
-                        {{-- O teu componente de cartão já é bonito, mantemos --}}
                         <x-event_card :event="$event" />
                     </div>
                 @empty
