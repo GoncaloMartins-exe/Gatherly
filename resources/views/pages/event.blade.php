@@ -50,317 +50,327 @@
                 $user = Auth::user();
                 $canDeletePoll = $user && ($user->id === $event->creator_id || $user->roles->contains('name', 'admin'));
             @endphp
-            
-            {{-- Votações --}}
-            @if($openPolls->isNotEmpty())
-                <div class="card shadow-sm border-0 mb-4">
-                    <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="card-title mb-0">Votações Abertas</h5>
-                        </div>
 
-                        <hr class="my-4">
+            {{-- Secção de Votações --}}
+            @if($event->polls->isNotEmpty())
+                <div class="card border-0 shadow-sm rounded-4 mb-5 overflow-hidden">
+                    <div class="card-header bg-white p-4 border-bottom">
+                        <h4 class="mb-0 fw-bold d-flex align-items-center gap-2">
+                            <i class="bi bi-bar-chart-line"></i> Votações
+                        </h4>
+                    </div>
 
-                        @foreach($openPolls as $poll)
-                            <div class="mb-4 p-3 border rounded bg-light bg-opacity-25">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <p class="fw-semibold mb-0">{{ $poll->content }}</p>
+                    <div class="card-body p-0">
+                        @foreach($event->polls->sortByDesc('is_open') as $poll)
+                            @php
+                                // Apenas lógica de dados
+                                $userVoted = $poll->hasUserVoted(Auth::user());
+                                $totalVotes = $poll->votes->count();
+                            @endphp
 
-                                    <div class="d-flex align-items-center gap-2">
-                                        @if($canDeletePoll)
-                                            {{-- Fechar Votação --}}
-                                            @if($poll->is_open)
-                                                <form action="{{ route('poll.close', $poll->id) }}" method="POST" onsubmit="return confirm('Tens a certeza que queres fechar esta votação?');">
-                                                    @csrf
-                                                    @method('PATCH')
-                                                    <button type="submit" class="btn btn-sm btn-outline-secondary">
-                                                        <i class="bi bi-lock-fill"></i> Fechar
-                                                    </button>
-                                                </form>
-                                            @endif
-                                            
-                                            <form action="{{ route('poll.destroy', $poll->id) }}" method="POST" onsubmit="return confirm('Tens a certeza que queres eliminar esta votação?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
+                            <div class="p-4 border-bottom {{ !$poll->is_open ? 'bg-light' : '' }}">
+
+                                {{-- Cabeçalho da Votação --}}
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <h5 class="fw-bold mb-1 {{ !$poll->is_open ? 'text-muted' : '' }}">
+                                            {{ $poll->content }}
+                                        </h5>
+                                        @if(!$poll->is_open)
+                                            <span class="badge bg-secondary rounded-pill">Encerrada</span>
+                                        @else
+                                            <span class="badge bg-success rounded-pill">Aberta</span>
                                         @endif
+                                        <small class="text-muted ms-2">{{ $totalVotes }} votos</small>
                                     </div>
-                                </div>
-                                
-                                <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
-                                    @csrf
-                                    @foreach($poll->options as $option)
-                                        <div class="form-check mb-1">
-                                            <input class="form-check-input" type="radio" name="option_id" id="option-{{ $option->id }}" value="{{ $option->id }}" required>
-                                            <label class="form-check-label" for="option-{{ $option->id }}">
-                                                {{ $option->option_text }}
-                                            </label>
-                                        </div>
-                                    @endforeach
-                                    
-                                    <div class="d-flex justify-content-between align-items-center mb-2">
-                                        <button type="submit" class="btn btn-primary btn-sm mt-2">Votar</button>
-                                        
-                                        @if($canDeletePoll)
-                                            <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#pollStatsModal-{{ $poll->id }}">
-                                                <i class="bi bi-bar-chart"></i> Estatísticas
+
+                                    {{-- Ações de Gestão  --}}
+                                    @if(Auth::check() && (Auth::user()->can('view', $poll) || Auth::user()->can('update', $poll) || Auth::user()->can('delete', $poll)))
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-light rounded-circle" type="button" data-bs-toggle="dropdown">
+                                                <i class="bi bi-three-dots-vertical"></i>
                                             </button>
-                                        @endif
-                                    </div>
-                                </form>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
 
-                                {{-- Pop up estatisticas da votação --}}
-                                <div class="modal fade" id="pollStatsModal-{{ $poll->id }}" tabindex="-1" aria-labelledby="pollStatsModalLabel-{{ $poll->id }}" aria-hidden="true">
+                                                {{-- Ver Estatísticas --}}
+                                                @can('view', $poll)
+                                                    <li>
+                                                        <button class="dropdown-item" data-bs-toggle="modal"
+                                                            data-bs-target="#pollStatsModal-{{ $poll->id }}">
+                                                            <i class="bi bi-eye me-2"></i> Ver Detalhes
+                                                        </button>
+                                                    </li>
+                                                @endcan
+
+                                                {{-- Fechar Votação --}}
+                                                @if($poll->is_open)
+                                                    @can('update', $poll)
+                                                        <li>
+                                                            <form action="{{ route('poll.close', $poll->id) }}" method="POST">
+                                                                @csrf @method('PATCH')
+                                                                <button type="submit" class="dropdown-item text-warning"
+                                                                    onclick="return confirm('Fechar esta votação?')">
+                                                                    <i class="bi bi-lock me-2"></i> Fechar Votação
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                    @endcan
+                                                @endif
+
+                                                <li>
+                                                    <hr class="dropdown-divider">
+                                                </li>
+
+                                                {{-- Eliminar Votação --}}
+                                                @can('delete', $poll)
+                                                    <li>
+                                                        <form action="{{ route('poll.destroy', $poll->id) }}" method="POST">
+                                                            @csrf @method('DELETE')
+                                                            <button type="submit" class="dropdown-item text-danger"
+                                                                onclick="return confirm('Apagar permanentemente?')">
+                                                                <i class="bi bi-trash me-2"></i> Eliminar
+                                                            </button>
+                                                        </form>
+                                                    </li>
+                                                @endcan
+                                            </ul>
+                                        </div>
+                                    @endif
+                                </div>
+
+                                {{-- Corpo da Votação --}}
+                                <div>
+                                    {{-- CENÁRIO 1: Poll Aberta e User ainda não votou --}}
+                                    @if($poll->is_open && !$userVoted && Auth::check() && !Auth::user()->can('view', $poll))
+                                        <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
+                                            @csrf
+                                            <div class="d-flex flex-column gap-2">
+                                                @foreach($poll->options as $option)
+                                                    <div
+                                                        class="form-check custom-poll-option p-2 border rounded-3 bg-white hover-shadow transition-all">
+                                                        <input class="form-check-input ms-1 mt-1" type="radio" name="option_id"
+                                                            id="opt-{{ $option->id }}" value="{{ $option->id }}" required>
+                                                        <label class="form-check-label w-100 ps-2 cursor-pointer"
+                                                            for="opt-{{ $option->id }}">
+                                                            {{ $option->option_text }}
+                                                        </label>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                            <button type="submit" class="btn btn-dark btn-sm mt-3 px-4 rounded-pill">
+                                                Votar
+                                            </button>
+                                        </form>
+
+                                        {{-- CENÁRIO 2: Mostra Resultados (user votou, admin e owner) --}}
+                                    @elseif($userVoted || !$poll->is_open || (Auth::check() && Auth::user()->can('view', $poll)))
+                                        <div class="d-flex flex-column gap-3">
+                                            @foreach($poll->options as $option)
+                                                @php
+                                                    $votesCount = $option->votes->count();
+                                                    $percentage = $totalVotes > 0 ? round(($votesCount / $totalVotes) * 100) : 0;
+                                                    $myVote = Auth::check() && $option->votes->where('user_id', Auth::id())->count() > 0;
+                                                @endphp
+                                                <div>
+                                                    <div class="d-flex justify-content-between small mb-1">
+                                                        <span class="{{ $myVote ? 'fw-bold text-primary' : '' }}">
+                                                            {{ $option->option_text }}
+                                                            @if($myVote) <i class="bi bi-check-circle-fill ms-1"></i> @endif
+                                                        </span>
+                                                        <span>{{ $percentage }}%</span>
+                                                    </div>
+                                                    <div class="progress" style="height: 8px;">
+                                                        <div class="progress-bar {{ $myVote ? 'bg-primary' : 'bg-dark' }}"
+                                                            role="progressbar"
+                                                            style="width: {{ $percentage }}%; opacity: {{ $myVote ? '1' : '0.7' }};">
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                        @if($userVoted)
+                                            <div class="mt-3 text-muted small fst-italic">
+                                                <i class="bi bi-info-circle"></i> Já votaste nesta sondagem.
+                                            </div>
+                                        @endif
+                                    @else
+                                        {{-- Visitante --}}
+                                        <div class="alert alert-light border mb-0 text-center small">
+                                            Faz login para participar nesta votação.
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            {{-- Modal de Estatísticas  --}}
+                            @can('view', $poll)
+                                <div class="modal fade" id="pollStatsModal-{{ $poll->id }}" tabindex="-1" aria-hidden="true">
                                     <div class="modal-dialog modal-dialog-centered">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title" id="pollStatsModalLabel-{{ $poll->id }}">Estatísticas da Votação</h5>
+                                        <div class="modal-content border-0 shadow">
+                                            <div class="modal-header border-0 pb-0">
+                                                <h5 class="modal-title fw-bold">Detalhes da Votação</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                             </div>
                                             <div class="modal-body">
-                                                @php
-                                                    $totalVotes = $poll->options->sum(fn($opt) => $opt->votes->count());
-                                                @endphp
-
-                                                <p><strong>Total de Votos:</strong> {{ $totalVotes }}</p>
-
-                                                @foreach($poll->options as $option)
-                                                    @php
-                                                        $votesCount = $option->votes->count();
-                                                        $percentage = $totalVotes > 0 ? round(($votesCount / $totalVotes) * 100) : 0;
-                                                    @endphp
-
-                                                    <div class="mb-2">
-                                                        <strong>{{ $option->option_text }}</strong>
-                                                        <div class="progress" style="height: 20px;">
-                                                            <div class="progress-bar" role="progressbar" style="width: {{ $percentage }}%;" aria-valuenow="{{ $percentage }}" aria-valuemin="0" aria-valuemax="100">
-                                                                {{ $votesCount }} ({{ $percentage }}%)
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @endforeach
+                                                <p class="text-muted small mb-4">"{{ $poll->content }}"</p>
+                                                <ul class="list-group list-group-flush">
+                                                    @foreach($poll->options as $option)
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                            {{ $option->option_text }}
+                                                            <span class="badge bg-light text-dark rounded-pill border">
+                                                                {{ $option->votes->count() }} votos
+                                                            </span>
+                                                        </li>
+                                                    @endforeach
+                                                </ul>
+                                                <div class="mt-4 pt-3 border-top text-center">
+                                                    <h2 class="fw-bold mb-0">{{ $totalVotes }}</h2>
+                                                    <span class="text-muted small">Total de Votos</span>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            @endcan
+
                         @endforeach
                     </div>
                 </div>
             @endif
 
-            {{-- Votações Encerradas --}}
-            @if($closedPolls->isNotEmpty() && $canDeletePoll)
-                <div class="card shadow-sm border-0 mb-4">
-                    <div class="card-body p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h5 class="card-title mb-0">Votações Encerradas</h5>
-                        </div>
+            {{-- Secção de Comentários --}}
+            <div class="card border-0 shadow-sm rounded-4 mb-5 overflow-hidden">
 
-                        <hr class="my-4">
-
-                        @foreach($closedPolls as $poll)
-                            <div class="mb-4 p-3 border rounded bg-light bg-opacity-25">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <p class="fw-semibold mb-0">{{ $poll->content }}</p>
-
-                                    <div class="d-flex align-items-center gap-2">
-                                        <span class="badge bg-secondary">Encerrada</span>
-
-                                        @if($canDeletePoll)
-                                            <form action="{{ route('poll.destroy', $poll->id) }}" method="POST" 
-                                                onsubmit="return confirm('Tens a certeza que queres eliminar esta votação?');">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                    <i class="bi bi-trash"></i>
-                                                </button>
-                                            </form>
-                                        @endif
-
-                                    </div>
-                                </div>
-
-                                {{-- Vote form is disabled --}}
-                                <form>
-                                    @foreach($poll->options as $option)
-                                        <div class="form-check mb-1">
-                                            <input class="form-check-input" type="radio" disabled>
-                                            <label class="form-check-label">
-                                                {{ $option->option_text }}
-                                            </label>
-                                        </div>
-                                    @endforeach
-                                    
-                                    <div class="d-flex justify-content-end align-items-center mb-2 mt-2">
-                                        <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#pollStatsModal-{{ $poll->id }}">
-                                            <i class="bi bi-bar-chart"></i> Estatísticas
-                                        </button>
-                                    </div>
-                                </form>
-
-                                {{-- Pop up estatisticas da votação --}}
-                                <div class="modal fade" id="pollStatsModal-{{ $poll->id }}" tabindex="-1" aria-labelledby="pollStatsModalLabel-{{ $poll->id }}" aria-hidden="true">
-                                    <div class="modal-dialog modal-dialog-centered">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h5 class="modal-title" id="pollStatsModalLabel-{{ $poll->id }}">Estatísticas da Votação</h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                @php
-                                                    $totalVotes = $poll->options->sum(fn($opt) => $opt->votes->count());
-                                                @endphp
-
-                                                <p><strong>Total de Votos:</strong> {{ $totalVotes }}</p>
-
-                                                @foreach($poll->options as $option)
-                                                    @php
-                                                        $votesCount = $option->votes->count();
-                                                        $percentage = $totalVotes > 0 ? round(($votesCount / $totalVotes) * 100) : 0;
-                                                    @endphp
-
-                                                    <div class="mb-2">
-                                                        <strong>{{ $option->option_text }}</strong>
-                                                        <div class="progress" style="height: 20px;">
-                                                            <div class="progress-bar" role="progressbar" style="width: {{ $percentage }}%;" aria-valuenow="{{ $percentage }}" aria-valuemin="0" aria-valuemax="100">
-                                                                {{ $votesCount }} ({{ $percentage }}%)
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                @endforeach
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </div>
-                        @endforeach
-                    </div>
+                {{-- Cabeçalho--}}
+                <div class="card-header bg-white p-4 border-bottom">
+                    <h4 class="mb-0 fw-bold d-flex align-items-center gap-2">
+                        <i class="bi bi-chat-dots"></i> Comentários
+                    </h4>
                 </div>
-            @endif
 
-
-
-            {{-- Card dos Comentários --}}
-            <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
-                    <h5 class="card-title mb-4">Comentários</h5>
 
+                    {{-- Formulário de Comentário --}}
                     @auth
-                        @php
-                            $canComment = Auth::id() === $event->user_id || Auth::user()->can('create', [App\Models\Comment::class, $event]);
-                        @endphp
-
-                        @if($canComment)
+                        @can('create', [App\Models\Comment::class, $event])
                             <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST">
                                 @csrf
                                 <div class="d-flex align-items-start">
                                     <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40"
-                                        class="rounded-circle me-3" style="object-fit: cover;">
+                                        class="rounded-circle me-3 shadow-sm" style="object-fit: cover;">
                                     <div class="flex-grow-1">
-                                        <textarea id="commentBox" name="content" class="form-control"
-                                            placeholder="Escreve um comentário..." rows="2" required></textarea>
+                                        <textarea id="commentBox" name="content" class="form-control bg-light"
+                                            placeholder="Partilha a tua opinião..." rows="2" required></textarea>
                                         <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2"
                                             style="display: none;">
                                             <button type="button" id="cancelarBtn"
                                                 class="btn btn-sm btn-link text-decoration-none text-secondary">Cancelar</button>
-                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary"
-                                                disabled>Comentar</button>
+                                            <button type="submit" id="comentarBtn" class="btn btn-sm btn-primary rounded-pill px-4"
+                                                disabled>Publicar</button>
                                         </div>
                                     </div>
                                 </div>
                             </form>
                         @else
-                            <div class="alert alert-info py-2 small">
-                                <i class="bi bi-info-circle me-1"></i>
-                                Apenas participantes confirmados podem comentar. Junta-te ao evento!
+                            {{-- Se o user está logado mas não pode comentar --}}
+                            <div class="alert alert-info py-2 small d-flex align-items-center rounded-3">
+                                <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                                <div>Apenas participantes confirmados podem comentar. <strong>Junta-te ao evento!</strong></div>
                             </div>
-                        @endif
+                        @endcan
                     @else
-                        <div class="alert alert-light border text-center">
-                            <a href="{{ route('login') }}" class="fw-bold">Inicie sessão</a> para participar na conversa.
+                        <div class="alert alert-light border text-center rounded-3">
+                            <a href="{{ route('login') }}" class="fw-bold text-primary text-decoration-none">Inicia sessão</a>
+                            para participar na conversa.
                         </div>
                     @endauth
 
-                    <hr class="my-4">
+                    <hr class="my-4 opacity-10">
 
                     {{-- Lista de Comentários --}}
                     <div id="commentsList">
                         @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
                             <div class="d-flex mb-4">
                                 <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=X' }}"
-                                    alt="Foto" width="40" height="40" class="rounded-circle me-3" style="object-fit: cover;">
+                                    alt="Foto" width="40" height="40" class="rounded-circle me-3 shadow-sm"
+                                    style="object-fit: cover;">
 
-                                <div class="flex-grow-1 d-flex align-items-start py-2" id="comment-{{ $comment->id }}">
+                                <div class="flex-grow-1 d-flex align-items-start py-2 group-hover-actions"
+                                    id="comment-{{ $comment->id }}">
 
-                                    {{-- Conteúdo do comentário --}}
+                                    {{-- Conteúdo --}}
                                     <div class="flex-grow-1 me-3">
                                         <div class="d-flex align-items-center gap-2 mb-1">
-                                            <strong>{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
-                                            <small class="text-muted"
-                                                style="font-size: 0.85rem;">{{ $comment->created_at->diffForHumans() }}</small>
+                                            <strong
+                                                class="text-dark">{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
+                                            <small class="text-muted" style="font-size: 0.8rem;">
+                                                {{ $comment->created_at->diffForHumans() }}
+                                            </small>
                                         </div>
 
-                                        {{-- Texto normal / textarea de edição --}}
-                                        <p id="comment-content-{{ $comment->id }}">{{ $comment->content }}</p>
-                                        <form id="edit-form-{{ $comment->id }}" class="d-none" method="POST"
+                                        <p class="mb-1 text-secondary" id="comment-content-{{ $comment->id }}">
+                                            {{ $comment->content }}
+                                        </p>
+
+                                        {{-- Formulário de Edição --}}
+                                        <form id="edit-form-{{ $comment->id }}" class="d-none mt-2" method="POST"
                                             action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
                                             @csrf
                                             @method('PUT')
                                             <textarea name="content"
-                                                class="form-control mb-1">{{ $comment->content }}</textarea>
+                                                class="form-control mb-2">{{ $comment->content }}</textarea>
                                             <div class="d-flex gap-2">
                                                 <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
-                                                <button type="button" class="btn btn-sm btn-secondary"
+                                                <button type="button" class="btn btn-sm btn-light border"
                                                     onclick="cancelEdit({{ $comment->id }})">Cancelar</button>
                                             </div>
                                         </form>
                                     </div>
 
-                                    {{-- Botão de menu --}}
-                                    <div class="flex-shrink-0">
-                                        <button
-                                            class="btn btn-light btn-sm rounded-circle d-flex justify-content-center align-items-center"
-                                            type="button" data-bs-toggle="dropdown"
-                                            style="background: transparent; border: none; width: 32px; height: 32px; transition: border 0.2s;"
-                                            onmouseover="this.style.border='1px solid #d3d3d3';"
-                                            onmouseout="this.style.border='none';">
-                                            ☰
-                                        </button>
-                                        @auth
-                                            <ul class="dropdown-menu dropdown-menu-end">
-                                                @if(Auth::id() === $comment->user_id)
-                                                    <li><a class="dropdown-item" href="#"
-                                                            onclick="editComment({{ $comment->id }}); return false;">Editar</a></li>
-                                                @endif
+                                    {{-- Menu de Ações --}}
+                                    @if(Auth::check() && (Auth::user()->can('update', $comment) || Auth::user()->can('delete', $comment)))
+                                        <div class="dropdown">
+                                            <button class="btn btn-sm btn-light rounded-circle text-muted" type="button"
+                                                data-bs-toggle="dropdown">
+                                                <i class="bi bi-three-dots-vertical"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow border-0">
 
-                                                @if(Auth::id() === $comment->user_id || Auth::user()->roles->contains('id', 2) || Auth::id() === $event->creator_id)
+                                                @can('update', $comment)
+                                                    <li>
+                                                        <a class="dropdown-item" href="#"
+                                                            onclick="editComment({{ $comment->id }}); return false;">
+                                                            <i class="bi bi-pencil me-2"></i> Editar
+                                                        </a>
+                                                    </li>
+                                                @endcan
+
+                                                @can('delete', $comment)
                                                     <li>
                                                         <form
                                                             action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}"
-                                                            method="POST" class="d-inline">
+                                                            method="POST">
                                                             @csrf
                                                             @method('DELETE')
                                                             <button type="submit" class="dropdown-item text-danger"
-                                                                onclick="return confirm('Tens a certeza que queres remover este comentário?');">
-                                                                Remover
+                                                                onclick="return confirm('Apagar este comentário?')">
+                                                                <i class="bi bi-trash me-2"></i> Remover
                                                             </button>
                                                         </form>
                                                     </li>
-                                                @endif
-                                                <li><a class="dropdown-item" href="#">Reportar</a></li>
+                                                @endcan
                                             </ul>
-                                        @endauth
-                                    </div>
+                                        </div>
+                                    @endif
+
                                 </div>
                             </div>
-
                         @empty
-                            <p class="text-muted text-center py-3">Ainda não há comentários. Sê o primeiro!</p>
+                            <div class="text-center py-5 text-muted">
+                                <i class="bi bi-chat-square-dots fs-1 mb-3 d-block opacity-25"></i>
+                                <p class="mb-0">Ainda não há comentários.</p>
+                                <small>Sê o primeiro a partilhar a tua opinião!</small>
+                            </div>
                         @endforelse
                     </div>
                 </div>
@@ -377,18 +387,20 @@
                     <h5 class="card-title mb-3">Detalhes do Evento</h5>
 
                     <ul class="list-group list-group-flush">
-                        
+
                         {{-- Organizador --}}
-                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                        <li
+                            class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
                             <div class="d-flex align-items-center text-secondary">
-                                <i class="bi bi-person-circle me-2"></i> 
+                                <i class="bi bi-person-circle me-2"></i>
                                 <span>Organizador</span>
                             </div>
                             <span class="fw-bold text-dark">{{ $event->creator->name ?? 'N/A' }}</span>
                         </li>
 
                         {{-- Preço --}}
-                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                        <li
+                            class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
                             <div class="d-flex align-items-center text-secondary">
                                 <i class="bi bi-tag me-2"></i>
                                 <span>Preço</span>
@@ -396,12 +408,14 @@
                             @if($event->price > 0)
                                 <span class="fw-bold text-dark">{{ $event->price }} €</span>
                             @else
-                                <span class="badge bg-success bg-opacity-10 text-success border border-success px-2">Gratuito</span>
+                                <span
+                                    class="badge bg-success bg-opacity-10 text-success border border-success px-2">Gratuito</span>
                             @endif
                         </li>
 
                         {{-- Capacidade --}}
-                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                        <li
+                            class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
                             <div class="d-flex align-items-center text-secondary">
                                 <i class="bi bi-people me-2"></i>
                                 <span>Capacidade</span>
@@ -410,7 +424,8 @@
                         </li>
 
                         {{-- Visibilidade --}}
-                        <li class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
+                        <li
+                            class="list-group-item bg-transparent border-0 d-flex justify-content-between align-items-center px-0 py-3">
                             <div class="d-flex align-items-center text-secondary">
                                 @if($event->visibility === 'public')
                                     <i class="bi bi-globe me-2"></i>
@@ -428,7 +443,8 @@
                     <ul class="list-group list-group-flush">
                         {{-- Quando --}}
                         <li class="list-group-item bg-transparent border-0 d-flex align-items-center px-0 py-3">
-                            <div class="d-flex align-items-center text-secondary" style="min-width: 110px;"> {{-- Largura fixa para alinhar --}}
+                            <div class="d-flex align-items-center text-secondary" style="min-width: 110px;"> {{-- Largura
+                                fixa para alinhar --}}
                                 <i class="bi bi-calendar-event me-2"></i>
                                 <span>Quando</span>
                             </div>
@@ -443,7 +459,7 @@
                             </div>
                             <span class="text-dark">{{ $event->location }}</span>
                         </li>
-                        
+
                     </ul>
 
                     {{-- LÓGICA DOS BOTÕES JOIN/LEAVE/CANCEL --}}

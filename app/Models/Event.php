@@ -62,6 +62,17 @@ class Event extends Model
     }
 
     /**
+     * Verifica se o utilizador passado é o dono deste evento.
+     */
+    public function isOwner($user)
+    {
+        if (!$user) {
+            return false;
+        }
+        return $this->creator_id === $user->id;
+    }
+
+    /**
      * Obtém todos os comentários pertencentes a este evento.
      */
     public function comments(): HasMany

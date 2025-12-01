@@ -182,4 +182,9 @@ class User extends Authenticatable
         }
         return asset('storage/' . $this->profile_picture);
     }
+
+    public function isAdmin()
+    {
+        return $this->roles->contains('id', 2); 
+    }
 }

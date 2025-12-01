@@ -4,66 +4,48 @@ namespace App\Policies;
 
 use App\Models\Poll;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class PollPolicy
 {
     /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can view the model.
+     * Quem pode ver os detalhes/estatísticas da Poll?
+     * Admin e Dono do Evento
      */
     public function view(User $user, Poll $poll): bool
     {
-        return false;
+        return $user->isAdmin() || $poll->event->isOwner($user);
     }
 
     /**
-     * Determine whether the user can create models.
+     * Quem pode criar polls?
      */
     public function create(User $user): bool
     {
-        return false;
+        return true; 
     }
 
     /**
-     * Determine whether the user can update the model.
+     * Quem pode editar/fechar a poll?
+     * Admin e Dono do Evento
      */
     public function update(User $user, Poll $poll): bool
     {
-        return false;
+        return $user->isAdmin() || $poll->event->isOwner($user);
     }
 
     /**
-     * Determine whether the user can delete the model.
+     * Quem pode apagar a poll?
+     * Admin e Dono do Evento
      */
     public function delete(User $user, Poll $poll): bool
     {
-        return false;
+        return $user->isAdmin() || $poll->event->isOwner($user);
     }
 
     /**
-     * Determine whether the user can restore the model.
+     * Quem pode votar?
+     * Apenas participantes confirmados
      */
-    public function restore(User $user, Poll $poll): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, Poll $poll): bool
-    {
-        return false;
-    }
-
     public function vote(User $user, Poll $poll): bool
     {
         return $poll->event->attendees()
