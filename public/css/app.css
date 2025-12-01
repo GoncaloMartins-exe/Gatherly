@@ -1,6 +1,6 @@
 /*
 |--------------------------------------------------------------------------
-| TEMA GATHERLY: MODERN GRAYSCALE
+| TEMA GATHERLY
 |--------------------------------------------------------------------------
 */
 
@@ -207,4 +207,46 @@ a:hover {
 .poll-radio-input:checked+.poll-option-label .poll-check-icon {
     opacity: 1;
     transform: scale(1);
+}
+
+/* Pequeno ajuste para a label dos radios */
+.ls-1 {
+    letter-spacing: 1px;
+}
+
+.hover-bg-light:hover {
+    background-color: #f8f9fa;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #8c8c8c;
+    box-shadow: 0 0 0 0.25rem rgba(60, 60, 60, 0.1);
+}
+
+/* 2. Radio Buttons e Checkboxes  */
+.form-check-input:checked {
+    background-color: #212529;
+    border-color: #212529;
+}
+
+/* 3. Radio Buttons e Checkboxes  */
+.form-check-input:focus {
+    border-color: #212529;
+    box-shadow: 0 0 0 0.25rem rgba(60, 60, 60, 0.1);
+}
+
+/* 4. Selects  */
+.form-select {
+    cursor: pointer;
+}
+
+/* Ajuste visual para os filtros personalizados */
+.hover-bg-light:hover {
+    background-color: #e9ecef !important;
+    transition: background-color 0.2s ease;
 }

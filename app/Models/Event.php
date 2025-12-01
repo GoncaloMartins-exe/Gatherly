@@ -147,4 +147,20 @@ class Event extends Model
     {
         return $this->hasMany(Report::class, 'event_id');
     }
+
+    public function scopeSearch($query, $term)
+    {
+        if (!$term) {
+            return $query;
+        }
+
+        $searchQuery = "plainto_tsquery('english', ?)";
+
+        $vector = "setweight(to_tsvector('english', coalesce(title, '')), 'A') || 
+                   setweight(to_tsvector('english', coalesce(description, '')), 'B')";
+
+        return $query->selectRaw("*, ts_rank($vector, $searchQuery) as rank", [$term])
+                     ->whereRaw("$vector @@ $searchQuery", [$term])
+                     ->orderBy('rank', 'desc');
+    }
 }

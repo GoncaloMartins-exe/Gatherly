@@ -24,8 +24,7 @@ use App\Http\Controllers\InvitationController;
 
 // --- PÁGINA PRINCIPAL E PESQUISA ---
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/api/search', [SearchController::class, 'search'])->name('api.search');
-
+Route::get('/search', [EventController::class, 'searchApi'])->name('api.search');
 
 // --- AUTENTICAÇÃO ---
 Route::middleware('guest')->group(function () {

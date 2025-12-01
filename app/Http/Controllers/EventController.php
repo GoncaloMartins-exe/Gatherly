@@ -56,7 +56,7 @@ class EventController extends Controller
     /**
      * Guarda um novo evento na base de dados.
      */
-    public function store(Request $request): RedirectResponse
+   public function store(Request $request): RedirectResponse
     {
         Gate::authorize('create', Event::class);
 
@@ -90,6 +90,12 @@ class EventController extends Controller
         // 2. Associar Categorias
         $event->categories()->attach($validated['categories']);
 
+        // 3. Adicionar o owner como participante automaticamente
+        $event->attendees()->attach(Auth::id(), [
+            'status' => 'confirmed',
+            'joined_at' => now(),
+        ]);
+
         return redirect()->route('events.show', ['id' => $event->id])
                          ->with('success', 'Evento criado com sucesso!');
     }
@@ -110,25 +116,73 @@ class EventController extends Controller
 
         // 3. Convites pendentes
         $invitedEvents = Invitation::where('receiver_id', Auth::id())->where('status', 'pending')
-                                                                     ->with('event')   // so event info is available
+                                                                     ->with('event')  
                                                                      ->get();
 
         return view('pages.my_events', ['createdEvents' => $createdEvents, 'attendedEvents' => $attendedEvents, 'invitedEvents'  => $invitedEvents]);
     }
 
     /**
-     * Lista todos os eventos públicos
+     * Lista os eventos 
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $events = Event::where('visibility', 'public')
-                     ->whereIn('status', ['scheduled', 'ongoing'])
-                     ->orderBy('start_date', 'asc')
-                     ->paginate(9);
+        // Inputs
+        $searchQuery = $request->input('query');
+        $categoryFilter = $request->input('category');
+        $priceFilter = $request->input('price');
+        $minPrice = $request->input('min_price');
+        $maxPrice = $request->input('max_price');
+        $dateFilter = $request->input('date'); 
 
-        return view('pages.events_list', compact('events'));
+        // Query Base
+        $query = Event::where('visibility', 'public')
+                      ->whereIn('status', ['scheduled', 'ongoing']);
+
+        // 1. Pesquisa Full-Text
+        if ($searchQuery) {
+            $query->search($searchQuery);
+        } else {
+            $query->orderBy('start_date', 'asc');
+        }
+
+        // 2. Filtro de Categoria
+        if ($categoryFilter) {
+            $query->whereHas('categories', function ($q) use ($categoryFilter) {
+                $q->where('id', $categoryFilter);
+            });
+        }
+
+        // 3. Filtro de Preço
+        if ($priceFilter) {
+            if ($priceFilter === 'free') {
+                $query->where('price', 0);
+            } elseif ($priceFilter === 'paid') {
+                $query->where('price', '>', 0);
+                if ($minPrice) $query->where('price', '>=', $minPrice);
+                if ($maxPrice) $query->where('price', '<=', $maxPrice);
+            }
+        }
+
+        // 4. Filtro de Data
+        if ($dateFilter) {
+            try {
+                // Filtra exatamente por dia
+                $query->whereDate('start_date', $dateFilter);
+            } catch (\Exception $e) {
+                // Ignora se a data for inválida
+            }
+        }
+
+        $events = $query->paginate(9)->withQueryString();
+        $categories = Category::orderBy('name')->get();
+
+        return view('pages.events_list', compact(
+            'events', 'categories', 'searchQuery', 
+            'categoryFilter', 'priceFilter', 'dateFilter', 
+            'minPrice', 'maxPrice'
+        ));
     }
-
     /**
      * Elimina um evento
      */
@@ -437,5 +491,23 @@ class EventController extends Controller
         ]);
 
         return back()->with('success', 'Convite enviado com sucesso!');
+    }
+
+    public function searchApi(Request $request)
+    {
+        $query = $request->input('query');
+
+        if (!$query || strlen($query) < 2) {
+            return response()->json([]);
+        }
+
+
+        $events = Event::search($query)
+            ->where('visibility', 'public') 
+            ->whereIn('status', ['scheduled', 'ongoing']) 
+            ->take(8)
+            ->get();
+
+        return response()->json($events);
     }
 }

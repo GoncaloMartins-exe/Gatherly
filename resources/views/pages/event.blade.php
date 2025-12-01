@@ -159,7 +159,7 @@
                                                             {{-- Texto da Opção --}}
                                                             <span class="fw-medium fs-6">{{ $option->option_text }}</span>
 
-                                                            {{-- Ícone de Check  --}}
+                                                            {{-- Ícone de Check --}}
                                                             <i class="bi bi-check-circle-fill fs-5 poll-check-icon"></i>
                                                         </label>
                                                     </div>
@@ -682,8 +682,7 @@
                                     @if($attendee->id !== Auth::id())
                                         <form
                                             action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}"
-                                            method="POST" class="ms-auto remove-attendee-form ps-2"
-                                            data-attendee-id="{{ $attendee->id }}">
+                                            method="POST" class="ms-auto ps-2" onsubmit="handleKick(event, {{ $attendee->id }})">
                                             @csrf
                                             @method('DELETE')
 

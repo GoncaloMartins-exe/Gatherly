@@ -101,47 +101,64 @@ document.addEventListener('DOMContentLoaded', function () {
             content.classList.remove('d-none');
         }
     }
+
+    // Recarregar página ao fechar o pop-up de participantes
+
+    const attendeesModal = document.getElementById('attendeesModal');
+    
+    if (attendeesModal) {
+        attendeesModal.addEventListener('hidden.bs.modal', function () {
+            // Recarrega a página para atualizar a lista de participantes no card principal
+            window.location.reload();
+        });
+    }
 });
 
 // 7. Lógica de remover participante (Kick)
-document.addEventListener('click', function(e) {
-    const form = e.target.closest('.remove-attendee-form');
-    if (form) {
-        e.preventDefault(); 
-        if (!confirm('Tem a certeza que quer remover este participante?')) return;
+async function handleKick(event, attendeeId) {
+    // 1. Prevenir envio normal
+    event.preventDefault();
 
-        const attendeeId = form.dataset.attendeeId;
-        const url = form.action;
-        const token = form.querySelector('input[name="_token"]').value;
+    // 2. Confirmação
+    if (!confirm('Tem a certeza que quer remover este participante?')) {
+        return;
+    }
 
-        fetch(url, {
+    const form = event.target;
+    const url = form.action;
+    const token = form.querySelector('input[name="_token"]').value;
+
+    try {
+        const response = await fetch(url, {
             method: 'DELETE',
             headers: {
                 'X-CSRF-TOKEN': token,
                 'Content-Type': 'application/json',
-                'Accept': 'application/json' 
+                'Accept': 'application/json'
             }
-        })
-        .then(response => {
-            if (response.ok) return response.json();
-            throw new Error('Erro ao remover');
-        })
-        .then(data => {
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            
+            // Remover a linha da tabela
             const row = document.getElementById(`attendee-row-${attendeeId}`);
             if (row) {
                 row.style.transition = "opacity 0.5s ease";
                 row.style.opacity = 0;
                 setTimeout(() => row.remove(), 500);
             }
-            // Atualiza badges de contagem se existirem
+
+            // Atualizar badges de contagem
             const badges = document.querySelectorAll('.badge.bg-secondary');
             badges.forEach(badge => {
                 if (data.new_count !== undefined) badge.textContent = data.new_count;
             });
-        })
-        .catch(error => {
-            console.error(error);
-            alert('Ocorreu um erro ao remover o participante.');
-        });
+        } else {
+            throw new Error('Erro ao remover');
+        }
+    } catch (error) {
+        console.error(error);
+        alert('Ocorreu um erro ao remover o participante.');
     }
-});
+}
