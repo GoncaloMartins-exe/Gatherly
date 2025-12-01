@@ -1,5 +1,5 @@
-CREATE SCHEMA IF NOT EXISTS thingy;
-SET search_path TO thingy;
+CREATE SCHEMA IF NOT EXISTS lbaw25101;
+SET search_path TO lbaw25101;
 
 -- Drop Triggers & Functions
 DROP FUNCTION IF EXISTS check_event_capacity() CASCADE;
