@@ -2,11 +2,9 @@ document.addEventListener('DOMContentLoaded', function () {
     
     // 1. Lógica para Adicionar Opção
     const addOptionBtn = document.querySelector('.add-option-btn');
-    
     if (addOptionBtn) {
         addOptionBtn.addEventListener('click', function() {
             const container = document.getElementById('options-container');
-
             const div = document.createElement('div');
             div.classList.add('input-group', 'mb-2');
             div.innerHTML = `
@@ -31,19 +29,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 3. Validação do Formulário antes de enviar
     const pollForm = document.getElementById('pollForm');
-    
     if (pollForm) {
         pollForm.addEventListener('submit', function(e){
             const inputs = document.querySelectorAll('#options-container input');
             const filled = Array.from(inputs).filter(input => input.value.trim() !== '');
-            
             if(filled.length < 2){
                 e.preventDefault();
                 alert('Por favor, insira pelo menos 2 opções não vazias.');
             }
         });
     }
-
 
     // 4. Lógica do comentário (textarea + botões)
     const textarea = document.getElementById('commentBox');
@@ -52,13 +47,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const cancelarBtn = document.getElementById('cancelarBtn');
 
     if (textarea && btns && comentarBtn && cancelarBtn) {
-
         btns.style.display = 'none';
         comentarBtn.disabled = true;
         comentarBtn.style.background = '#ccc';
+        
         function updateButtons() {
             const hasText = textarea.value.trim().length > 0;
-
             if (hasText) {
                 btns.style.display = 'flex';
                 comentarBtn.disabled = false;
@@ -68,25 +62,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 comentarBtn.disabled = true;
                 comentarBtn.style.background = '#ccc';
                 comentarBtn.style.cursor = 'not-allowed';
-
                 if (document.activeElement !== textarea) {
                     btns.style.display = 'none';
                 }
             }
         }
 
-        textarea.addEventListener('focus', () => {
-            btns.style.display = 'flex';
-        });
-
+        textarea.addEventListener('focus', () => btns.style.display = 'flex');
         textarea.addEventListener('input', updateButtons);
-
         textarea.addEventListener('blur', () => {
-            if (textarea.value.trim() === '') {
-                btns.style.display = 'none';
-            }
+            if (textarea.value.trim() === '') btns.style.display = 'none';
         });
-
         cancelarBtn.addEventListener('click', () => {
             textarea.value = '';
             textarea.blur();
@@ -98,7 +84,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 5. Edição de comentários inline
-
     window.editComment = function(commentId) {
         const content = document.getElementById('comment-content-' + commentId);
         const form = document.getElementById('edit-form-' + commentId);
@@ -116,18 +101,14 @@ document.addEventListener('DOMContentLoaded', function () {
             content.classList.remove('d-none');
         }
     }
-
 });
 
+// 7. Lógica de remover participante (Kick)
 document.addEventListener('click', function(e) {
     const form = e.target.closest('.remove-attendee-form');
-
     if (form) {
         e.preventDefault(); 
-
-        if (!confirm('Tem a certeza que quer remover este participante?')) {
-            return;
-        }
+        if (!confirm('Tem a certeza que quer remover este participante?')) return;
 
         const attendeeId = form.dataset.attendeeId;
         const url = form.action;
@@ -142,9 +123,7 @@ document.addEventListener('click', function(e) {
             }
         })
         .then(response => {
-            if (response.ok) {
-                return response.json();
-            }
+            if (response.ok) return response.json();
             throw new Error('Erro ao remover');
         })
         .then(data => {
@@ -154,14 +133,11 @@ document.addEventListener('click', function(e) {
                 row.style.opacity = 0;
                 setTimeout(() => row.remove(), 500);
             }
-
+            // Atualiza badges de contagem se existirem
             const badges = document.querySelectorAll('.badge.bg-secondary');
             badges.forEach(badge => {
-                if (data.new_count !== undefined) {
-                    badge.textContent = data.new_count;
-                }
+                if (data.new_count !== undefined) badge.textContent = data.new_count;
             });
-
         })
         .catch(error => {
             console.error(error);

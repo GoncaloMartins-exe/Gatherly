@@ -5,9 +5,11 @@
 */
 
 :root {
-    --bs-primary: #1a1a1a; /* Preto Suave */
+    --bs-primary: #1a1a1a;
+    /* Preto Suave */
     --bs-primary-rgb: 26, 26, 26;
-    --bs-body-bg: #f8f9fa; /* Fundo cinza muito claro */
+    --bs-body-bg: #f8f9fa;
+    /* Fundo cinza muito claro */
 }
 
 /* BOTÕES PRIMÁRIOS (Juntar-se, Criar, Login) */
@@ -18,7 +20,7 @@
 }
 
 .btn-primary:hover {
-    background-color: #333333 !important; 
+    background-color: #333333 !important;
     border-color: #333333 !important;
 }
 
@@ -37,7 +39,7 @@
 .navbar {
     background-color: #ffffff !important;
     border-bottom: 1px solid #e5e5e5;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
 }
 
 /* LINKS */
@@ -45,6 +47,7 @@ a {
     color: #1a1a1a;
     text-decoration: none;
 }
+
 a:hover {
     text-decoration: underline;
     color: #000000;
@@ -53,7 +56,7 @@ a:hover {
 /* CARDS */
 .card {
     border: 1px solid #e5e5e5;
-    border-radius: 8px; 
+    border-radius: 8px;
 }
 
 /* CATEGORIAS  */
@@ -64,21 +67,23 @@ a:hover {
 }
 
 .btn-success {
-    background-color: #198754 !important; 
+    background-color: #198754 !important;
     border-color: #198754 !important;
     color: #ffffff !important;
 }
+
 .btn-success:hover {
-    background-color: #157347 !important; 
+    background-color: #157347 !important;
     border-color: #146c43 !important;
 }
 
 /* BOTÕES VERMELHOS  */
 .btn-danger {
-    background-color: #dc3545 !important; 
+    background-color: #dc3545 !important;
     border-color: #dc3545 !important;
     color: #ffffff !important;
 }
+
 .btn-danger:hover {
     background-color: #bb2d3b !important;
     border-color: #b02a37 !important;
@@ -89,20 +94,21 @@ a:hover {
     color: #dc3545 !important;
     border-color: #dc3545 !important;
 }
+
 .btn-outline-danger:hover {
     background-color: #dc3545 !important;
     color: #ffffff !important;
 }
 
-.btn-check:checked + .btn-outline-primary {
-    background-color: #545454 !important; 
-    border-color: #545454 !important;    
-    color: #ffffff !important;       
-    
-    box-shadow: 0 0 0 0.25rem rgba(44, 48, 46, 0.25); 
+.btn-check:checked+.btn-outline-primary {
+    background-color: #545454 !important;
+    border-color: #545454 !important;
+    color: #ffffff !important;
+
+    box-shadow: 0 0 0 0.25rem rgba(44, 48, 46, 0.25);
 }
 
-.btn-check:checked + .btn-outline-primary:hover {
+.btn-check:checked+.btn-outline-primary:hover {
     background-color: #157347 !important;
     border-color: #146c43 !important;
 }
@@ -111,37 +117,37 @@ a:hover {
     text-decoration: none !important;
 }
 
-.btn:hover, 
-.nav-link:hover, 
+.btn:hover,
+.nav-link:hover,
 .dropdown-item:hover {
-    text-decoration: none !important; 
-    
-    transform: translateY(-2px); 
-    
+    text-decoration: none !important;
+
+    transform: translateY(-2px);
+
     /* Torna a animação suave */
     transition: all 0.2s ease;
 }
 
 .card {
-    border: 1px solid rgba(0, 0, 0, 0.125); 
+    border: 1px solid rgba(0, 0, 0, 0.125);
     background-color: var(--bs-white);
 }
 
 .navbar.bg-light {
-    background-color: var(--bs-light) !important; 
+    background-color: var(--bs-light) !important;
     border-bottom: 1px solid #e0e0e0;
 }
 
 .remove-btn:hover {
-    color: #dc3545 !important; 
+    color: #dc3545 !important;
     transform: scale(1.2);
 }
 
 /* Cor dos links de paginação normais */
 .page-link {
-    color: #212529;    
+    color: #212529;
     background-color: #fff;
-    border-color: #dee2e6; 
+    border-color: #dee2e6;
 }
 
 .page-link:hover {
@@ -152,11 +158,53 @@ a:hover {
 
 .page-item.active .page-link {
     background-color: #3d4247;
-    border-color: #212529;    
-    color: #fff;             
+    border-color: #212529;
+    color: #fff;
 }
 
 
 .page-link:focus {
     box-shadow: 0 0 0 0.25rem rgba(33, 37, 41, 0.1);
+}
+
+/* Pools */
+
+.poll-radio-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Estilo base da opção */
+.poll-option-label {
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    border: 2px solid #e9ecef;
+    background-color: #fff;
+}
+
+/* Hover effect */
+.poll-option-label:hover {
+    background-color: #f8f9fa;
+    border-color: #dee2e6;
+}
+
+/* ESTADO SELECIONADO*/
+.poll-radio-input:checked+.poll-option-label {
+    background-color: #e0fff1;
+    border-color: #198754;
+    color: #2b302e;
+    box-shadow: 0 4px 6px -1px rgba(13, 110, 253, 0.1);
+}
+
+/* Mostra o ícone de check apenas quando selecionado */
+.poll-check-icon {
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.poll-radio-input:checked+.poll-option-label .poll-check-icon {
+    opacity: 1;
+    transform: scale(1);
 }

@@ -84,7 +84,7 @@
                                         <small class="text-muted ms-2">{{ $totalVotes }} votos</small>
                                     </div>
 
-                                    {{-- Ações de Gestão  --}}
+                                    {{-- Ações de Gestão --}}
                                     @if(Auth::check() && (Auth::user()->can('view', $poll) || Auth::user()->can('update', $poll) || Auth::user()->can('delete', $poll)))
                                         <div class="dropdown">
                                             <button class="btn btn-sm btn-light rounded-circle" type="button" data-bs-toggle="dropdown">
@@ -144,15 +144,23 @@
                                     @if($poll->is_open && !$userVoted && Auth::check() && !Auth::user()->can('view', $poll))
                                         <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
                                             @csrf
-                                            <div class="d-flex flex-column gap-2">
+                                            <div class="d-flex flex-column gap-3 mb-4">
                                                 @foreach($poll->options as $option)
-                                                    <div
-                                                        class="form-check custom-poll-option p-2 border rounded-3 bg-white hover-shadow transition-all">
-                                                        <input class="form-check-input ms-1 mt-1" type="radio" name="option_id"
+                                                    <div class="position-relative">
+                                                        {{-- Input Escondido --}}
+                                                        <input type="radio" class="poll-radio-input" name="option_id"
                                                             id="opt-{{ $option->id }}" value="{{ $option->id }}" required>
-                                                        <label class="form-check-label w-100 ps-2 cursor-pointer"
+
+                                                        {{-- Label que age como o cartão visual --}}
+                                                        <label
+                                                            class="poll-option-label w-100 p-3 rounded-3 d-flex align-items-center justify-content-between"
                                                             for="opt-{{ $option->id }}">
-                                                            {{ $option->option_text }}
+
+                                                            {{-- Texto da Opção --}}
+                                                            <span class="fw-medium fs-6">{{ $option->option_text }}</span>
+
+                                                            {{-- Ícone de Check  --}}
+                                                            <i class="bi bi-check-circle-fill fs-5 poll-check-icon"></i>
                                                         </label>
                                                     </div>
                                                 @endforeach
@@ -202,7 +210,7 @@
                                 </div>
                             </div>
 
-                            {{-- Modal de Estatísticas  --}}
+                            {{-- Modal de Estatísticas --}}
                             @can('view', $poll)
                                 <div class="modal fade" id="pollStatsModal-{{ $poll->id }}" tabindex="-1" aria-hidden="true">
                                     <div class="modal-dialog modal-dialog-centered">

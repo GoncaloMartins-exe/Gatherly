@@ -1,65 +1,73 @@
-document.addEventListener('DOMContentLoaded', function() {
-        console.log('Script de gestão de eventos carregado!'); 
+ document.addEventListener('submit', function(e) {
+        
+        // 1. Verificar se o evento vem de um formulário com a classe certa
+        const form = e.target.closest('.manage-request-form');
+        if (!form) return;
 
-        const forms = document.querySelectorAll('.manage-request-form');
+        e.preventDefault(); // Impede o refresh
 
-        if (forms.length === 0) {
-            console.log('Nenhum formulário de gestão encontrado.');
-        }
+        const url = form.action;
+        const methodInput = form.querySelector('input[name="_method"]');
+        const method = methodInput ? methodInput.value : 'POST';
+        const token = form.querySelector('input[name="_token"]').value;
+        
+        // 2. Identificar elementos RELATIVOS a este form
+        const listItem = form.closest('li.list-group-item'); 
+        
+        // Procura o cartão pai
+        const cardHub = form.closest('.pending-hub-card');   
+        
+        // Se não encontrar o cartão pai, não faz nada
+        if(!cardHub) return;
 
-        forms.forEach(form => {
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-                console.log('Submissão intercetada!');
+        // Procura o contador APENAS dentro deste cartão específico
+        const countSpan = cardHub.querySelector('.pending-count-display');
 
-                const btn = form.querySelector('button');
-                const originalContent = btn.innerHTML;
-                btn.disabled = true;
-                // Feedback visual simples 
-                btn.style.opacity = '0.5';
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': token,
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ _method: method })
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.json();
+            }
+            throw new Error('Erro na requisição');
+        })
+        .then(data => {
+            // Remover a linha visualmente
+            if (listItem) {
+                listItem.style.transition = 'all 0.3s ease';
+                listItem.style.opacity = '0';
+                setTimeout(() => listItem.remove(), 300);
+            }
 
-                fetch(form.action, {
-                    method: 'POST',
-                    headers: {
-                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                        'Accept': 'application/json',
-                        'Content-Type': 'application/x-www-form-urlencoded'
-                    },
-                    body: new URLSearchParams(new FormData(form))
-                })
-                .then(async response => {
-                    const data = await response.json();
-                    
-                    if (!response.ok) {
-                        throw new Error(data.message || 'Erro desconhecido');
-                    }
-                    return data;
-                })
-                .then(data => {
-                    const listItem = form.closest('li.list-group-item');
-                    listItem.style.transition = "opacity 0.5s ease, height 0.5s ease";
-                    listItem.style.opacity = 0;
-                    
+            // Atualizar o contador DESTE cartão específico
+            if (countSpan) {
+                let currentCount = parseInt(countSpan.innerText);
+                
+                if (currentCount > 0) {
+                    currentCount--;
+                    countSpan.innerText = currentCount;
+                }
+
+                // Se chegou a 0, esconder cartão específico
+                if (currentCount <= 0) {
+                    cardHub.style.transition = 'opacity 0.5s ease';
+                    cardHub.style.opacity = '0';
                     setTimeout(() => {
-                        listItem.remove();
-                        const listGroup = form.closest('.list-group');
-                        if (listGroup.children.length === 0) {
-                            const card = form.closest('.card.border-warning');
-                            card.remove();
-                        } else {
-                            const cardHeader = form.closest('.card').querySelector('.card-header span');
-                            if(cardHeader) cardHeader.textContent = `🔔 ${listGroup.children.length} Pedido(s) de Entrada`;
-                        }
+                        cardHub.style.display = 'none';
                     }, 500);
-                })
-                .catch(error => {
-                    console.error('Erro:', error);
-                    alert(error.message); 
-                    
-                    // Restaurar botão
-                    btn.disabled = false;
-                    btn.innerHTML = originalContent;
-                });
-            });
+                }
+            }
+        })
+        .catch(error => {
+            console.error(error);
+            alert('Ocorreu um erro. A página será recarregada.');
+            window.location.reload();
         });
     });
