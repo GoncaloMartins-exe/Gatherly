@@ -30,19 +30,20 @@ class CommentPolicy
      */
     public function create(User $user, Event $event): bool
     {
-        return $event->isOwner($user) || 
-           $event->attendees()
+    if ($event->isOwner($user)) {
+        return true;
+    }
+
+    // 2. Verifica se existe um registo na tabela de participantes que cumpra os requisitos
+    return $event->attendees()
                  ->where('user_id', $user->id)
-                 ->where('status', 'confirmed')
+                 ->where('status', 'confirmed') 
                  ->exists();
     }
 
-    /**
-     * Determine whether the user can update the model.
-     */
     public function update(User $user, Comment $comment): bool
     {
-        return $user->id === $comment->user_id || $user->isAdmin();
+        return $user->id === $comment->user_id;
     }
 
     /**

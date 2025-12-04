@@ -170,7 +170,7 @@
                                             </button>
                                         </form>
 
-                                        {{-- CENÁRIO 2: Mostra Resultados (user votou, admin e owner) --}}
+                                    {{-- CENÁRIO 2: Mostra Resultados (user votou, admin e owner) --}}
                                     @elseif($userVoted || !$poll->is_open || (Auth::check() && Auth::user()->can('view', $poll)))
                                         <div class="d-flex flex-column gap-3">
                                             @foreach($poll->options as $option)
