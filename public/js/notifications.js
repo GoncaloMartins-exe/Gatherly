@@ -1,6 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-    
-    // Helper para obter o CSRF Token
     const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
     const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
 
@@ -33,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ---------------------------------------------------------
-    // 1. Lógica para Botões Individuais (Event Delegation)
+    // 1. Lógica para Botões Individuais
     // ---------------------------------------------------------
     document.body.addEventListener('click', function(e) {
         const btn = e.target.closest('.mark-read-single');
@@ -45,7 +43,6 @@ document.addEventListener('DOMContentLoaded', function () {
             const notificationId = btn.getAttribute('data-id');
             const notificationRow = document.getElementById(`notification-${notificationId}`);
 
-            // Pequeno feedback visual no botão enquanto carrega
             btn.style.opacity = '0.5';
             btn.style.pointerEvents = 'none';
 
@@ -59,11 +56,10 @@ document.addEventListener('DOMContentLoaded', function () {
                         // 1. Atualizar visual da linha
                         if (notificationRow) {
                             notificationRow.classList.remove('unread');
-                            notificationRow.classList.add('read'); // Opcional, se tiveres estilos para lidas
+                            notificationRow.classList.add('read');
                         }
                         
                         // 2. Descobrir qual badge atualizar
-                        // Verificamos se o botão está dentro da lista de Participante ou Owner
                         if (btn.closest('#attendee-list')) {
                             decrementBadge('attendee-badge');
                         } else if (btn.closest('#owner-list')) {

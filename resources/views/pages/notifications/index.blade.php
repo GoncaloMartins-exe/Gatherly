@@ -3,12 +3,12 @@
 @section('content')
 <div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-lg-8"> {{-- Aumentei ligeiramente a largura para 8 para "respirar" melhor --}}
+        <div class="col-lg-8">
             
             <div class="d-flex align-items-center justify-content-between mb-4">
                 <h2 class="fw-bold text-dark m-0">Notificações</h2>
                 
-                {{-- Botão "Marcar todas" (Só aparece se houver notificações) --}}
+                {{-- Botão "Marcar todas" --}}
                 @if(!$attendeeNotifications->isEmpty() || !$ownerNotifications->isEmpty())
                     <button id="mark-all-btn" class="btn btn-light text-primary border-0 shadow-sm rounded-pill px-3 fw-semibold small hover-scale">
                         <i class="bi bi-check2-all me-1"></i> Marcar todas como lidas

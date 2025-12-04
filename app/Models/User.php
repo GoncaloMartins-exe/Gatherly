@@ -28,7 +28,7 @@ class User extends Authenticatable
         'password_hash',
         'profile_picture',
         'bio',
-        'is_blocked', 
+        'is_blocked',
     ];
 
     /**
@@ -185,6 +185,11 @@ class User extends Authenticatable
 
     public function isAdmin()
     {
-        return $this->roles->contains('id', 2); 
+        return $this->roles->contains('id', 2);
+    }
+
+    public function getUnreadNotificationsCountAttribute()
+    {
+        return $this->notifications()->where('is_read', false)->count();
     }
 }
