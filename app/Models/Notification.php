@@ -4,62 +4,41 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasOne; 
 
 class Notification extends Model
 {
     use HasFactory;
 
-    /**
-     * @var string
-     */
+    // CORREÇÃO CRÍTICA: PostgreSQL guarda nomes sem aspas em minúsculas
     protected $table = 'notification'; 
+    
+    protected $primaryKey = 'id'; 
 
     public $timestamps = true;
     const CREATED_AT = 'created_at';
     const UPDATED_AT = null; 
 
-    /**
-     * @var list<string>
-     */
     protected $fillable = [
         'user_id',
         'is_read',
-        'priority', 
+        'priority',
     ];
 
-    /**
-     * @return array<string, string>
-     */
-    protected function casts(): array
-    {
-        return [
-            'created_at' => 'datetime',
-            'is_read' => 'boolean',
-        ];
-    }
+    protected $casts = [
+        'is_read' => 'boolean',
+        'created_at' => 'datetime',
+    ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | Relações
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Obtém o utilizador a quem esta notificação pertence.
-     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /**
-     * Obtém os UpdateNotification desta notificação.
-     */
     public function details(): HasOne
     {
-        // O Model 'UpdateNotification' tem a chave estrangeira 'notification_id'
+        // A FK na tabela filha chama-se notification_id
         return $this->hasOne(UpdateNotification::class, 'notification_id');
     }
 }

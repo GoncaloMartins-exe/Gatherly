@@ -62,6 +62,17 @@ class Event extends Model
     }
 
     /**
+     * Verifica se o utilizador passado é o dono deste evento.
+     */
+    public function isOwner($user)
+    {
+        if (!$user) {
+            return false;
+        }
+        return $this->creator_id === $user->id;
+    }
+
+    /**
      * Obtém todos os comentários pertencentes a este evento.
      */
     public function comments(): HasMany
@@ -135,5 +146,21 @@ class Event extends Model
     public function reportsReceived(): HasMany
     {
         return $this->hasMany(Report::class, 'event_id');
+    }
+
+    public function scopeSearch($query, $term)
+    {
+        if (!$term) {
+            return $query;
+        }
+
+        $searchQuery = "plainto_tsquery('english', ?)";
+
+        $vector = "setweight(to_tsvector('english', coalesce(title, '')), 'A') || 
+                   setweight(to_tsvector('english', coalesce(description, '')), 'B')";
+
+        return $query->selectRaw("*, ts_rank($vector, $searchQuery) as rank", [$term])
+                     ->whereRaw("$vector @@ $searchQuery", [$term])
+                     ->orderBy('rank', 'desc');
     }
 }

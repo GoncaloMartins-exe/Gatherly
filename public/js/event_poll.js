@@ -2,11 +2,9 @@ document.addEventListener('DOMContentLoaded', function () {
     
     // 1. Lógica para Adicionar Opção
     const addOptionBtn = document.querySelector('.add-option-btn');
-    
     if (addOptionBtn) {
         addOptionBtn.addEventListener('click', function() {
             const container = document.getElementById('options-container');
-
             const div = document.createElement('div');
             div.classList.add('input-group', 'mb-2');
             div.innerHTML = `
@@ -31,19 +29,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 3. Validação do Formulário antes de enviar
     const pollForm = document.getElementById('pollForm');
-    
     if (pollForm) {
         pollForm.addEventListener('submit', function(e){
             const inputs = document.querySelectorAll('#options-container input');
             const filled = Array.from(inputs).filter(input => input.value.trim() !== '');
-            
             if(filled.length < 2){
                 e.preventDefault();
                 alert('Por favor, insira pelo menos 2 opções não vazias.');
             }
         });
     }
-
 
     // 4. Lógica do comentário (textarea + botões)
     const textarea = document.getElementById('commentBox');
@@ -52,13 +47,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const cancelarBtn = document.getElementById('cancelarBtn');
 
     if (textarea && btns && comentarBtn && cancelarBtn) {
-
         btns.style.display = 'none';
         comentarBtn.disabled = true;
         comentarBtn.style.background = '#ccc';
+        
         function updateButtons() {
             const hasText = textarea.value.trim().length > 0;
-
             if (hasText) {
                 btns.style.display = 'flex';
                 comentarBtn.disabled = false;
@@ -68,25 +62,17 @@ document.addEventListener('DOMContentLoaded', function () {
                 comentarBtn.disabled = true;
                 comentarBtn.style.background = '#ccc';
                 comentarBtn.style.cursor = 'not-allowed';
-
                 if (document.activeElement !== textarea) {
                     btns.style.display = 'none';
                 }
             }
         }
 
-        textarea.addEventListener('focus', () => {
-            btns.style.display = 'flex';
-        });
-
+        textarea.addEventListener('focus', () => btns.style.display = 'flex');
         textarea.addEventListener('input', updateButtons);
-
         textarea.addEventListener('blur', () => {
-            if (textarea.value.trim() === '') {
-                btns.style.display = 'none';
-            }
+            if (textarea.value.trim() === '') btns.style.display = 'none';
         });
-
         cancelarBtn.addEventListener('click', () => {
             textarea.value = '';
             textarea.blur();
@@ -98,7 +84,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 5. Edição de comentários inline
-
     window.editComment = function(commentId) {
         const content = document.getElementById('comment-content-' + commentId);
         const form = document.getElementById('edit-form-' + commentId);
@@ -117,37 +102,46 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // Recarregar página ao fechar o pop-up de participantes
+
+    const attendeesModal = document.getElementById('attendeesModal');
+    
+    if (attendeesModal) {
+        attendeesModal.addEventListener('hidden.bs.modal', function () {
+            // Recarrega a página para atualizar a lista de participantes no card principal
+            window.location.reload();
+        });
+    }
 });
 
-document.addEventListener('click', function(e) {
-    const form = e.target.closest('.remove-attendee-form');
+// 7. Lógica de remover participante (Kick)
+async function handleKick(event, attendeeId) {
+    // 1. Prevenir envio normal
+    event.preventDefault();
 
-    if (form) {
-        e.preventDefault(); 
+    // 2. Confirmação
+    if (!confirm('Tem a certeza que quer remover este participante?')) {
+        return;
+    }
 
-        if (!confirm('Tem a certeza que quer remover este participante?')) {
-            return;
-        }
+    const form = event.target;
+    const url = form.action;
+    const token = form.querySelector('input[name="_token"]').value;
 
-        const attendeeId = form.dataset.attendeeId;
-        const url = form.action;
-        const token = form.querySelector('input[name="_token"]').value;
-
-        fetch(url, {
+    try {
+        const response = await fetch(url, {
             method: 'DELETE',
             headers: {
                 'X-CSRF-TOKEN': token,
                 'Content-Type': 'application/json',
-                'Accept': 'application/json' 
+                'Accept': 'application/json'
             }
-        })
-        .then(response => {
-            if (response.ok) {
-                return response.json();
-            }
-            throw new Error('Erro ao remover');
-        })
-        .then(data => {
+        });
+
+        if (response.ok) {
+            const data = await response.json();
+            
+            // Remover a linha da tabela
             const row = document.getElementById(`attendee-row-${attendeeId}`);
             if (row) {
                 row.style.transition = "opacity 0.5s ease";
@@ -155,17 +149,16 @@ document.addEventListener('click', function(e) {
                 setTimeout(() => row.remove(), 500);
             }
 
+            // Atualizar badges de contagem
             const badges = document.querySelectorAll('.badge.bg-secondary');
             badges.forEach(badge => {
-                if (data.new_count !== undefined) {
-                    badge.textContent = data.new_count;
-                }
+                if (data.new_count !== undefined) badge.textContent = data.new_count;
             });
-
-        })
-        .catch(error => {
-            console.error(error);
-            alert('Ocorreu um erro ao remover o participante.');
-        });
+        } else {
+            throw new Error('Erro ao remover');
+        }
+    } catch (error) {
+        console.error(error);
+        alert('Ocorreu um erro ao remover o participante.');
     }
-});
+}

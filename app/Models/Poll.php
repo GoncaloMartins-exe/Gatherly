@@ -2,37 +2,28 @@
 
 namespace App\Models;
 
-// Importar classes de Model e Relações
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany; // Importar HasMany
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class Poll extends Model
 {
     use HasFactory;
 
-    /**
-     * @var string
-     */
-    protected $table = 'poll'; // 'poll' em minúsculo
+    protected $table = 'poll';
 
     public $timestamps = true;
     const CREATED_AT = 'created_at';
     const UPDATED_AT = null;
 
-    /**
-     * @var list<string>
-     */
     protected $fillable = [
         'content',
         'is_open',
         'event_id',
     ];
 
-    /**
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -47,21 +38,47 @@ class Poll extends Model
     |--------------------------------------------------------------------------
     */
 
-    /**
-     * Obtém o evento ao qual esta poll pertence.
-     */
     public function event(): BelongsTo
     {
-        // Este Model ('Poll') tem a chave estrangeira 'event_id'
         return $this->belongsTo(Event::class, 'event_id');
     }
 
-    /**
-     * Obtém todas as PollOptions desta poll.
-     */
     public function options(): HasMany
     {
-        // O Model 'PollOption' tem a chave estrangeira 'poll_id'
         return $this->hasMany(PollOption::class, 'poll_id');
+    }
+
+    /**
+     * Obtém todos os votos desta Poll 
+     * Isto permite fazer $poll->votes em vez de loops complexos.
+     */
+    public function votes(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Vote::class,       
+            PollOption::class,  // O modelo intermédio
+            'poll_id',          // Chave estrangeira no PollOption
+            'option_id',        // Chave estrangeira no Vote
+            'id',               // Chave local no Poll
+            'id'                // Chave local no PollOption
+        );
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Métodos Auxiliares
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Verifica se um utilizador específico já votou nesta sondagem.
+     */
+    public function hasUserVoted(?User $user): bool
+    {
+        // Se não houver utilizador, não votou
+        if (!$user) {
+            return false;
+        }
+        return $this->votes()->where('user_id', $user->id)->exists();
     }
 }

@@ -16,7 +16,10 @@ class EventPolicy
 
     public function view(User $user, Event $event): bool
     {
-        return false;
+        return $event->is_public || 
+           $user->id === $event->creator_id || 
+           $user->isAdmin() ||
+           $event->attendees->contains($user->id);
     }
 
 
@@ -27,7 +30,7 @@ class EventPolicy
 
     public function update(User $user, Event $event): bool
     {
-        return $user->id === $event->creator_id || $user->roles->contains('name');
+        return $user->id === $event->creator_id || $user->roles->contains('name', 'admin');
     }
 
     public function delete(User $user, Event $event): bool
@@ -51,7 +54,6 @@ class EventPolicy
 
     public function removeAttendee(User $user, Event $event): bool
     {
-        // Apenas o criador pode remover pessoas
         return $user->id === $event->creator_id;
     }
     public function manage(User $user, Event $event): bool
