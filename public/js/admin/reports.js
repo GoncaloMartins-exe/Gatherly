@@ -100,11 +100,13 @@ document.addEventListener('DOMContentLoaded', function () {
                     const displayStatus = statusTranslations[newStatus] || newStatus;
 
                     row.children[4].textContent = displayStatus;
+                    
+                    row.setAttribute('data-status', newStatus); 
 
                     const btn = row.querySelector('.verReportBtn');
                     btn.dataset.status = newStatus;
 
-                    applyFilters();
+                    applyFilters(); 
 
                     bsModal.hide();
                 } else {
