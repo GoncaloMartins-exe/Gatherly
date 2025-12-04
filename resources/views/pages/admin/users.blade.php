@@ -183,6 +183,17 @@
                                 };
                             }
 
+                            function translateReason($reason) {
+                                return match($reason) {
+                                    'inappropriate' => 'Inapropriado',
+                                    'fraud' => 'Fraude',
+                                    'spam' => 'Spam',
+                                    'misleading' => 'Enganoso',
+                                    'other' => 'Outro',
+                                    default => ucfirst($reason),
+                                };
+                            }
+
                             function translateStatus($status) {
                                 return match($status) {
                                     'pending' => 'Pendente',
@@ -208,7 +219,7 @@
                                     <td>{{ $report->reporter->name }}</td>
                                     <td>
                                         <span class="badge {{ reasonColor($report->reason) }}">
-                                            {{ ucfirst($report->reason) }}
+                                            {{ translateReason($report->reason) }}
                                         </span>
                                     </td>
                                     
