@@ -100,7 +100,21 @@
 
         {{-- Reports Tab --}}
         <div class="tab-pane fade" id="reportsTab" role="tabpanel" aria-labelledby="reports-tab">
-            <p class="text-muted mb-3">Lista de reports registados no sistema.</p>
+
+            {{-- Filtros de Reports (Botões) --}}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="btn-group" role="group" aria-label="Filtro de Reports">
+                    <button type="button" class="btn btn-primary filter-btn" onclick="filterReports('all', this)">
+                        <i class="bi bi-grid-fill me-1"></i> Todos
+                    </button>
+                    <button type="button" class="btn btn-outline-primary filter-btn" onclick="filterReports('event', this)">
+                        <i class="bi bi-calendar-event me-1"></i> Eventos
+                    </button>
+                    <button type="button" class="btn btn-outline-primary filter-btn" onclick="filterReports('comment', this)">
+                        <i class="bi bi-chat-dots me-1"></i> Comentários
+                    </button>
+                </div>
+            </div>
 
             <div class="card shadow-sm">
                 <div class="card-body p-0">
@@ -110,9 +124,49 @@
                                 <th>ID</th>
                                 <th>Evento</th>
                                 <th>Reportado Por</th>
-                                <th>Motivo</th>
-                                <th>Status</th>
-                                <th>Data</th>
+                                <th>
+                                    <div class="dropdown">
+                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" 
+                                                type="button" 
+                                                data-bs-toggle="dropdown" 
+                                                aria-expanded="false">
+                                            Motivo <i class="bi ms-1"></i>
+                                        </button>
+                                        <ul class="dropdown-menu shadow">
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('all', this)">Todos</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('spam', this)">Spam</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('fraud', this)">Fraude</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('inappropriate', this)">Inapropriado</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('misleading', this)">Enganoso</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('other', this)">Outro</a></li>
+                                        </ul>
+                                    </div>
+                                </th>
+                                <th>
+                                    <div class="dropdown">
+                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" 
+                                                type="button" 
+                                                data-bs-toggle="dropdown" 
+                                                aria-expanded="false">
+                                            Status <i class="bi ms-1"></i>
+                                        </button>
+                                        <ul class="dropdown-menu shadow">
+                                            <li><a class="dropdown-item" href="#" onclick="filterByStatus('all', this)">Todos</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByStatus('pending', this)">Pendente</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByStatus('action_taken', this)">Ação Tomada</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByStatus('rejected', this)">Rejeitado</a></li>
+                                        </ul>
+                                    </div>
+                                </th>
+                                <th class="cursor-pointer">
+                                    <a href="#" 
+                                    class="btn btn-link text-dark text-decoration-none p-0 fw-bold border-0"
+                                    onclick="toggleDateSort(this); return false;">
+                                        Data <span id="reportDateSortIndicator" class="ms-1"></span>
+                                    </a>
+                                </th>
                                 <th class="text-end">Ações</th>
                             </tr>
                         </thead>
@@ -128,15 +182,34 @@
                                     default => 'bg-light text-dark',
                                 };
                             }
+
+                            function translateReason($reason) {
+                                return match($reason) {
+                                    'inappropriate' => 'Inapropriado',
+                                    'fraud' => 'Fraude',
+                                    'spam' => 'Spam',
+                                    'misleading' => 'Enganoso',
+                                    'other' => 'Outro',
+                                    default => ucfirst($reason),
+                                };
+                            }
+
+                            function translateStatus($status) {
+                                return match($status) {
+                                    'pending' => 'Pendente',
+                                    'action_taken' => 'Ação Tomada',
+                                    'rejected' => 'Rejeitado',
+                                    default => $status,
+                                };
+                            }
                             @endphp
+
                             @forelse($reports as $report)
-                                <tr>
+                                <tr class="report-row" data-type="{{ $report->event ? 'event' : ($report->comment ? 'comment' : 'unknown') }}" data-status="{{ $report->status }}" data-reason="{{ $report->reason }}" data-timestamp="{{ $report->created_at->timestamp }}">
                                     <td>{{ $report->id }}</td>
                                     <td>
                                         @if($report->event)
-                                            <a href="{{ route('events.show', $report->event->id) }}"
-                                            target="_blank"
-                                            class="text-primary text-decoration-underline">
+                                            <a href="{{ route('events.show', $report->event->id) }}" target="_blank" class="text-primary text-decoration-underline">
                                                 {{ $report->event->title }}
                                             </a>
                                         @else
@@ -146,10 +219,12 @@
                                     <td>{{ $report->reporter->name }}</td>
                                     <td>
                                         <span class="badge {{ reasonColor($report->reason) }}">
-                                            {{ ucfirst($report->reason) }}
+                                            {{ translateReason($report->reason) }}
                                         </span>
                                     </td>
-                                    <td>{{$report->status}}</td>
+                                    
+                                    <td>{{ translateStatus($report->status) }}</td>
+                                    
                                     <td>{{ $report->created_at->format('d/m/Y H:i') }}</td>
                                     <td class="text-end">
                                         <button 
@@ -208,9 +283,9 @@
                     <strong>Status:</strong>
                     <div class="d-flex gap-2 mt-1">
                         <select id="modalReportStatusSelect" class="form-select form-select-sm w-auto">
-                            <option value="pending">Pending</option>
-                            <option value="action_taken">Action Taken</option>
-                            <option value="rejected">Rejected</option>
+                            <option value="pending">Pendente</option>
+                            <option value="action_taken">Ação Tomada</option>
+                            <option value="rejected">Rejeitado</option>
                         </select>
                         <button id="updateReportStatusBtn" class="btn btn-sm btn-primary">Confirmar</button>
                     </div>
@@ -226,8 +301,6 @@
     </div>
 </div>
 
-@endsection
+<script src="{{ asset('js/admin/reports.js') }}"></script>
 
-@push('scripts')
-    <script src="{{ asset('js/admin_reports.js') }}"></script>
-@endpush
+@endsection
