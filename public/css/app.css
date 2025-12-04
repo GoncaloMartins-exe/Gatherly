@@ -4,11 +4,11 @@ TEMA GATHERLY
 
 /* 1. VARIÁVEIS E GLOBAIS */
 :root {
-    --bs-primary: #1a1a1a;      
+    --bs-primary: #1a1a1a;
     --bs-primary-rgb: 26, 26, 26;
-    --bs-body-bg: #f8f9fa;       
-    --bs-success: #198754;       
-    --bs-danger: #dc3545;        
+    --bs-body-bg: #f8f9fa;
+    --bs-success: #198754;
+    --bs-danger: #dc3545;
 }
 
 /* Links */
@@ -46,7 +46,7 @@ a:hover {
 /* Cards */
 .card {
     background-color: var(--bs-white);
-    border: 1px solid #e5e5e5; 
+    border: 1px solid #e5e5e5;
     border-radius: 8px;
 }
 
@@ -101,7 +101,7 @@ a:hover {
 }
 
 .btn-outline-primary:hover,
-.btn-check:checked + .btn-outline-primary {
+.btn-check:checked+.btn-outline-primary {
     background-color: #545454 !important;
     border-color: #545454 !important;
     color: #ffffff !important;
@@ -116,7 +116,7 @@ a:hover {
 }
 
 .btn-success:hover,
-.btn-check:checked + .btn-outline-primary:hover {
+.btn-check:checked+.btn-outline-primary:hover {
     background-color: #157347 !important;
     border-color: #146c43 !important;
 }
@@ -155,7 +155,7 @@ a:hover {
 .form-control:focus,
 .form-select:focus {
     border-color: #8c8c8c;
-    box-shadow: 0 0 0 0.25rem rgba(60, 60, 60, 0.1); 
+    box-shadow: 0 0 0 0.25rem rgba(60, 60, 60, 0.1);
 }
 
 .form-select {
@@ -193,7 +193,7 @@ a:hover {
     border-color: #dee2e6;
 }
 
-.poll-radio-input:checked + .poll-option-label {
+.poll-radio-input:checked+.poll-option-label {
     background-color: #e0fff1;
     border-color: #198754;
     color: #2b302e;
@@ -206,7 +206,7 @@ a:hover {
     transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 
-.poll-radio-input:checked + .poll-option-label .poll-check-icon {
+.poll-radio-input:checked+.poll-option-label .poll-check-icon {
     opacity: 1;
     transform: scale(1);
 }
@@ -223,5 +223,55 @@ a:hover {
 }
 
 .cursor-pointer {
+    cursor: pointer;
+}
+
+/* 7. Notificações */
+
+.nav-pills .nav-link.custom-tab {
+    background-color: white;
+    color: #6c757d;
+    border: 1px solid #f0f0f0;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.nav-pills .nav-link.custom-tab:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-2px);
+}
+
+.nav-pills .nav-link.active.custom-tab {
+    background-color: #3d4247 !important;
+    color: white !important;
+    border-color: #3d4247;
+}
+
+.nav-pills .nav-link.active .badge {
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    color: white !important;
+}
+
+.hover-scale {
+    transition: transform 0.2s;
+}
+
+.hover-scale:hover {
+    transform: scale(1.05);
+    background-color: #e9ecef;
+}
+
+.notification-item {
+    border-left: 4px solid transparent;
+    transition: background-color 0.2s;
+}
+
+.notification-item.unread {
+    background-color: #deebfa;
+    border-left-color: #0d6efd;
+}
+
+.notification-item:hover {
+    background-color: #a6d3ff;
     cursor: pointer;
 }

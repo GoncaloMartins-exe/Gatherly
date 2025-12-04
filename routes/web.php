@@ -58,7 +58,15 @@ Route::middleware('auth')->group(function () {
 
     // 2. NOTIFICAÇÕES
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+    
+    Route::middleware(['auth'])->group(function () {
+        Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
+            ->name('notifications.read');
+
+        Route::patch('/notifications/read-all', [NotificationController::class, 'markAllAsRead'])
+            ->name('notifications.readAll');
+    });
+
 
     // 3. GESTÃO/PARTICIPAÇÃO DE EVENTOS
     Route::controller(EventController::class)->group(function () {

@@ -125,7 +125,9 @@
     $itemClasses = !$notification->is_read ? 'bg-primary-subtle bg-opacity-10' : 'bg-white';
 @endphp
 
-<div class="list-group-item list-group-item-action p-3 border-0 border-bottom {{ $itemClasses }} position-relative notification-hover">
+<div id="notification-{{ $notification->id }}" 
+     class="list-group-item list-group-item-action p-3 border-0 border-bottom position-relative notification-item {{ !$notification->is_read ? 'unread' : '' }}">
+    
     <div class="d-flex align-items-center gap-3">
         
         {{-- Ícone --}}
@@ -151,21 +153,20 @@
             </p>
         </div>
 
-        {{-- Marcar como Lida --}}
+        {{-- BOTÃO MARCAR COMO LIDA --}}
         <div class="flex-shrink-0 ms-2 d-flex flex-column align-items-end gap-1">
             @if(!$notification->is_read)
-                <span class="badge bg-primary rounded-circle p-1 mb-2" style="width: 10px; height: 10px;">
-                    <span class="visually-hidden">Nova</span>
-                </span>
-                <form action="{{ route('notifications.read', $notification->id) }}" method="POST" class="position-relative" style="z-index: 2;">
-                    @csrf @method('PATCH')
-                    <button type="submit" class="btn btn-link text-muted p-0" title="Marcar como lida" style="text-decoration: none;">
-                        <i class="bi bi-check2-circle fs-5 hover-primary"></i>
-                    </button>
-                </form>
+                {{-- Botão AJAX --}}
+                <button class="btn btn-link text-muted p-0 mark-read-single position-relative" 
+                        title="Marcar como lida" 
+                        data-id="{{ $notification->id }}"
+                        style="z-index: 10; text-decoration: none;">
+                    <i class="bi bi-check2-circle fs-5 hover-primary"></i>
+                </button>
             @endif
         </div>
     </div>
 
-    <a href="{{ $link }}" class="stretched-link"></a>
+    {{-- Link da Notificação --}}
+    <a href="{{ $link }}" class="stretched-link" style="z-index: 1;"></a>
 </div>
