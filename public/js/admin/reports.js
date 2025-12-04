@@ -14,6 +14,25 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    const urlParams = new URLSearchParams(window.location.search);
+    
+    if (urlParams.has('reports_page') || urlParams.has('report_filter_type')) {
+        const reportsTabButton = document.getElementById('reports-tab');
+        const reportsTabContent = document.getElementById('reportsTab');
+        const usersTabButton = document.getElementById('users-tab');
+        const usersTabContent = document.getElementById('usersTab');
+
+        if (reportsTabButton && reportsTabContent && usersTabButton && usersTabContent) {
+             usersTabButton.classList.remove('active');
+             usersTabContent.classList.remove('show', 'active');
+             usersTabButton.setAttribute('aria-selected', 'false');
+
+             reportsTabButton.classList.add('active');
+             reportsTabContent.classList.add('show', 'active');
+             reportsTabButton.setAttribute('aria-selected', 'true');
+        }
+    }
+    
     const tabButtons = document.querySelectorAll('button[data-bs-toggle="tab"]');
     tabButtons.forEach(btn => {
         btn.addEventListener('shown.bs.tab', function (event) {
@@ -81,7 +100,7 @@ document.addEventListener('DOMContentLoaded', function () {
         updateBtn.addEventListener('click', function () {
             const reportId = this.dataset.reportId;
             const newStatus = statusSelect.value;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content'); 
 
             fetch(`/admin/reports/${reportId}/status`, {
                 method: 'PATCH',
@@ -98,8 +117,11 @@ document.addEventListener('DOMContentLoaded', function () {
                     const row = document.querySelector(`.verReportBtn[data-id="${reportId}"]`).closest('tr');
                     
                     const displayStatus = statusTranslations[newStatus] || newStatus;
+                    
+                    const typeColumnIsVisible = row.querySelector('.report-type-col').style.display !== 'none';
+                    const statusColumnIndex = typeColumnIsVisible ? 5 : 4;
 
-                    row.children[4].textContent = displayStatus;
+                    row.children[statusColumnIndex].textContent = displayStatus;
                     
                     row.setAttribute('data-status', newStatus); 
 
@@ -129,7 +151,9 @@ function applyFilters() {
         const rowStatus = row.getAttribute('data-status');
         const rowReason = row.getAttribute('data-reason');
 
-        const typeMatch = (currentTypeFilter === 'all') || (rowType === currentTypeFilter);
+        const activeTypeFilter = new URLSearchParams(window.location.search).get('report_filter_type') || 'all';
+
+        const typeMatch = (activeTypeFilter === 'all') || (rowType === activeTypeFilter);
         const statusMatch = (currentStatusFilter === 'all') || (rowStatus === currentStatusFilter);
         const reasonMatch = (currentReasonFilter === 'all') || (rowReason === currentReasonFilter);
 
@@ -141,19 +165,35 @@ function applyFilters() {
     });
 }
 
-window.filterReports = function(type, btn) {
-    document.querySelectorAll('.filter-btn').forEach(b => {
-        b.classList.remove('btn-primary');
-        b.classList.add('btn-outline-primary');
+window.filterReports = function(type, button) {
+    document.querySelectorAll('#reportsTab .filter-btn').forEach(btn => {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-outline-primary');
     });
-    btn.classList.remove('btn-outline-primary');
-    btn.classList.add('btn-primary');
+    button.classList.remove('btn-outline-primary');
+    button.classList.add('btn-primary');
+    
+    const typeColumns = document.querySelectorAll('.report-type-col');
+    const showTypeColumn = type === 'all';
+    
+    typeColumns.forEach(col => {
+        col.style.display = showTypeColumn ? 'table-cell' : 'none';
+    });
 
-    currentTypeFilter = type;
-    applyFilters();
+    const url = new URL(window.location.href);
+    
+    if (type !== 'all') {
+        url.searchParams.set('report_filter_type', type);
+    } else {
+        url.searchParams.delete('report_filter_type');
+    }
+    
+    url.searchParams.delete('reports_page');
+
+    window.location.href = url.toString();
 };
 
-window.filterByStatus = function(status, item) {    
+window.filterByStatus = function(status, item) {    
     currentStatusFilter = status;
     
     const button = item.closest('.dropdown').querySelector('.dropdown-toggle');
