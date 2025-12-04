@@ -3,64 +3,34 @@
 namespace App\Policies;
 
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+use Illuminate\Auth\Access\HandlesAuthorization;
 
 class ProfilePolicy
 {
-    /**
-     * Determine whether the user can view any models.
-     */
-    public function viewAny(User $user): bool
+    use HandlesAuthorization;
+
+    public function before(User $user, $ability)
     {
-        return false;
+        if ($user->isAdmin()) {
+            return true;
+        }
+    }
+
+    public function view(?User $authenticatedUser, User $profileUser): bool
+    {
+        return true; 
+    }
+
+    public function update(User $authenticatedUser, User $profileUser): bool
+    {
+        return $authenticatedUser->id === $profileUser->id;
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determina se o utilizador pode eliminar a conta.
      */
-    public function view(User $user, User $model): bool
+    public function delete(User $authenticatedUser, User $profileUser): bool
     {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can create models.
-     */
-    public function create(User $user): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can update the model.
-     */
-    public function update(User $user, User $model): bool
-    {
-        // O ID do utilizador logado tem de ser IGUAL
-        return $user->id === $model->id;
-    }
-
-    /**
-     * Determine whether the user can delete the model.
-     */
-    public function delete(User $user, User $model): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can restore the model.
-     */
-    public function restore(User $user, User $model): bool
-    {
-        return false;
-    }
-
-    /**
-     * Determine whether the user can permanently delete the model.
-     */
-    public function forceDelete(User $user, User $model): bool
-    {
-        return false;
+        return $authenticatedUser->id === $profileUser->id;
     }
 }

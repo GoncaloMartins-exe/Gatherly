@@ -1,7 +1,7 @@
 @php
     $details = $notification->details;
     $type = $details && isset($details->type) ? $details->type : 'default';
-    
+
     $eventId = $details->event_id ?? null;
 
     if (!$eventId && $type === 'invitation' && $details->invitation) {
@@ -9,73 +9,73 @@
     }
 
     // --- 1. CONFIGURAÇÃO VISUAL  ---
-    $config = match($type) {
+    $config = match ($type) {
         // Comentários
         'comment' => [
-            'icon' => 'bi-chat-text-fill', 
-            'color' => 'text-primary', 
+            'icon' => 'bi-chat-text-fill',
+            'color' => 'text-primary',
             'bg' => 'bg-primary-subtle'
         ],
-        
+
         // Votações
         'poll' => [
-            'icon' => 'bi-bar-chart-fill', 
-            'color' => 'text-success', 
+            'icon' => 'bi-bar-chart-fill',
+            'color' => 'text-success',
             'bg' => 'bg-success-subtle'
         ],
-        
+
         // Convites
         'invitation' => [
-            'icon' => 'bi-envelope-paper-fill', 
-            'color' => 'text-warning', 
+            'icon' => 'bi-envelope-paper-fill',
+            'color' => 'text-warning',
             'bg' => 'bg-warning-subtle'
         ],
-        
+
         // Pedido para Entrar 
         'event_update_request' => [
-            'icon' => 'bi-person-plus-fill', 
-            'color' => 'text-danger', 
+            'icon' => 'bi-person-plus-fill',
+            'color' => 'text-danger',
             'bg' => 'bg-danger-subtle'
         ],
 
         // Pedido Aceite 
         'event_update_accepted' => [
-            'icon' => 'bi-check-circle-fill', 
-            'color' => 'text-success', 
+            'icon' => 'bi-check-circle-fill',
+            'color' => 'text-success',
             'bg' => 'bg-success-subtle'
         ],
 
         // Pedido Rejeitado 
         'event_update_rejected' => [
-            'icon' => 'bi-x-circle-fill', 
-            'color' => 'text-secondary', 
+            'icon' => 'bi-x-circle-fill',
+            'color' => 'text-secondary',
             'bg' => 'bg-secondary-subtle'
         ],
 
         // Update Genérico
         'eventupdate' => [
-            'icon' => 'bi-info-circle-fill', 
-            'color' => 'text-info', 
+            'icon' => 'bi-info-circle-fill',
+            'color' => 'text-info',
             'bg' => 'bg-info-subtle'
         ],
 
         // Evento editado
         'event_edited' => [
-            'icon' => 'bi-pencil-square', 
-            'color' => 'text-info', 
+            'icon' => 'bi-pencil-square',
+            'color' => 'text-info',
             'bg' => 'bg-info-subtle'
         ],
-        
+
         // Participante adicionado
         'participant_added' => [
-            'icon' => 'bi-person-check-fill', 
-            'color' => 'text-success', 
+            'icon' => 'bi-person-check-fill',
+            'color' => 'text-success',
             'bg' => 'bg-success-subtle'
         ],
 
         default => [
-            'icon' => 'bi-bell-fill', 
-            'color' => 'text-secondary', 
+            'icon' => 'bi-bell-fill',
+            'color' => 'text-secondary',
             'bg' => 'bg-light'
         ]
     };
@@ -84,49 +84,50 @@
     $link = '#';
 
     switch ($type) {
-        
+
         // CASO 1
         case 'event_update_request':
             if ($eventId) {
                 $link = route('events.my', [
-                    'tab' => 'created',       
-                    'target' => $eventId      
+                    'tab' => 'created',
+                    'target' => $eventId
                 ]);
             }
             break;
 
         // CASO 2
         case 'event_update_accepted':
-             if ($eventId) {
+            if ($eventId) {
                 $link = route('events.show', $eventId);
-             }
-             break;
+            }
+            break;
 
         // CASO 3
         case 'event_update_rejected':
-             $link = route('events.index'); 
-             break;
+            $link = route('events.index');
+            break;
 
         // CASO 4
         case 'invitation':
-            $link = route('events.my', ['tab' => 'invited']); 
+            $link = route('events.my', ['tab' => 'invited']);
             break;
 
         // CASO 5
         default:
             if ($eventId) {
                 $link = route('events.show', $eventId);
-            } elseif ($details->comment && $details->comment->event_id) {
-                 $link = route('events.show', $details->comment->event_id);
-            } elseif ($details->poll && $details->poll->event_id) {
-                 $link = route('events.show', $details->poll->event_id);
+            } elseif ($details?->comment?->event_id) {
+                $link = route('events.show', $details->comment->event_id);
+
+            } elseif ($details?->poll?->event_id) {
+                $link = route('events.show', $details->poll->event_id);
             }
             break;
     }
 
     $message = $details ? $details->message : 'Nova notificação.';
-    
-    $title = match($type) {
+
+    $title = match ($type) {
         'comment' => 'Novo Comentário',
         'poll' => 'Nova Sondagem',
         'invitation' => 'Convite Recebido',
@@ -141,14 +142,15 @@
     $itemClasses = !$notification->is_read ? 'bg-primary-subtle bg-opacity-10' : 'bg-white';
 @endphp
 
-<div id="notification-{{ $notification->id }}" 
-     class="list-group-item list-group-item-action p-3 border-0 border-bottom position-relative notification-item {{ !$notification->is_read ? 'unread' : '' }}">
-    
+<div id="notification-{{ $notification->id }}"
+    class="list-group-item list-group-item-action p-3 border-0 border-bottom position-relative notification-item {{ !$notification->is_read ? 'unread' : '' }}">
+
     <div class="d-flex align-items-center gap-3">
-        
+
         {{-- Ícone --}}
         <div class="flex-shrink-0">
-            <div class="rounded-circle d-flex align-items-center justify-content-center {{ $config['bg'] }}" style="width: 48px; height: 48px;">
+            <div class="rounded-circle d-flex align-items-center justify-content-center {{ $config['bg'] }}"
+                style="width: 48px; height: 48px;">
                 <i class="bi {{ $config['icon'] }} {{ $config['color'] }} fs-5"></i>
             </div>
         </div>
@@ -163,7 +165,7 @@
                     {{ $notification->created_at->diffForHumans() }}
                 </small>
             </div>
-            
+
             <p class="mb-0 text-secondary small text-truncate" style="max-width: 90%;">
                 {{ $message }}
             </p>
@@ -173,10 +175,8 @@
         <div class="flex-shrink-0 ms-2 d-flex flex-column align-items-end gap-1">
             @if(!$notification->is_read)
                 {{-- Botão AJAX --}}
-                <button class="btn btn-link text-muted p-0 mark-read-single position-relative" 
-                        title="Marcar como lida" 
-                        data-id="{{ $notification->id }}"
-                        style="z-index: 10; text-decoration: none;">
+                <button class="btn btn-link text-muted p-0 mark-read-single position-relative" title="Marcar como lida"
+                    data-id="{{ $notification->id }}" style="z-index: 10; text-decoration: none;">
                     <i class="bi bi-check2-circle fs-5 hover-primary"></i>
                 </button>
             @endif

@@ -290,7 +290,7 @@ a:hover {
 /* Hover*/
 .attendee-card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important;
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08) !important;
     border-color: #e9ecef;
 }
 
@@ -305,7 +305,7 @@ a:hover {
 }
 
 .btn-icon:hover {
-    background-color: #fee2e2 !important; 
+    background-color: #fee2e2 !important;
     color: #dc3545 !important;
     transform: scale(1.1);
 }
@@ -314,10 +314,73 @@ a:hover {
 .modal-dialog-scrollable .modal-body::-webkit-scrollbar {
     width: 6px;
 }
+
 .modal-dialog-scrollable .modal-body::-webkit-scrollbar-track {
     background: #f8f9fa;
 }
+
 .modal-dialog-scrollable .modal-body::-webkit-scrollbar-thumb {
     background-color: #dee2e6;
     border-radius: 10px;
+}
+
+/* Perfil */
+
+.hover-scale {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hover-scale:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .1) !important;
+}
+
+.hover-opacity-100:hover {
+    opacity: 1 !important;
+}
+
+.scrolling-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    padding-left: 50px;
+    padding-right: 50px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+.scrolling-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+/* Estilo dos Cartões */
+.event-card-horizontal {
+    min-width: 280px;
+    max-width: 280px;
+    flex: 0 0 auto;
+}
+
+/* Botões de Navegação Setas */
+.scroll-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50% !important;
+    background-color: white !important;
+    /* Força o fundo branco */
+    border: 1px solid #dee2e6 !important;
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    opacity: 0.9;
+}
+
+.scroll-btn:hover {
+    transform: scale(1.1);
+    background-color: #f8f9fa !important;
+    opacity: 1;
+    cursor: pointer;
 }
