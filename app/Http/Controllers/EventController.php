@@ -218,7 +218,7 @@ class EventController extends Controller
             // Notificar o Owner
             NotificationService::send(
                 userId: $event->creator_id,
-                type: 'eventupdate',
+                type: 'event_update_request',
                 message: $user->name . " solicitou entrar no evento '{$event->title}'",
                 relatedEntityId: $event->id,
                 priority: 'medium'
@@ -441,7 +441,7 @@ class EventController extends Controller
             if ($rowsAffected > 0) {
                 NotificationService::send(
                     userId: $userId,
-                    type: 'eventupdate',
+                    type: 'event_update_accepted', 
                     message: "Parabéns! Foste aceite no evento '{$event->title}'.",
                     relatedEntityId: $event->id,
                     priority: 'high'
@@ -478,7 +478,7 @@ class EventController extends Controller
         if ($rowsDeleted > 0) {
             NotificationService::send(
                 userId: $userId,
-                type: 'eventupdate',
+                type: 'event_update_rejected',
                 message: "O teu pedido para entrar no evento '{$event->title}' foi recusado.",
                 relatedEntityId: $event->id,
                 priority: 'medium'

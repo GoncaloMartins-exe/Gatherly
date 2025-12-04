@@ -91,7 +91,7 @@
 
                         {{-- Notificações --}}
                         <li>
-                            <a class="dropdown-item text-center small text-primary"
+                            <a class="nav-link fw-bold"
                                 href="{{ route('notifications.index') }}">
                                 Notificações
                             </a>

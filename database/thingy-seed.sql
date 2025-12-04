@@ -33,7 +33,6 @@ DROP TABLE IF EXISTS Report CASCADE;
 -- Drop Types
 DROP TYPE IF EXISTS Priority_message;
 DROP TYPE IF EXISTS Role_type;
-DROP TYPE IF EXISTS Notification_type;
 DROP TYPE IF EXISTS visibility_enum;
 DROP TYPE IF EXISTS event_status_enum;
 DROP TYPE IF EXISTS user_event_status_enum;
@@ -43,12 +42,11 @@ DROP TYPE IF EXISTS transaction_status_enum;
 DROP TYPE IF EXISTS ticket_status_enum;
 DROP TYPE IF EXISTS report_reason_enum;
 DROP TYPE IF EXISTS report_status_enum;
-
+DROP TYPE IF EXISTS Notification_type CASCADE;
 
 --Types
 CREATE TYPE Priority_message AS ENUM ('low', 'medium', 'high');
 CREATE TYPE Role_type AS ENUM ('user', 'admin');
-CREATE TYPE Notification_type AS ENUM ('comment', 'poll', 'eventupdate', 'invitation');
 CREATE TYPE visibility_enum AS ENUM ('public', 'private');
 CREATE TYPE event_status_enum AS ENUM ('scheduled', 'ongoing', 'finished', 'cancelled');
 CREATE TYPE user_event_status_enum AS ENUM ('pending', 'confirmed', 'cancelled', 'rejected');
@@ -58,6 +56,14 @@ CREATE TYPE transaction_status_enum AS ENUM ('pending', 'completed', 'cancelled'
 CREATE TYPE ticket_status_enum AS ENUM ('used', 'expired', 'pending','valid','cancelled');
 CREATE TYPE report_reason_enum AS ENUM ('spam','fraud','inappropriate','misleading','other');
 CREATE TYPE report_status_enum AS ENUM ('pending','action_taken','rejected');
+CREATE TYPE Notification_type AS ENUM (
+    'event_update_request', 
+    'event_update_accepted', 
+    'event_update_rejected', 
+    'poll', 
+    'comment', 
+    'invitation'
+);
 
 --Users
 CREATE TABLE Users (
@@ -206,16 +212,44 @@ CREATE TABLE UpdateNotification (
     type Notification_type NOT NULL,
     message VARCHAR(255),
 
+    -- Foreign Keys
     event_id INT REFERENCES Event(id) ON DELETE CASCADE,
     poll_id INT REFERENCES Poll(id) ON DELETE CASCADE,
     comment_id INT REFERENCES Comment(id) ON DELETE CASCADE,
     invitation_id INT REFERENCES Invitation(id) ON DELETE CASCADE,
 
     CHECK (
-        (type = 'eventupdate' AND event_id IS NOT NULL AND poll_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
-        OR (type = 'poll' AND poll_id IS NOT NULL AND event_id IS NULL AND comment_id IS NULL AND invitation_id IS NULL)
-        OR (type = 'comment' AND comment_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND invitation_id IS NULL)
-        OR (type = 'invitation' AND invitation_id IS NOT NULL AND event_id IS NULL AND poll_id IS NULL AND comment_id IS NULL)
+        (
+            type IN ('event_update_request', 'event_update_accepted', 'event_update_rejected') 
+            AND event_id IS NOT NULL 
+            AND poll_id IS NULL 
+            AND comment_id IS NULL 
+            AND invitation_id IS NULL
+        )
+        OR
+        (
+            type = 'poll' 
+            AND poll_id IS NOT NULL 
+            AND event_id IS NULL 
+            AND comment_id IS NULL 
+            AND invitation_id IS NULL
+        )
+        OR
+        (
+            type = 'comment' 
+            AND comment_id IS NOT NULL 
+            AND event_id IS NULL 
+            AND poll_id IS NULL 
+            AND invitation_id IS NULL
+        )
+        OR
+        (
+            type = 'invitation' 
+            AND invitation_id IS NOT NULL 
+            AND event_id IS NULL 
+            AND poll_id IS NULL 
+            AND comment_id IS NULL
+        )
     )
 );
 

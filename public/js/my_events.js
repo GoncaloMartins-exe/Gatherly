@@ -71,3 +71,39 @@
             window.location.reload();
         });
     });
+
+    document.addEventListener('DOMContentLoaded', function() {
+    // 1. Ler os parâmetros do URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const targetTab = urlParams.get('tab');
+    const targetEventId = urlParams.get('target');
+
+    // 2. Se houver instrução para abrir uma aba específica
+    if (targetTab) {
+        // Encontra o botão da aba correta 
+        const tabButton = document.querySelector(`#${targetTab}-tab`);
+        
+        if (tabButton) {
+            const tabInstance = new bootstrap.Tab(tabButton);
+            tabInstance.show();
+
+            // 3. Se houver um evento específico para destacar 
+            if (targetEventId) {
+                setTimeout(() => {
+                    // Tenta encontrar o cartão de pedidos pendentes
+                    const pendingCard = document.getElementById(`pending-requests-card-${targetEventId}`);  
+                    if (pendingCard) {
+                        // Garante que está visível
+                        pendingCard.style.display = 'block'; 
+                        // Scroll até ao elemento
+                        pendingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        // Efeito de destaque
+                        setTimeout(() => {
+                            pendingCard.classList.remove('border-3');
+                        }, 2000);
+                    }
+                }, 300);
+            }
+        }
+    }
+});

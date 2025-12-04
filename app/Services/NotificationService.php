@@ -31,13 +31,24 @@ class NotificationService
                 'invitation_id' => null,
             ];
 
-            // 3. Mapear FK
+            // 3. Mapeamento 
             match ($type) {
-                'eventupdate' => $detailData['event_id'] = $relatedEntityId,
-                'poll'        => $detailData['poll_id'] = $relatedEntityId,
-                'comment'     => $detailData['comment_id'] = $relatedEntityId,
-                'invitation'  => $detailData['invitation_id'] = $relatedEntityId,
-                default       => throw new Exception("Tipo inválido: $type"),
+                'eventupdate', 
+                'event_update_request',  // Alguém pediu para entrar 
+                'event_update_accepted', // Owner aceitou 
+                'event_update_rejected'  // Owner recusou 
+                    => $detailData['event_id'] = $relatedEntityId,
+
+                // Votações
+                'poll' => $detailData['poll_id'] = $relatedEntityId,
+
+                // Comentários
+                'comment' => $detailData['comment_id'] = $relatedEntityId,
+
+                // Convites
+                'invitation' => $detailData['invitation_id'] = $relatedEntityId,
+
+                default => throw new Exception("Tipo de notificação inválido: $type"),
             };
 
             // 4. Inserir na tabela filha
