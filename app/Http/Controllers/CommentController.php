@@ -7,26 +7,39 @@ use App\Models\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use App\Services\NotificationService;
 
 class CommentController extends Controller
 {
     use AuthorizesRequests;
-    
+
     public function store(Request $request, $eventId)
     {
         $event = Event::findOrFail($eventId);
-        
+
         $this->authorize('create', [Comment::class, $event]);
 
         $request->validate([
             'content' => 'required|string|max:1000',
         ]);
 
-        Comment::create([
+        // 1. Criar o comentário e guardar na variável
+        $comment = Comment::create([
             'content' => $request->content,
             'user_id' => Auth::id(),
             'event_id' => $event->id,
         ]);
+
+        // 2. Notificar o Owner 
+        if (Auth::id() !== $event->creator_id) {
+            NotificationService::send(
+                userId: $event->creator_id,
+                type: 'comment',
+                message: Auth::user()->name . " comentou no teu evento '{$event->title}'",
+                relatedEntityId: $comment->id,
+                priority: 'low'
+            );
+        }
 
         return back()->with('success', 'Comentário adicionado com sucesso!');
     }

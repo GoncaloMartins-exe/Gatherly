@@ -8,6 +8,7 @@ use App\Models\Event;
 use App\Models\Poll;
 use App\Models\PollOption;
 use App\Models\Vote;
+use App\Services\NotificationService;
 
 class PollController extends Controller
 {
@@ -15,23 +16,25 @@ class PollController extends Controller
     {
         $event = Event::findOrFail($eventId);
 
+        // 1. Autorização
         if ($event->creator_id !== auth()->id()) {
-            abort(403, '');
+            abort(403, 'Não tens permissão para criar sondagens neste evento.');
         }
 
+        // 2. Validação
         $request->validate([
             'content' => 'required|string|max:1024',
             'options' => 'required|array|min:2',
             'options.*' => 'required|string|max:255',
         ]);
 
-        // Create poll
+        // 3. Criar a Poll
         $poll = Poll::create([
             'content' => $request->content,
             'event_id' => $eventId,
         ]);
 
-        // Pool Options
+        // 4. Criar as Opções
         foreach ($request->options as $option) {
             PollOption::create([
                 'poll_id' => $poll->id,
@@ -39,15 +42,31 @@ class PollController extends Controller
             ]);
         }
 
-        return redirect()->back()->with('success', 'Votação Criada');
+        // 5. Notificar Participantes Confirmados
+        $attendees = $event->attendees()
+            ->where('users.id', '!=', Auth::id())
+            ->wherePivot('status', 'confirmed') 
+            ->get();
+
+        foreach ($attendees as $attendee) {
+            NotificationService::send(
+                userId: $attendee->id,
+                type: 'poll',
+                message: "Nova sondagem no evento '{$event->title}': {$poll->content}",
+                relatedEntityId: $poll->id,
+                priority: 'medium'
+            );
+        }
+
+        return redirect()->back()->with('success', 'Votação criada e participantes notificados.');
     }
 
     public function vote(Request $request, Poll $poll)
     {
         $isConfirmed = $poll->event->attendees()
-                            ->where('user_id', Auth::id())
-                            ->wherePivot('status', 'confirmed')
-                            ->exists();
+            ->where('user_id', Auth::id())
+            ->wherePivot('status', 'confirmed')
+            ->exists();
 
         if (!$isConfirmed) {
             return back()->with('error', 'Apenas participantes confirmados podem votar.');
@@ -66,7 +85,7 @@ class PollController extends Controller
 
         return back()->with('success', 'Voto registado com sucesso!');
     }
-    
+
     public function destroy(Poll $poll)
     {
         $user = Auth::user();

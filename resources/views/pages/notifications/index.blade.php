@@ -36,7 +36,7 @@
                     @else
                         <div class="list-group">
                             @foreach($attendeeNotifications as $notification)
-                                @include('partials.notification_item', ['notification' => $notification])
+                                @include('pages.partials.notification_item', ['notification' => $notification])
                             @endforeach
                         </div>
                     @endif
@@ -52,7 +52,7 @@
                     @else
                         <div class="list-group">
                             @foreach($ownerNotifications as $notification)
-                                @include('partials.notification_item', ['notification' => $notification])
+                                @include('pages.partials.notification_item', ['notification' => $notification])
                             @endforeach
                         </div>
                     @endif

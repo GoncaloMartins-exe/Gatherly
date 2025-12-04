@@ -215,6 +215,15 @@ class EventController extends Controller
         if (!$event->attendees()->where('user_id', $user->id)->exists()) {
             $event->attendees()->attach($user->id, ['status' => 'pending']);
 
+            // Notificar o Owner
+            NotificationService::send(
+                userId: $event->creator_id,
+                type: 'eventupdate',
+                message: $user->name . " solicitou entrar no evento '{$event->title}'",
+                relatedEntityId: $event->id,
+                priority: 'medium'
+            );
+
             return back()->with('success', 'Candidatura enviada! Aguarda aprovação do organizador.');
         }
 
@@ -405,7 +414,7 @@ class EventController extends Controller
         $event = Event::findOrFail($eventId);
         Gate::authorize('manage', $event);
 
-        // 1. VERIFICAÇÃO  DE CAPACIDADE
+        // 1. VERIFICAÇÃO DE CAPACIDADE
         $currentConfirmed = $event->attendees()
             ->wherePivot('status', 'confirmed')
             ->count();
@@ -419,11 +428,21 @@ class EventController extends Controller
             return back()->with('error', $message);
         }
 
-        // 2. Tentar atualiza
+        // 2. Tentar atualizar
         try {
             $event->attendees()->updateExistingPivot($userId, ['status' => 'confirmed']);
+
+            // --- NOTIFICAÇÃO ---
+            NotificationService::send(
+                userId: $userId,
+                type: 'eventupdate',
+                message: "Parabéns! Foste aceite no evento '{$event->title}'.",
+                relatedEntityId: $event->id,
+                priority: 'high'
+            );
+
         } catch (\Exception $e) {
-            $message = 'Erro: Capacidade esgotad.';
+            $message = 'Erro: Capacidade esgotada.';
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => $message], 422);
             }
@@ -443,6 +462,15 @@ class EventController extends Controller
         Gate::authorize('manage', $event);
 
         $event->attendees()->detach($userId);
+
+        // --- NOTIFICAÇÃO ---
+        NotificationService::send(
+            userId: $userId,
+            type: 'eventupdate',
+            message: "O teu pedido para entrar no evento '{$event->title}' foi recusado.",
+            relatedEntityId: $event->id,
+            priority: 'medium'
+        );
 
         if ($request->wantsJson()) {
             return response()->json(['success' => true, 'message' => 'Rejeitado']);
