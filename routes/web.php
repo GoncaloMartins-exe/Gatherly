@@ -26,7 +26,7 @@ use App\Http\Controllers\NotificationController;
 
 // --- PÁGINA PRINCIPAL E PESQUISA ---
 Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::get('/search', [EventController::class, 'searchApi'])->name('api.search');
+Route::get('/api/search', [EventController::class, 'searchApi'])->name('api.search');
 
 // --- AUTENTICAÇÃO ---
 Route::middleware('guest')->group(function () {
