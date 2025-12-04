@@ -384,3 +384,47 @@ a:hover {
     opacity: 1;
     cursor: pointer;
 }
+
+/* Card evento */
+
+.hover-scale {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease;
+}
+.hover-scale:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.15) !important;
+}
+
+/* imagem não fica distorcida */
+.object-fit-cover {
+    object-fit: cover;
+}
+
+/* Efeito vidro */
+.backdrop-blur {
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+}
+
+/* Página de Evento */
+    .event-cover {
+        height: 320px; 
+        width: 100%;
+        background-color: #f8f9fa;
+        overflow: hidden;
+    }
+    
+    .sticky-sidebar {
+        position: -webkit-sticky;
+        position: sticky;
+        top: 2rem;
+        z-index: 10;
+    }
+
+    .attendee-avatar {
+        transition: transform 0.2s;
+    }
+    .attendee-avatar:hover {
+        transform: scale(1.1);
+        z-index: 2;
+    }
