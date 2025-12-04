@@ -124,7 +124,25 @@
                                 <th>ID</th>
                                 <th>Evento</th>
                                 <th>Reportado Por</th>
-                                <th>Motivo</th>
+                                <th>
+                                    <div class="dropdown">
+                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" 
+                                                type="button" 
+                                                data-bs-toggle="dropdown" 
+                                                aria-expanded="false">
+                                            Motivo <i class="bi ms-1"></i>
+                                        </button>
+                                        <ul class="dropdown-menu shadow">
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('all', this)">Todos</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('spam', this)">Spam</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('fraud', this)">Fraude</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('inappropriate', this)">Inapropriado</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('misleading', this)">Enganoso</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="filterByReason('other', this)">Outro</a></li>
+                                        </ul>
+                                    </div>
+                                </th>
                                 <th>
                                     <div class="dropdown">
                                         <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" 
@@ -170,7 +188,7 @@
                             @endphp
 
                             @forelse($reports as $report)
-                                <tr class="report-row" data-type="{{ $report->event ? 'event' : ($report->comment ? 'comment' : 'unknown') }}" data-status="{{ $report->status }}">
+                                <tr class="report-row" data-type="{{ $report->event ? 'event' : ($report->comment ? 'comment' : 'unknown') }}" data-status="{{ $report->status }}" data-reason="{{ $report->reason }}">
                                     <td>{{ $report->id }}</td>
                                     <td>
                                         @if($report->event)

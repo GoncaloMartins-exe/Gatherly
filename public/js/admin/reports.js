@@ -16,7 +16,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-
     const statusSelect = document.getElementById('modalReportStatusSelect');
     const updateBtn = document.getElementById('updateReportStatusBtn');
     const modalEl = document.getElementById('reportModal');
@@ -91,6 +90,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     const btn = row.querySelector('.verReportBtn');
                     btn.dataset.status = newStatus;
 
+                    applyFilters();
+
                     bsModal.hide();
                 } else {
                     alert(data.message || 'Erro ao atualizar status.');
@@ -104,9 +105,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-
 let currentTypeFilter = 'all';
 let currentStatusFilter = 'all';
+let currentReasonFilter = 'all';
 
 function applyFilters() {
     const rows = document.querySelectorAll('.report-row');
@@ -114,12 +115,13 @@ function applyFilters() {
     rows.forEach(row => {
         const rowType = row.getAttribute('data-type');
         const rowStatus = row.getAttribute('data-status');
+        const rowReason = row.getAttribute('data-reason');
 
         const typeMatch = (currentTypeFilter === 'all') || (rowType === currentTypeFilter);
-
         const statusMatch = (currentStatusFilter === 'all') || (rowStatus === currentStatusFilter);
+        const reasonMatch = (currentReasonFilter === 'all') || (rowReason === currentReasonFilter);
 
-        if (typeMatch && statusMatch) {
+        if (typeMatch && statusMatch && reasonMatch) {
             row.style.display = '';
         } else {
             row.style.display = 'none';
@@ -141,5 +143,20 @@ window.filterReports = function(type, btn) {
 
 window.filterByStatus = function(status, item) {    
     currentStatusFilter = status;
+    
+    const button = item.closest('.dropdown').querySelector('.dropdown-toggle');
+    const displayStatus = (status === 'all') ? 'Status' : item.innerText.trim();
+    button.innerHTML = displayStatus + ' <i class="bi ms-1"></i>';
+
+    applyFilters();
+};
+
+window.filterByReason = function(reason, item) {
+    currentReasonFilter = reason;
+    
+    const button = item.closest('.dropdown').querySelector('.dropdown-toggle');
+    const displayReason = (reason === 'all') ? 'Motivo' : item.innerText.trim();
+    button.innerHTML = displayReason + ' <i class="bi ms-1"></i>';
+
     applyFilters();
 };
