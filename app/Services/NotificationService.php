@@ -13,14 +13,14 @@ class NotificationService
     {
         return DB::transaction(function () use ($userId, $type, $message, $relatedEntityId, $priority) {
             
-            // 1. Inserir na tabela Notification (tabela pai)
+            // 1. Inserir na tabela Notification
             $notification = Notification::create([
                 'user_id' => $userId,
                 'is_read' => false,
                 'priority' => strtolower($priority), 
             ]);
 
-            // 2. Preparar dados da tabela UpdateNotification (tabela filha)
+            // 2. Preparar dados da tabela UpdateNotification
             $detailData = [
                 'notification_id' => $notification->id, 
                 'type' => $type, 

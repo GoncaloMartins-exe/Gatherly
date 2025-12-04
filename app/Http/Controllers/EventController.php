@@ -419,30 +419,37 @@ class EventController extends Controller
             ->wherePivot('status', 'confirmed')
             ->count();
 
-        if ($currentConfirmed >= $event->capacity) {
-            $message = 'O evento já atingiu a capacidade máxima!';
+        $isAlreadyConfirmed = $event->attendees()
+            ->where('user_id', $userId)
+            ->wherePivot('status', 'confirmed')
+            ->exists();
 
-            if ($request->wantsJson()) {
-                return response()->json(['success' => false, 'message' => $message], 422);
-            }
-            return back()->with('error', $message);
+        if (!$isAlreadyConfirmed && $currentConfirmed >= $event->capacity) {
+             $message = 'O evento já atingiu a capacidade máxima!';
+             if ($request->wantsJson()) {
+                 return response()->json(['success' => false, 'message' => $message], 422);
+             }
+             return back()->with('error', $message);
         }
 
         // 2. Tentar atualizar
         try {
-            $event->attendees()->updateExistingPivot($userId, ['status' => 'confirmed']);
+            $rowsAffected = $event->attendees()
+                ->wherePivot('status', '!=', 'confirmed') 
+                ->updateExistingPivot($userId, ['status' => 'confirmed']);
 
-            // --- NOTIFICAÇÃO ---
-            NotificationService::send(
-                userId: $userId,
-                type: 'eventupdate',
-                message: "Parabéns! Foste aceite no evento '{$event->title}'.",
-                relatedEntityId: $event->id,
-                priority: 'high'
-            );
+            if ($rowsAffected > 0) {
+                NotificationService::send(
+                    userId: $userId,
+                    type: 'eventupdate',
+                    message: "Parabéns! Foste aceite no evento '{$event->title}'.",
+                    relatedEntityId: $event->id,
+                    priority: 'high'
+                );
+            }
 
         } catch (\Exception $e) {
-            $message = 'Erro: Capacidade esgotada.';
+            $message = 'Erro ao processar a aceitação.';
             if ($request->wantsJson()) {
                 return response()->json(['success' => false, 'message' => $message], 422);
             }
@@ -461,19 +468,24 @@ class EventController extends Controller
         $event = Event::findOrFail($eventId);
         Gate::authorize('manage', $event);
 
-        $event->attendees()->detach($userId);
+        $rowsDeleted = $event->attendees()
+            ->newPivotStatement()
+            ->where('event_id', $eventId)
+            ->where('user_id', $userId)
+            ->where('status', 'pending') 
+            ->delete();
 
-        // --- NOTIFICAÇÃO ---
-        NotificationService::send(
-            userId: $userId,
-            type: 'eventupdate',
-            message: "O teu pedido para entrar no evento '{$event->title}' foi recusado.",
-            relatedEntityId: $event->id,
-            priority: 'medium'
-        );
-
+        if ($rowsDeleted > 0) {
+            NotificationService::send(
+                userId: $userId,
+                type: 'eventupdate',
+                message: "O teu pedido para entrar no evento '{$event->title}' foi recusado.",
+                relatedEntityId: $event->id,
+                priority: 'medium'
+            );
+        } 
         if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'message' => 'Rejeitado']);
+            return response()->json(['success' => true, 'message' => 'Pedido rejeitado ou inexistente.']);
         }
 
         return back()->with('success', 'Candidatura rejeitada.');
