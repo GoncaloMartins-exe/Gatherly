@@ -170,7 +170,7 @@
                                             </button>
                                         </form>
 
-                                    {{-- CENÁRIO 2: Mostra Resultados (user votou, admin e owner) --}}
+                                        {{-- CENÁRIO 2: Mostra Resultados (user votou, admin e owner) --}}
                                     @elseif($userVoted || !$poll->is_open || (Auth::check() && Auth::user()->can('view', $poll)))
                                         <div class="d-flex flex-column gap-3">
                                             @foreach($poll->options as $option)
@@ -647,58 +647,83 @@
     {{-- POP UP DE PARTICIPANTES --}}
     <div class="modal fade" id="attendeesModal" tabindex="-1" aria-labelledby="attendeesModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-            <div class="modal-content">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
 
-                <div class="modal-header">
-                    <h5 class="modal-title" id="attendeesModalLabel">Participantes do Evento</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <div class="modal-header border-0 bg-light px-4 py-3">
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark" id="attendeesModalLabel">Participantes</h5>
+                        <p class="mb-0 text-muted small">
+                            Total de confirmados: {{ $event->attendees->where('membership.status', 'confirmed')->count() }}
+                        </p>
+                    </div>
+                    <button type="button" class="btn-close bg-white rounded-circle shadow-sm p-2" data-bs-dismiss="modal"
+                        aria-label="Close" style="opacity: 1;"></button>
                 </div>
 
-                <div class="modal-body">
-                    <div class="list-group list-group-flush">
+                <div class="modal-body px-2 bg-light">
+                    <div class="d-flex flex-column gap-2">
                         @forelse($event->attendees->where('membership.status', 'confirmed') as $attendee)
 
                             <div id="attendee-row-{{ $attendee->id }}"
-                                class="list-group-item d-flex align-items-center px-2 py-2">
+                                class="attendee-card d-flex align-items-center p-3 bg-white rounded-3 shadow-sm position-relative">
 
-                                {{-- 1. Imagem --}}
-                                <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
-                                    class="rounded-circle me-3" width="40" height="40" style="object-fit: cover;">
-
-                                {{-- 2. Nome e Data --}}
-                                <div class="flex-grow-1">
-                                    <a href="{{ route('users.show', $attendee->id) }}"
-                                        class="fw-bold d-block text-dark text-decoration-none">
-                                        {{ $attendee->name }}
-                                    </a>
-                                    <small class="text-muted">
-                                        Entrou em
-                                        {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d/m/Y') : 'N/A' }}
-                                    </small>
+                                {{-- Imagem com Borda --}}
+                                <div class="flex-shrink-0 position-relative">
+                                    <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
+                                        class="rounded-circle border border-2 border-white shadow-sm" width="48" height="48"
+                                        style="object-fit: cover;">
                                 </div>
 
-                                {{-- 3. Botão de Remover --}}
-                                @can('removeAttendee', $event)
-                                    @if($attendee->id !== Auth::id())
-                                        <form
-                                            action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}"
-                                            method="POST" class="ms-auto ps-2" onsubmit="handleKick(event, {{ $attendee->id }})">
-                                            @csrf
-                                            @method('DELETE')
+                                {{-- 2. Informação --}}
+                                <div class="flex-grow-1 ms-3 min-w-0">
+                                    <a href="{{ route('users.show', $attendee->id) }}"
+                                        class="fw-bold text-dark text-decoration-none text-truncate d-block stretched-link"
+                                        style="max-width: 90%;">
+                                        {{ $attendee->name }}
+                                    </a>
+                                    <div class="d-flex align-items-center text-muted small mt-1">
+                                        <i class="bi bi-calendar-check me-1"></i>
+                                        <span>Desde
+                                            {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('d M, Y') : 'N/A' }}</span>
+                                    </div>
+                                </div>
 
-                                            <button type="submit" class="btn btn-link p-0 text-decoration-none text-muted remove-btn"
-                                                title="Remover participante" style="transition: color 0.2s ease;">
-                                                <i class="bi bi-x-lg" style="font-size: 1.1rem;"></i>
-                                            </button>
-                                        </form>
-                                    @endif
-                                @endcan
+                                {{-- 3. Ações  --}}
+                                <div class="flex-shrink-0 ms-2 position-relative" style="z-index: 2;">
+                                    @can('removeAttendee', $event)
+                                        @if($attendee->id !== Auth::id())
+                                            <form
+                                                action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}"
+                                                method="POST" onsubmit="handleKick(event, {{ $attendee->id }})">
+                                                @csrf
+                                                @method('DELETE')
 
+                                                <button type="submit"
+                                                    class="btn btn-icon btn-light text-danger rounded-circle shadow-sm remove-btn"
+                                                    title="Remover do evento" data-bs-toggle="tooltip">
+                                                    <i class="bi bi-person-x-fill"></i>
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @endcan
+                                </div>
                             </div>
+
                         @empty
-                            <p class="text-center text-muted py-3">Ainda não há participantes confirmados.</p>
+                            <div class="text-center py-5">
+                                <div class="bg-white rounded-circle d-inline-flex p-4 mb-3 shadow-sm text-muted">
+                                    <i class="bi bi-people fs-1 opacity-50"></i>
+                                </div>
+                                <h6 class="fw-bold text-secondary">Ainda sem participantes</h6>
+                                <p class="text-muted small mb-0">Partilha o evento para começares a ver pessoas aqui!</p>
+                            </div>
                         @endforelse
                     </div>
+                </div>
+
+                <div class="modal-footer border-0 bg-light">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4"
+                        data-bs-dismiss="modal">Fechar</button>
                 </div>
             </div>
         </div>

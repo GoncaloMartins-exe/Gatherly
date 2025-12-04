@@ -275,3 +275,45 @@ a:hover {
     background-color: #a6d3ff;
     cursor: pointer;
 }
+
+/* POP UP participantes*/
+
+.attendee-card {
+    transition: all 0.2s ease-in-out;
+    border: 1px solid transparent;
+}
+
+/* Hover*/
+.attendee-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 .5rem 1rem rgba(0,0,0,.08) !important;
+    border-color: #e9ecef;
+}
+
+/* Botão de kick */
+.btn-icon {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+
+.btn-icon:hover {
+    background-color: #fee2e2 !important; 
+    color: #dc3545 !important;
+    transform: scale(1.1);
+}
+
+/* scrollbar */
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar {
+    width: 6px;
+}
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar-track {
+    background: #f8f9fa;
+}
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar-thumb {
+    background-color: #dee2e6;
+    border-radius: 10px;
+}
