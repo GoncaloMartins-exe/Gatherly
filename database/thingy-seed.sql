@@ -257,15 +257,27 @@ CREATE TABLE UpdateNotification (
 
 CREATE TABLE Report (
     id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    event_id INT REFERENCES Event(id) ON DELETE SET NULL,
+    event_id INT NOT NULL REFERENCES Event(id) ON DELETE CASCADE, 
+    comment_id INT REFERENCES Comment(id) ON DELETE CASCADE,
     reporter_user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
     reason report_reason_enum NOT NULL,
     details TEXT,
     status report_status_enum NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    
-    UNIQUE(event_id, reporter_user_id)
+
+    CHECK (
+        (comment_id IS NOT NULL) OR 
+        (comment_id IS NULL AND event_id IS NOT NULL) 
+    )
 );
+
+CREATE UNIQUE INDEX idx_unique_comment_report
+ON Report (reporter_user_id, comment_id)
+WHERE comment_id IS NOT NULL;
+
+CREATE UNIQUE INDEX idx_unique_event_report
+ON Report (reporter_user_id, event_id)
+WHERE comment_id IS NULL;
 
 -- Performance Indexes
 
@@ -284,6 +296,12 @@ CREATE INDEX idx_comments_event_created ON Comment USING btree (event_id, create
 
 -- IDX05
 CREATE INDEX idx_invitations_receiver_id ON Invitation USING btree (receiver_id);
+
+-- IDX06
+CREATE INDEX idx_reports_comment_id ON Report USING btree (comment_id);
+
+-- IDX07
+CREATE INDEX idx_reports_status_comment_event ON Report USING btree (status, comment_id, event_id);
 
 -- Full-Text Search IDX01
 
@@ -683,16 +701,35 @@ INSERT INTO Vote (user_id, option_id, voted_at) VALUES
 (6, 3, NOW()); -- Frank votou Cibersegurança
 
 
--- 8. REPORTS (Para testar Painel Admin)
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(5, 12, 'spam', 'Este evento parece ser publicidade enganosa de apostas.', 'pending');
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(6, 11, 'fraud', 'Suspeita de fraude financeira associada ao evento.', 'pending');
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(7, 10, 'inappropriate', 'Conteúdo inapropriado para menores de idade.', 'pending');
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(8, 9, 'misleading', 'O título do evento induz em erro quanto ao conteúdo real.', 'pending');
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(9, 8, 'other', 'O evento apresenta outro tipo de problema não categorizado.', 'pending');
+-- 8. REPORTS DE EVENTOS
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(5, NULL, 12, 'spam', 'Este evento parece ser publicidade enganosa de apostas.', 'pending');
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(6, NULL, 11, 'fraud', 'Suspeita de fraude financeira associada ao evento.', 'pending');
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(7, NULL, 10, 'inappropriate', 'Conteúdo inapropriado para menores de idade.', 'pending');
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(8, NULL, 9, 'misleading', 'O título do evento induz em erro quanto ao conteúdo real.', 'pending');
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(9, NULL, 8, 'other', 'O evento apresenta outro tipo de problema não categorizado.', 'pending');
+
+
+-- 9. REPORTS DE COMENTÁRIOS
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(1, 1, 7, 'spam', 'Comentário contém links de phishing.', 'pending');
+
+-- Report ao Comentário 2 (Event 1): Fraude
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(1, 2, 6, 'fraud', 'Utilizador a tentar vender bilhetes falsos (simulando).', 'pending');
+
+-- Report ao Comentário 3 (Event 1): Inapropriado
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(1, 3, 5, 'inappropriate', 'Linguagem abusiva e ofensiva.', 'action_taken');
 
 -- FIM DO SCRIPT
