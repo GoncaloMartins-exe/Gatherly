@@ -62,7 +62,9 @@ CREATE TYPE Notification_type AS ENUM (
     'event_update_rejected', 
     'poll', 
     'comment', 
-    'invitation'
+    'invitation',
+    'event_edited',
+    'participant_added'
 );
 
 --Users
@@ -220,7 +222,7 @@ CREATE TABLE UpdateNotification (
 
     CHECK (
         (
-            type IN ('event_update_request', 'event_update_accepted', 'event_update_rejected') 
+            type IN ('event_update_request', 'event_update_accepted', 'event_update_rejected', 'event_edited', 'participant_added')
             AND event_id IS NOT NULL 
             AND poll_id IS NULL 
             AND comment_id IS NULL 

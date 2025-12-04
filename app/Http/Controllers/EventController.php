@@ -331,8 +331,24 @@ class EventController extends Controller
 
         // Atualizar
         $event->update($validated);
-
         $event->categories()->sync($validated['categories']);
+
+        // --- NOTIFICAÇÃO ---
+        $attendees = $event->attendees()
+                           ->wherePivot('status', 'confirmed')
+                           ->get();
+
+        foreach ($attendees as $attendee) {
+            if ($attendee->id !== Auth::id()) {
+                NotificationService::send(
+                    userId: $attendee->id,
+                    type: 'event_edited',
+                    message: "O evento '{$event->title}' sofreu alterações.",
+                    relatedEntityId: $event->id,
+                    priority: 'medium'
+                );
+            }
+        }
 
         return redirect()->route('events.show', $event->id)
             ->with('success', 'Evento atualizado com sucesso!');
@@ -366,10 +382,20 @@ class EventController extends Controller
             return back()->with('error', 'O utilizador já pertence a este evento.');
         }
 
+        // Adiciona o utilizador
         $event->attendees()->attach($user->id, [
             'status' => 'confirmed',
             'joined_at' => now(),
         ]);
+
+        // --- NOTIFICAÇÃO ---
+        NotificationService::send(
+            userId: $user->id,
+            type: 'participant_added',
+            message: "Foste adicionado ao evento '{$event->title}' pelo organizador.",
+            relatedEntityId: $event->id,
+            priority: 'medium'
+        );
 
         return back()->with('success', 'Utilizador adicionado com sucesso!');
     }

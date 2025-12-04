@@ -59,6 +59,20 @@
             'bg' => 'bg-info-subtle'
         ],
 
+        // Evento editado
+        'event_edited' => [
+            'icon' => 'bi-pencil-square', 
+            'color' => 'text-info', 
+            'bg' => 'bg-info-subtle'
+        ],
+        
+        // Participante adicionado
+        'participant_added' => [
+            'icon' => 'bi-person-check-fill', 
+            'color' => 'text-success', 
+            'bg' => 'bg-success-subtle'
+        ],
+
         default => [
             'icon' => 'bi-bell-fill', 
             'color' => 'text-secondary', 
@@ -119,6 +133,8 @@
         'event_update_request' => 'Pedido de Entrada',
         'event_update_accepted' => 'Candidatura Aceite!',
         'event_update_rejected' => 'Candidatura Recusada',
+        'event_edited' => 'Evento Atualizado',
+        'participant_added' => 'Novo Evento na Agenda',
         default => 'Atualização'
     };
 

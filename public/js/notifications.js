@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', function () {
+    
     const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
     const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
 
@@ -12,38 +13,41 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Função auxiliar para atualizar o badge
-    function decrementBadge(badgeId) {
-        const badge = document.getElementById(badgeId);
-        if (badge && !badge.classList.contains('d-none')) {
-            let currentCount = parseInt(badge.innerText);
-            let newCount = currentCount - 1;
-
-            if (newCount <= 0) {
-                // Se chegar a zero, escondemos o badge
-                badge.classList.add('d-none');
-                badge.innerText = '0';
+    // --- FUNÇÃO DE ATUALIZAÇÃO BADGES  ---
+    function updateBadges(tabBadgeId) {
+        // 1. Atualizar o Badge da Aba 
+        const tabBadge = document.getElementById(tabBadgeId);
+        if (tabBadge && !tabBadge.classList.contains('d-none')) {
+            let count = parseInt(tabBadge.innerText) - 1;
+            if (count <= 0) {
+                tabBadge.classList.add('d-none');
+                tabBadge.innerText = '0';
             } else {
-                // Caso contrário, apenas atualizamos o número
-                badge.innerText = newCount;
+                tabBadge.innerText = count;
+            }
+        }
+
+        // 2. Atualizar o Badge da Navbar 
+        const navbarBadge = document.getElementById('navbar-badge');
+        if (navbarBadge) {
+            let navCount = parseInt(navbarBadge.innerText) - 1;
+            if (navCount <= 0) {
+                navbarBadge.remove();
+            } else {
+                navbarBadge.innerText = navCount;
             }
         }
     }
 
-    // ---------------------------------------------------------
-    // 1. Lógica para Botões Individuais
-    // ---------------------------------------------------------
+    // --- LÓGICA INDIVIDUAL ---
     document.body.addEventListener('click', function(e) {
         const btn = e.target.closest('.mark-read-single');
-
         if (btn) {
-            e.preventDefault(); 
-            e.stopPropagation(); 
-
+            e.preventDefault(); e.stopPropagation();
             const notificationId = btn.getAttribute('data-id');
             const notificationRow = document.getElementById(`notification-${notificationId}`);
 
-            btn.style.opacity = '0.5';
+            btn.style.opacity = '0.5'; 
             btn.style.pointerEvents = 'none';
 
             sendMarkReadRequest(`/notifications/${notificationId}/read`)
@@ -53,72 +57,59 @@ document.addEventListener('DOMContentLoaded', function () {
                 })
                 .then(data => {
                     if (data.success) {
-                        // 1. Atualizar visual da linha
                         if (notificationRow) {
                             notificationRow.classList.remove('unread');
                             notificationRow.classList.add('read');
                         }
                         
-                        // 2. Descobrir qual badge atualizar
+                        // Determinar qual aba atualizar
                         if (btn.closest('#attendee-list')) {
-                            decrementBadge('attendee-badge');
+                            updateBadges('attendee-badge');
                         } else if (btn.closest('#owner-list')) {
-                            decrementBadge('owner-badge');
+                            updateBadges('owner-badge');   
                         }
 
-                        // 3. Remover o botão de ação
                         btn.remove(); 
                     }
                 })
                 .catch(error => {
-                    console.error('Erro:', error);
+                    console.error(error);
                     btn.style.opacity = '1';
                     btn.style.pointerEvents = 'auto';
                 });
         }
     });
 
-    // ---------------------------------------------------------
-    // 2. Lógica para Marcar Todas
-    // ---------------------------------------------------------
+    // --- LÓGICA MARCAR TODAS ---
     const markAllBtn = document.getElementById('mark-all-btn');
-
     if (markAllBtn) {
         markAllBtn.addEventListener('click', function () {
-            
             const originalText = this.innerHTML;
-            this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> A processar...';
+            this.innerHTML = '<span class="spinner-border spinner-border-sm"></span> A processar...';
             this.disabled = true;
 
             sendMarkReadRequest('/notifications/read-all')
-                .then(response => {
-                    if (response.ok) return response.json();
-                    throw new Error('Erro ao marcar todas.');
-                })
+                .then(response => { if (response.ok) return response.json(); throw new Error('Erro'); })
                 .then(data => {
                     if (data.success) {
-                        // 1. Remover estilo 'unread' de todas as notificações
-                        document.querySelectorAll('.notification-item.unread').forEach(item => {
-                            item.classList.remove('unread');
-                        });
+                        document.querySelectorAll('.notification-item.unread').forEach(i => i.classList.remove('unread'));
+                        document.querySelectorAll('.mark-read-single').forEach(b => b.remove());
 
-                        // 2. Remover todos os botões individuais
-                        document.querySelectorAll('.mark-read-single').forEach(btn => btn.remove());
-
-                        // 3. Esconder ambos os badges imediatamente
+                        // Esconder os badges
                         const attendeeBadge = document.getElementById('attendee-badge');
                         const ownerBadge = document.getElementById('owner-badge');
-                        
+                        const navbarBadge = document.getElementById('navbar-badge');
+
                         if (attendeeBadge) attendeeBadge.classList.add('d-none');
                         if (ownerBadge) ownerBadge.classList.add('d-none');
+                        if (navbarBadge) navbarBadge.remove(); 
 
-                        // 4. Feedback final no botão principal e remover
                         this.innerHTML = '<i class="bi bi-check2-all"></i> Feito!';
                         setTimeout(() => this.remove(), 1000);
                     }
                 })
                 .catch(error => {
-                    console.error('Erro:', error);
+                    console.error(error);
                     this.innerHTML = originalText;
                     this.disabled = false;
                 });
