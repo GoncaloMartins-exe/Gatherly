@@ -160,7 +160,13 @@
                                         </ul>
                                     </div>
                                 </th>
-                                <th>Data</th>
+                                <th class="cursor-pointer">
+                                    <a href="#" 
+                                    class="btn btn-link text-dark text-decoration-none p-0 fw-bold border-0"
+                                    onclick="toggleDateSort(this); return false;">
+                                        Data <span id="reportDateSortIndicator" class="ms-1"></span>
+                                    </a>
+                                </th>
                                 <th class="text-end">Ações</th>
                             </tr>
                         </thead>
@@ -188,7 +194,7 @@
                             @endphp
 
                             @forelse($reports as $report)
-                                <tr class="report-row" data-type="{{ $report->event ? 'event' : ($report->comment ? 'comment' : 'unknown') }}" data-status="{{ $report->status }}" data-reason="{{ $report->reason }}">
+                                <tr class="report-row" data-type="{{ $report->event ? 'event' : ($report->comment ? 'comment' : 'unknown') }}" data-status="{{ $report->status }}" data-reason="{{ $report->reason }}" data-timestamp="{{ $report->created_at->timestamp }}">
                                     <td>{{ $report->id }}</td>
                                     <td>
                                         @if($report->event)

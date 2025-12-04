@@ -1,3 +1,8 @@
+let currentTypeFilter = 'all';
+let currentStatusFilter = 'all';
+let currentReasonFilter = 'all';
+let currentSortDirection = 'asc';
+
 document.addEventListener('DOMContentLoaded', function () {
     
     const activeTabId = localStorage.getItem('activeAdminTab');
@@ -15,6 +20,15 @@ document.addEventListener('DOMContentLoaded', function () {
             localStorage.setItem('activeAdminTab', event.target.id);
         });
     });
+
+    const indicator = document.getElementById('reportDateSortIndicator');
+    if (indicator) {
+        indicator.innerHTML = currentSortDirection === 'asc' 
+            ? '<i class="bi bi-caret-down-fill small-icon"></i>'
+            : '<i class="bi bi-caret-up-fill small-icon"></i>';
+    }
+    
+    sortReportsByDate(true); 
 
     const statusSelect = document.getElementById('modalReportStatusSelect');
     const updateBtn = document.getElementById('updateReportStatusBtn');
@@ -105,10 +119,6 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 });
 
-let currentTypeFilter = 'all';
-let currentStatusFilter = 'all';
-let currentReasonFilter = 'all';
-
 function applyFilters() {
     const rows = document.querySelectorAll('.report-row');
 
@@ -160,3 +170,58 @@ window.filterByReason = function(reason, item) {
 
     applyFilters();
 };
+
+window.toggleDateSort = function(element) {
+    currentSortDirection = currentSortDirection === 'desc' ? 'asc' : 'desc';
+
+    const indicator = document.getElementById('reportDateSortIndicator');
+    if (currentSortDirection === 'desc') {
+        indicator.innerHTML = '<i class="bi bi-caret-up-fill small-icon"></i>'; 
+    } else {
+        indicator.innerHTML = '<i class="bi bi-caret-down-fill small-icon"></i>';
+    }
+
+    sortReportsByDate();
+};
+
+function sortReportsByDate(initialSort = false) {
+    const tableBody = document.querySelector('#reportsTab .table tbody');
+    if (!tableBody) return;
+
+    const rows = Array.from(tableBody.querySelectorAll('.report-row'));
+
+    rows.sort((a, b) => {
+        const dateA = a.dataset.timestamp 
+            ? parseInt(a.dataset.timestamp) 
+            : new Date(a.children[5].textContent.split('/').reverse().join('/')).getTime();
+        
+        const dateB = b.dataset.timestamp 
+            ? parseInt(b.dataset.timestamp) 
+            : new Date(b.children[5].textContent.split('/').reverse().join('/')).getTime();
+
+        const idA = parseInt(a.querySelector('.verReportBtn').dataset.id || a.children[0].textContent.trim());
+        const idB = parseInt(b.querySelector('.verReportBtn').dataset.id || b.children[0].textContent.trim());
+        
+        let comparison = 0;
+
+        if (dateA > dateB) {
+            comparison = 1;
+        } else if (dateA < dateB) {
+            comparison = -1;
+        }
+        
+        if (comparison === 0) {
+            if (idA > idB) {
+                comparison = 1;
+            } else if (idA < idB) {
+                comparison = -1;
+            }
+        }
+        
+        return currentSortDirection === 'asc' ? comparison : comparison * -1;
+    });
+
+    rows.forEach(row => tableBody.appendChild(row));
+    
+    applyFilters();
+}
