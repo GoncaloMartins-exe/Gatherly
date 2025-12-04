@@ -15,6 +15,8 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\NotificationController;
+
 
 /*
 |--------------------
@@ -54,7 +56,11 @@ Route::middleware('auth')->group(function () {
         Route::delete('/', 'destroy')->name('profile.destroy');
     });
 
-    // 2. GESTÃO/PARTICIPAÇÃO DE EVENTOS
+    // 2. NOTIFICAÇÕES
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+
+    // 3. GESTÃO/PARTICIPAÇÃO DE EVENTOS
     Route::controller(EventController::class)->group(function () {
         // Eventos
         Route::get('/my-events', 'myEvents')->name('events.my');

@@ -3,16 +3,16 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Event; 
+use App\Models\Event;
 use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse; 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use App\Models\Comment;
 use App\Models\Category;
 use \App\Models\User;
 use \App\Models\Invitation;
-
+use App\Services\NotificationService;
 class EventController extends Controller
 {
     /**
@@ -47,7 +47,7 @@ class EventController extends Controller
         Gate::authorize('create', Event::class);
 
         // Categorias
-        $categories = Category::orderBy('name')->get(); 
+        $categories = Category::orderBy('name')->get();
 
         // Enviar para a View 
         return view('pages.event_create', compact('categories'));
@@ -56,7 +56,7 @@ class EventController extends Controller
     /**
      * Guarda um novo evento na base de dados.
      */
-   public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse
     {
         Gate::authorize('create', Event::class);
 
@@ -69,8 +69,8 @@ class EventController extends Controller
             'visibility' => 'required|in:public,private',
             'capacity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
-            'categories' => 'required|array|min:1', 
-            'categories.*' => 'exists:category,id', 
+            'categories' => 'required|array|min:1',
+            'categories.*' => 'exists:category,id',
         ]);
 
         // 1. Criar o Evento
@@ -97,7 +97,7 @@ class EventController extends Controller
         ]);
 
         return redirect()->route('events.show', ['id' => $event->id])
-                         ->with('success', 'Evento criado com sucesso!');
+            ->with('success', 'Evento criado com sucesso!');
     }
 
     public function myEvents(): View
@@ -106,20 +106,20 @@ class EventController extends Controller
 
         // 1. Eventos criados
         $createdEvents = $user->createdEvents()
-                              ->orderBy('start_date', 'asc')
-                              ->get();
+            ->orderBy('start_date', 'asc')
+            ->get();
 
         // 2. Eventos participados
         $attendedEvents = $user->attendedEvents()
-                               ->orderBy('start_date', 'asc')
-                               ->get();
+            ->orderBy('start_date', 'asc')
+            ->get();
 
         // 3. Convites pendentes
         $invitedEvents = Invitation::where('receiver_id', Auth::id())->where('status', 'pending')
-                                                                     ->with('event')  
-                                                                     ->get();
+            ->with('event')
+            ->get();
 
-        return view('pages.my_events', ['createdEvents' => $createdEvents, 'attendedEvents' => $attendedEvents, 'invitedEvents'  => $invitedEvents]);
+        return view('pages.my_events', ['createdEvents' => $createdEvents, 'attendedEvents' => $attendedEvents, 'invitedEvents' => $invitedEvents]);
     }
 
     /**
@@ -133,11 +133,11 @@ class EventController extends Controller
         $priceFilter = $request->input('price');
         $minPrice = $request->input('min_price');
         $maxPrice = $request->input('max_price');
-        $dateFilter = $request->input('date'); 
+        $dateFilter = $request->input('date');
 
         // Query Base
         $query = Event::where('visibility', 'public')
-                      ->whereIn('status', ['scheduled', 'ongoing']);
+            ->whereIn('status', ['scheduled', 'ongoing']);
 
         // 1. Pesquisa Full-Text
         if ($searchQuery) {
@@ -159,8 +159,10 @@ class EventController extends Controller
                 $query->where('price', 0);
             } elseif ($priceFilter === 'paid') {
                 $query->where('price', '>', 0);
-                if ($minPrice) $query->where('price', '>=', $minPrice);
-                if ($maxPrice) $query->where('price', '<=', $maxPrice);
+                if ($minPrice)
+                    $query->where('price', '>=', $minPrice);
+                if ($maxPrice)
+                    $query->where('price', '<=', $maxPrice);
             }
         }
 
@@ -178,9 +180,14 @@ class EventController extends Controller
         $categories = Category::orderBy('name')->get();
 
         return view('pages.events_list', compact(
-            'events', 'categories', 'searchQuery', 
-            'categoryFilter', 'priceFilter', 'dateFilter', 
-            'minPrice', 'maxPrice'
+            'events',
+            'categories',
+            'searchQuery',
+            'categoryFilter',
+            'priceFilter',
+            'dateFilter',
+            'minPrice',
+            'maxPrice'
         ));
     }
     /**
@@ -207,7 +214,7 @@ class EventController extends Controller
 
         if (!$event->attendees()->where('user_id', $user->id)->exists()) {
             $event->attendees()->attach($user->id, ['status' => 'pending']);
-            
+
             return back()->with('success', 'Candidatura enviada! Aguarda aprovação do organizador.');
         }
 
@@ -227,7 +234,7 @@ class EventController extends Controller
 
         return back()->with('success', 'Saíste do evento.');
     }
-    
+
     /**
      * Armazena um novo comentário para o evento.
      */
@@ -235,7 +242,7 @@ class EventController extends Controller
     {
         if (!Auth::check()) {
             return redirect()->route('login')
-                            ->with('error', 'Precisa estar autenticado para comentar.');
+                ->with('error', 'Precisa estar autenticado para comentar.');
         }
 
         $event = Event::findOrFail($id);
@@ -248,7 +255,7 @@ class EventController extends Controller
 
         if (!$isConfirmedAttendee) {
             return redirect()->route('events.show', ['id' => $event->id])
-                            ->with('error', 'Apenas participantes confirmados podem comentar neste evento.');
+                ->with('error', 'Apenas participantes confirmados podem comentar neste evento.');
         }
 
         // Validar o comentário
@@ -264,7 +271,7 @@ class EventController extends Controller
         ]);
 
         return redirect()->route('events.show', ['id' => $event->id])
-                        ->with('success', 'Comentário adicionado com sucesso!');
+            ->with('success', 'Comentário adicionado com sucesso!');
     }
 
     public function edit($id): View
@@ -297,13 +304,13 @@ class EventController extends Controller
             'visibility' => 'required|in:public,private',
             'capacity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
-            'categories' => 'required|array|min:1', 
+            'categories' => 'required|array|min:1',
             'categories.*' => 'exists:category,id',
         ]);
 
         $currentConfirmed = $event->attendees()
-                                  ->wherePivot('status', 'confirmed')
-                                  ->count();
+            ->wherePivot('status', 'confirmed')
+            ->count();
 
         if ($validated['capacity'] < $currentConfirmed) {
             return back()
@@ -319,10 +326,10 @@ class EventController extends Controller
         $event->categories()->sync($validated['categories']);
 
         return redirect()->route('events.show', $event->id)
-                         ->with('success', 'Evento atualizado com sucesso!');
+            ->with('success', 'Evento atualizado com sucesso!');
     }
 
-   public function addUser(Request $request, $eventId)
+    public function addUser(Request $request, $eventId)
     {
         $event = Event::findOrFail($eventId);
         Gate::authorize('update', $event);
@@ -332,8 +339,8 @@ class EventController extends Controller
         ]);
 
         $currentConfirmed = $event->attendees()
-                                  ->wherePivot('status', 'confirmed')
-                                  ->count();
+            ->wherePivot('status', 'confirmed')
+            ->count();
 
         if ($currentConfirmed >= $event->capacity) {
             return back()->with('error', 'Não é possível adicionar: O evento já atingiu a capacidade máxima!');
@@ -349,7 +356,7 @@ class EventController extends Controller
         if ($event->attendees()->where('user_id', $user->id)->exists()) {
             return back()->with('error', 'O utilizador já pertence a este evento.');
         }
-        
+
         $event->attendees()->attach($user->id, [
             'status' => 'confirmed',
             'joined_at' => now(),
@@ -364,7 +371,7 @@ class EventController extends Controller
     public function removeAttendee(Request $request, $eventId, $userId)
     {
         $event = Event::findOrFail($eventId);
-        
+
         // Autorização
         Gate::authorize('removeAttendee', $event);
 
@@ -400,8 +407,8 @@ class EventController extends Controller
 
         // 1. VERIFICAÇÃO  DE CAPACIDADE
         $currentConfirmed = $event->attendees()
-                                  ->wherePivot('status', 'confirmed')
-                                  ->count();
+            ->wherePivot('status', 'confirmed')
+            ->count();
 
         if ($currentConfirmed >= $event->capacity) {
             $message = 'O evento já atingiu a capacidade máxima!';
@@ -449,8 +456,8 @@ class EventController extends Controller
         $event = Event::findOrFail($eventId);
         $sender = Auth::user();
 
+        // Validações de permissão
         $isOwner = $sender->id === $event->creator_id;
-
         $isConfirmedParticipant = $event->attendees()
             ->where('user_id', $sender->id)
             ->where('status', 'confirmed')
@@ -462,6 +469,7 @@ class EventController extends Controller
 
         $receiver = User::where('email', $request->email)->first();
 
+        // Validações do destinatário
         if (!$receiver) {
             return back()->with('error', 'O utilizador não existe.');
         }
@@ -483,12 +491,22 @@ class EventController extends Controller
             return back()->with('error', 'Esse utilizador já foi convidado.');
         }
 
-        Invitation::create([
-            'sender_id'   => $sender->id,
+        // 1. Criar o convite e guardar na variável $invitation
+        $invitation = Invitation::create([
+            'sender_id' => $sender->id,
             'receiver_id' => $receiver->id,
-            'event_id'    => $eventId,
-            'status'      => 'pending',
+            'event_id' => $eventId,
+            'status' => 'pending',
         ]);
+
+        // 2. Disparar a Notificação
+        NotificationService::send(
+            userId: $receiver->id,
+            type: 'invitation',
+            message: $sender->name . " convidou-te para o evento '{$event->title}'",
+            relatedEntityId: $invitation->id,
+            priority: 'high'
+        );
 
         return back()->with('success', 'Convite enviado com sucesso!');
     }
@@ -503,8 +521,8 @@ class EventController extends Controller
 
 
         $events = Event::search($query)
-            ->where('visibility', 'public') 
-            ->whereIn('status', ['scheduled', 'ongoing']) 
+            ->where('visibility', 'public')
+            ->whereIn('status', ['scheduled', 'ongoing'])
             ->take(8)
             ->get();
 

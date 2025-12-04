@@ -10,69 +10,30 @@ class UpdateNotification extends Model
 {
     use HasFactory;
 
-    /**
-     * @var string
-     */
+    // CORREÇÃO CRÍTICA: Tudo minúsculo para o Postgres encontrar a tabela
     protected $table = 'updatenotification';
+    
+    protected $primaryKey = 'id';
 
-    public $timestamps = false; 
+    public $timestamps = false;
 
-    /**
-     * @var list<string>
-     */
     protected $fillable = [
         'notification_id',
-        'type', 
+        'type',
         'message',
         'event_id',
         'poll_id',
         'comment_id',
-        'invitation_id',
+        'invitation_id'
     ];
 
-    /*
-    |--------------------------------------------------------------------------
-    | Relações
-    |--------------------------------------------------------------------------
-    */
-
-    /**
-     * Obtém a notificação base à qual estes detalhes pertencem.
-     */
     public function notification(): BelongsTo
     {
         return $this->belongsTo(Notification::class, 'notification_id');
     }
-
-    /**
-     * Obtém o evento 
-     */
-    public function event(): BelongsTo
-    {
-        return $this->belongsTo(Event::class, 'event_id');
-    }
-
-    /**
-     * Obtém a poll 
-     */
-    public function poll(): BelongsTo
-    {
-        return $this->belongsTo(Poll::class, 'poll_id');
-    }
-
-    /**
-     * Obtém o comentário 
-     */
-    public function comment(): BelongsTo
-    {
-        return $this->belongsTo(Comment::class, 'comment_id');
-    }
-
-    /**
-     * Obtém o convite 
-     */
-    public function invitation(): BelongsTo
-    {
-        return $this->belongsTo(Invitation::class, 'invitation_id');
-    }
+    
+    public function event() { return $this->belongsTo(Event::class, 'event_id'); }
+    public function poll() { return $this->belongsTo(Poll::class, 'poll_id'); }
+    public function comment() { return $this->belongsTo(Comment::class, 'comment_id'); }
+    public function invitation() { return $this->belongsTo(Invitation::class, 'invitation_id'); }
 }

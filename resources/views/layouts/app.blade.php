@@ -52,9 +52,9 @@
                     <div id="search-results" class="list-group position-absolute w-100 shadow mt-1"
                         style="top: 100%; z-index: 1050; display: none;">
                     </div>
-                    </form>
+                </form>
 
-                        <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center" style="gap: 1rem;">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center" style="gap: 1rem;">
 
                     @guest
                         <li class="nav-item">
@@ -87,6 +87,14 @@
                         {{-- Meus Evetnos --}}
                         <li class="nav-item">
                             <a class="nav-link fw-bold" href="{{ route('events.my') }}">Meus Eventos</a>
+                        </li>
+
+                        {{-- Notificações --}}
+                        <li>
+                            <a class="dropdown-item text-center small text-primary"
+                                href="{{ route('notifications.index') }}">
+                                Notificações
+                            </a>
                         </li>
 
                         {{-- Logout --}}
