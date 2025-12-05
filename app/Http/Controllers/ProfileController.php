@@ -110,16 +110,18 @@ class ProfileController extends Controller
     /**
      * Mostra o perfil de QUALQUER utilizador
      */
-    public function showPublic($id): View|RedirectResponse
+    public function showPublic($id): View
     {
+        // 1. Tenta encontrar o utilizador pelo ID
         $user = User::findOrFail($id);
 
-        // Se for o próprio utilizador, redireciona para a página de gestão de perfil
         if (Auth::check() && Auth::id() == $user->id) {
             return redirect()->route('profile.show');
         }
 
-        // Se for outro utilizador, mostra a view pública
-        return view('pages.user', compact('user'));
+        // 2. Reutiliza a mesma View 
+        return view('pages.profile', [
+            'user' => $user
+        ]);
     }
 }
