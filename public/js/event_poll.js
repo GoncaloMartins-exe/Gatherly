@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
-    
-    // 1. Lógica para Adicionar Opção
+    let needsRefresh = false;
+
+    // --- Lógica das Votações e Comentários --
     const addOptionBtn = document.querySelector('.add-option-btn');
     if (addOptionBtn) {
         addOptionBtn.addEventListener('click', function() {
@@ -15,7 +16,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 2. Lógica para Remover Opção 
     document.addEventListener('click', function(e) {
         if(e.target.classList.contains('remove-option')) {
             const container = document.getElementById('options-container');
@@ -27,7 +27,6 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // 3. Validação do Formulário antes de enviar
     const pollForm = document.getElementById('pollForm');
     if (pollForm) {
         pollForm.addEventListener('submit', function(e){
@@ -40,7 +39,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 4. Lógica do comentário (textarea + botões)
     const textarea = document.getElementById('commentBox');
     const btns = document.getElementById('commentButtons');
     const comentarBtn = document.getElementById('comentarBtn');
@@ -49,19 +47,15 @@ document.addEventListener('DOMContentLoaded', function () {
     if (textarea && btns && comentarBtn && cancelarBtn) {
         btns.style.display = 'none';
         comentarBtn.disabled = true;
-        comentarBtn.style.background = '#ccc';
         
         function updateButtons() {
             const hasText = textarea.value.trim().length > 0;
             if (hasText) {
                 btns.style.display = 'flex';
                 comentarBtn.disabled = false;
-                comentarBtn.style.background = '#007bff';
-                comentarBtn.style.cursor = 'pointer';
+                comentarBtn.classList.replace('btn-secondary', 'btn-primary'); // Exemplo visual
             } else {
                 comentarBtn.disabled = true;
-                comentarBtn.style.background = '#ccc';
-                comentarBtn.style.cursor = 'not-allowed';
                 if (document.activeElement !== textarea) {
                     btns.style.display = 'none';
                 }
@@ -77,13 +71,9 @@ document.addEventListener('DOMContentLoaded', function () {
             textarea.value = '';
             textarea.blur();
             btns.style.display = 'none';
-            comentarBtn.disabled = true;
-            comentarBtn.style.background = '#ccc';
-            comentarBtn.style.cursor = 'not-allowed';
         });
     }
 
-    // 5. Edição de comentários inline
     window.editComment = function(commentId) {
         const content = document.getElementById('comment-content-' + commentId);
         const form = document.getElementById('edit-form-' + commentId);
@@ -102,63 +92,69 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Recarregar página ao fechar o pop-up de participantes
-
+    // --- LÓGICA DO MODAL DE PARTICIPANTES ---
     const attendeesModal = document.getElementById('attendeesModal');
     
     if (attendeesModal) {
         attendeesModal.addEventListener('hidden.bs.modal', function () {
-            // Recarrega a página para atualizar a lista de participantes no card principal
-            window.location.reload();
-        });
-    }
-});
-
-// 7. Lógica de remover participante (Kick)
-async function handleKick(event, attendeeId) {
-    // 1. Prevenir envio normal
-    event.preventDefault();
-
-    // 2. Confirmação
-    if (!confirm('Tem a certeza que quer remover este participante?')) {
-        return;
-    }
-
-    const form = event.target;
-    const url = form.action;
-    const token = form.querySelector('input[name="_token"]').value;
-
-    try {
-        const response = await fetch(url, {
-            method: 'DELETE',
-            headers: {
-                'X-CSRF-TOKEN': token,
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
+            if (needsRefresh) {
+                console.log('Alterações detetadas. A atualizar página...');
+                window.location.reload();
             }
         });
+    }
 
-        if (response.ok) {
-            const data = await response.json();
-            
-            // Remover a linha da tabela
-            const row = document.getElementById(`attendee-row-${attendeeId}`);
-            if (row) {
-                row.style.transition = "opacity 0.5s ease";
-                row.style.opacity = 0;
-                setTimeout(() => row.remove(), 500);
-            }
+    // --- FUNÇÃO DE KICK  ---
+    window.handleKick = async function(event, attendeeId) {
+        event.preventDefault(); // Impede o envio normal do form
 
-            // Atualizar badges de contagem
-            const badges = document.querySelectorAll('.badge.bg-secondary');
-            badges.forEach(badge => {
-                if (data.new_count !== undefined) badge.textContent = data.new_count;
-            });
-        } else {
-            throw new Error('Erro ao remover');
+        if (!confirm('Tem a certeza que quer remover este participante?')) {
+            return false;
         }
-    } catch (error) {
-        console.error(error);
-        alert('Ocorreu um erro ao remover o participante.');
-    }
-}
+
+        const form = event.target;
+        const url = form.action;
+        const tokenInput = form.querySelector('input[name="_token"]');
+        const token = tokenInput ? tokenInput.value : document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+        try {
+            const response = await fetch(url, {
+                method: 'DELETE',
+                headers: {
+                    'X-CSRF-TOKEN': token,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            });
+
+            if (response.ok) {
+                // 1. Marcar que precisamos de refresh ao fechar
+                needsRefresh = true;
+
+                // 2. Animação visual de remoção
+                const row = document.getElementById(`attendee-row-${attendeeId}`);
+                if (row) {
+                    row.style.transition = "all 0.3s ease";
+                    row.style.opacity = "0";
+                    row.style.transform = "translateX(20px)";
+                    
+                    setTimeout(() => {
+                        row.remove();
+                        
+                        const listContainer = document.querySelector('#attendeesModal .d-flex.flex-column');
+                        if (listContainer && listContainer.children.length === 0) {
+                            listContainer.innerHTML = '<p class="text-center text-muted">Sem participantes.</p>';
+                        }
+                    }, 300);
+                }
+            } else {
+                alert('Erro ao remover participante. Tente novamente.');
+            }
+        } catch (error) {
+            console.error('Erro:', error);
+            alert('Ocorreu um erro de conexão.');
+        }
+        
+        return false;
+    };
+});

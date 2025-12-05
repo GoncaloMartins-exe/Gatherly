@@ -13,6 +13,7 @@ use App\Models\Category;
 use \App\Models\User;
 use \App\Models\Invitation;
 use App\Services\NotificationService;
+use App\Models\Ticket;
 class EventController extends Controller
 {
     /**
@@ -103,6 +104,7 @@ class EventController extends Controller
     public function myEvents(): View
     {
         $user = Auth::user();
+        $userId = $user->id;
 
         // 1. Eventos criados
         $createdEvents = $user->createdEvents()
@@ -118,8 +120,19 @@ class EventController extends Controller
         $invitedEvents = Invitation::where('receiver_id', Auth::id())->where('status', 'pending')
             ->with('event')
             ->get();
+        
+        // 4. Tickets
+        $tickets = Ticket::with(['event', 'transaction'])
+            ->where('user_id', $userId)
+            ->orderBy('purchase_date', 'desc')
+            ->get();
 
-        return view('pages.my_events', ['createdEvents' => $createdEvents, 'attendedEvents' => $attendedEvents, 'invitedEvents' => $invitedEvents]);
+        return view('pages.my_events', [
+            'createdEvents' => $createdEvents, 
+            'attendedEvents' => $attendedEvents, 
+            'invitedEvents' => $invitedEvents,
+            'tickets' => $tickets  
+        ]);
     }
 
     /**

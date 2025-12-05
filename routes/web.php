@@ -148,4 +148,7 @@ Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('poll.v
 Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->name('poll.destroy');
 Route::patch('/polls/{poll}/close', [PollController::class, 'close'])->name('poll.close');
 
+// Comprar bilhete
+Route::post('/events/{id}/purchase', [App\Http\Controllers\TicketController::class, 'purchase'])->name('events.purchase')->middleware('auth');
+
 

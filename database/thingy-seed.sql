@@ -51,7 +51,7 @@ CREATE TYPE visibility_enum AS ENUM ('public', 'private');
 CREATE TYPE event_status_enum AS ENUM ('scheduled', 'ongoing', 'finished', 'cancelled');
 CREATE TYPE user_event_status_enum AS ENUM ('pending', 'confirmed', 'cancelled', 'rejected');
 CREATE TYPE invitation_status_enum AS ENUM ('accepted', 'rejected', 'pending');
-CREATE TYPE payment_method_enum AS ENUM ('credit_card', 'paypal');
+CREATE TYPE payment_method_enum AS ENUM ('credit_card', 'paypal', 'mbway');
 CREATE TYPE transaction_status_enum AS ENUM ('pending', 'completed', 'cancelled');
 CREATE TYPE ticket_status_enum AS ENUM ('used', 'expired', 'pending','valid','cancelled');
 CREATE TYPE report_reason_enum AS ENUM ('spam','fraud','inappropriate','misleading','other');
@@ -496,6 +496,60 @@ CREATE TRIGGER trigger_check_attendee_vote
     BEFORE INSERT ON Vote
     FOR EACH ROW
     EXECUTE PROCEDURE check_attendee_vote();
+
+
+CREATE FUNCTION purchase_ticket(
+    p_user_id INT, 
+    p_event_id INT, 
+    p_payment_method payment_method_enum
+) 
+RETURNS VOID AS $$
+DECLARE
+    v_ticket_id INT;
+    v_current_attendees INT;
+    v_capacity INT;
+    v_already_joined BOOLEAN;
+BEGIN
+    -- 1. Verificar Capacidade
+    SELECT capacity INTO v_capacity FROM Event WHERE id = p_event_id;
+    
+    SELECT COUNT(*) INTO v_current_attendees 
+    FROM UserEvent 
+    WHERE event_id = p_event_id AND status = 'confirmed';
+
+    IF v_current_attendees >= v_capacity THEN
+        RAISE EXCEPTION 'O evento está esgotado.';
+    END IF;
+
+    -- 2. Verificar se já participa
+    SELECT EXISTS (
+        SELECT 1 FROM UserEvent WHERE user_id = p_user_id AND event_id = p_event_id
+    ) INTO v_already_joined;
+
+    IF v_already_joined THEN
+         -- Opcional: Se já estiver 'pending', atualizamos. Se já estiver 'confirmed', erro.
+         IF EXISTS (SELECT 1 FROM UserEvent WHERE user_id = p_user_id AND event_id = p_event_id AND status = 'confirmed') THEN
+            RAISE EXCEPTION 'O utilizador já tem bilhete para este evento.';
+         END IF;
+    END IF;
+
+    -- 3. Criar o Bilhete
+    INSERT INTO Ticket (user_id, event_id, status, purchase_date)
+    VALUES (p_user_id, p_event_id, 'valid', NOW())
+    RETURNING id INTO v_ticket_id;
+
+    -- 4. Criar a Transação
+    INSERT INTO Transaction (ticket_id, payment_method, status, created_at)
+    VALUES (v_ticket_id, p_payment_method, 'completed', NOW());
+
+    -- 5. Atualizar ou Inserir na tabela UserEvent (Participação)
+    INSERT INTO UserEvent (user_id, event_id, status, joined_at)
+    VALUES (p_user_id, p_event_id, 'confirmed', NOW())
+    ON CONFLICT (user_id, event_id) 
+    DO UPDATE SET status = 'confirmed', joined_at = NOW();
+
+END;
+$$ LANGUAGE plpgsql;
 
 --Categories--
 INSERT INTO Category (name, description) VALUES
