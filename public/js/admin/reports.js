@@ -63,6 +63,14 @@ document.addEventListener('DOMContentLoaded', function () {
         'rejected': 'Rejeitado'
     };
 
+    const reasonTranslations = {
+        'spam': 'Spam',
+        'fraud': 'Fraude',
+        'inappropriate': 'Inapropriado',
+        'misleading': 'Enganoso',
+        'other': 'Outro'
+    };
+
     if (modalEl) {
         const bsModal = new bootstrap.Modal(modalEl);
 
@@ -81,7 +89,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const reason = this.dataset.reason.toLowerCase();
                 const modalReason = document.getElementById('modalReportReason');
-                modalReason.textContent = reason.charAt(0).toUpperCase() + reason.slice(1);
+                
+                modalReason.textContent = reasonTranslations[reason] || (reason.charAt(0).toUpperCase() + reason.slice(1));
+                
                 modalReason.className = "badge " + ({
                     fraud: "bg-warning text-dark",
                     spam: "bg-info text-dark",
