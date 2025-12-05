@@ -36,10 +36,12 @@ class NotificationService
                 // Todos os tipos relacionados com Eventos
                 'eventupdate',
                 'event_update_request',   // Alguém pediu para entrar 
+                'event_approval_request', // (Adicionei este caso usas nomes diferentes em sítios diferentes)
                 'event_update_accepted',  // Owner aceitou 
                 'event_update_rejected',  // Owner recusou 
-                'event_edited',           // NOVO: Owner editou o evento
-                'participant_added'       // NOVO: Owner adicionou participante
+                'event_edited',           // Owner editou o evento
+                'participant_added',      // Owner adicionou participante
+                'ticket_gift'             // <--- ADICIONEI AQUI O QUE FALTAVA
                 => $detailData['event_id'] = $relatedEntityId,
 
                 // Votações

@@ -65,6 +65,7 @@ CREATE TYPE Notification_type AS ENUM (
     'comment', 
     'invitation',
     'event_edited',
+    'ticket_gift',
     'participant_added'
 );
 
@@ -223,38 +224,38 @@ CREATE TABLE UpdateNotification (
     invitation_id INT REFERENCES Invitation(id) ON DELETE CASCADE,
 
     CHECK (
-        (
-            type IN ('event_update_request', 'event_update_accepted', 'event_update_rejected', 'event_edited', 'participant_added')
-            AND event_id IS NOT NULL 
-            AND poll_id IS NULL 
-            AND comment_id IS NULL 
-            AND invitation_id IS NULL
-        )
-        OR
-        (
-            type = 'poll' 
-            AND poll_id IS NOT NULL 
-            AND event_id IS NULL 
-            AND comment_id IS NULL 
-            AND invitation_id IS NULL
-        )
-        OR
-        (
-            type = 'comment' 
-            AND comment_id IS NOT NULL 
-            AND event_id IS NULL 
-            AND poll_id IS NULL 
-            AND invitation_id IS NULL
-        )
-        OR
-        (
-            type = 'invitation' 
-            AND invitation_id IS NOT NULL 
-            AND event_id IS NULL 
-            AND poll_id IS NULL 
-            AND comment_id IS NULL
-        )
+    (
+        type IN ('event_update_request', 'event_update_accepted', 'event_update_rejected', 'event_edited', 'participant_added', 'ticket_gift')
+        AND event_id IS NOT NULL 
+        AND poll_id IS NULL 
+        AND comment_id IS NULL 
+        AND invitation_id IS NULL
     )
+    OR
+    (
+        type = 'poll' 
+        AND poll_id IS NOT NULL 
+        AND event_id IS NULL 
+        AND comment_id IS NULL 
+        AND invitation_id IS NULL
+    )
+    OR
+    (
+        type = 'comment' 
+        AND comment_id IS NOT NULL 
+        AND event_id IS NULL 
+        AND poll_id IS NULL 
+        AND invitation_id IS NULL
+    )
+    OR
+    (
+        type = 'invitation' 
+        AND invitation_id IS NOT NULL 
+        AND event_id IS NULL 
+        AND poll_id IS NULL 
+        AND comment_id IS NULL
+    )
+  )
 );
 
 CREATE TABLE Report (

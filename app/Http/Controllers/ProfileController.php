@@ -17,7 +17,7 @@ class ProfileController extends Controller
      */
     public function show(Request $request): View
     {
-        $user = $request->user(); 
+        $user = $request->user();
         // $user = Auth::user();
 
         // Devolver a View
@@ -32,7 +32,7 @@ class ProfileController extends Controller
         $user = $request->user();
 
         // 2. Verificar se o utilizador PODE editar este perfil
-        Gate::authorize('update', $user); 
+        Gate::authorize('update', $user);
 
         // 3. Devolver a View de edição
         return view('pages.profile_edit', [
@@ -61,7 +61,7 @@ class ProfileController extends Controller
         // 3. UPLOAD
         if ($request->hasFile('profile_picture')) {
             $path = $request->file('profile_picture')->store('profile_pictures', 'public');
-            
+
             $dataToUpdate['profile_picture'] = $path;
         }
 
@@ -69,10 +69,11 @@ class ProfileController extends Controller
         $user->update($dataToUpdate);
 
         return redirect()->route('profile.show')
-                         ->with('success', 'Perfil atualizado com sucesso!');
+            ->with('success', 'Perfil atualizado com sucesso!');
     }
 
-    public function deleteAccountPage(){
+    public function deleteAccountPage()
+    {
         return view('auth.delete');
     }
 
@@ -109,18 +110,16 @@ class ProfileController extends Controller
     /**
      * Mostra o perfil de QUALQUER utilizador
      */
-    public function showPublic($id): View
+    public function showPublic($id): View|RedirectResponse
     {
-        // 1. Tenta encontrar o utilizador pelo ID
         $user = User::findOrFail($id);
 
+        // Se for o próprio utilizador, redireciona para a página de gestão de perfil
         if (Auth::check() && Auth::id() == $user->id) {
             return redirect()->route('profile.show');
         }
 
-        // 2. Reutiliza a mesma View 
-        return view('pages.profile', [
-            'user' => $user
-        ]);
+        // Se for outro utilizador, mostra a view pública
+        return view('pages.user', compact('user'));
     }
 }
