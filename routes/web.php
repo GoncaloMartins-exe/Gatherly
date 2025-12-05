@@ -89,6 +89,14 @@ Route::middleware('auth')->group(function () {
         Route::post('/events/{id}/add-user', [EventController::class, 'addUser'])->name('events.addUser');
         Route::post('/events/{id}/invite', [EventController::class, 'inviteUser'])->name('events.invite');
     });
+
+    Route::controller(App\Http\Controllers\TicketController::class)->group(function () {
+        // Página de Checkout
+        Route::get('/events/{id}/checkout', 'showCheckout')->name('events.checkout');
+        
+        // Processar Pagamento
+        Route::post('/events/{id}/purchase', 'purchase')->name('events.purchase');
+    });
     
     // Votações 
     Route::post('/events/{id}/poll', [PollController::class, 'store'])->name('poll.store');
@@ -147,8 +155,4 @@ Route::get('/users/{id}', [ProfileController::class, 'showPublic'])->name('users
 Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('poll.vote')->middleware('auth');
 Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->name('poll.destroy');
 Route::patch('/polls/{poll}/close', [PollController::class, 'close'])->name('poll.close');
-
-// Comprar bilhete
-Route::post('/events/{id}/purchase', [App\Http\Controllers\TicketController::class, 'purchase'])->name('events.purchase')->middleware('auth');
-
 

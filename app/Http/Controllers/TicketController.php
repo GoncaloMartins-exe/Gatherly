@@ -20,12 +20,13 @@ class TicketController extends Controller
 
         try {
             DB::statement('SELECT purchase_ticket(?, ?, ?)', [
-                $user->id, 
-                $id, 
+                $user->id,
+                $id,
                 $request->payment_method
             ]);
 
-            return back()->with('success', 'Pagamento efetuado com sucesso! O teu bilhete foi emitido.');
+            return redirect()->route('events.my', ['tab' => 'pills-tickets']) 
+                ->with('success', 'Pagamento efetuado! O teu bilhete está disponível.');
 
         } catch (\Illuminate\Database\QueryException $e) {
 
@@ -35,7 +36,7 @@ class TicketController extends Controller
                 $errorMessage = 'Lamentamos, mas o evento acabou de esgotar.';
             } elseif (str_contains($e->getMessage(), 'já tem bilhete')) {
                 $errorMessage = 'Já possuis um bilhete para este evento.';
-            } 
+            }
             return back()->with('error', $errorMessage);
         } catch (\Exception $e) {
             return back()->with('error', 'Erro inesperado: ' . $e->getMessage());
@@ -49,6 +50,19 @@ class TicketController extends Controller
             ->orderBy('purchase_date', 'desc')
             ->get();
 
-        return view('pages.my_tickets', compact('tickets')); 
+        return view('pages.my_tickets', compact('tickets'));
+    }
+
+    public function showCheckout($id)
+    {
+        $event = Event::findOrFail($id);
+        $user = Auth::user();
+
+        if ($user->cannot('purchaseTicket', $event)) {
+            return redirect()->route('events.show', $id)
+                ->with('error', 'Não tens permissão para aceder ao pagamento deste evento neste momento.');
+        }
+
+        return view('pages.checkout', compact('event'));
     }
 }

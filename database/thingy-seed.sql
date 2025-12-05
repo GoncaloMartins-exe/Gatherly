@@ -9,6 +9,7 @@ DROP FUNCTION IF EXISTS check_attendee_comment() CASCADE;
 DROP FUNCTION IF EXISTS check_attendee_vote() CASCADE;
 DROP FUNCTION IF EXISTS events_search_update() CASCADE;
 DROP FUNCTION IF EXISTS users_search_update() CASCADE;
+DROP FUNCTION IF EXISTS purchase_ticket(INT, INT, payment_method_enum) CASCADE;
 
 -- Drop Tables
 DROP TABLE IF EXISTS Users CASCADE;
@@ -37,7 +38,7 @@ DROP TYPE IF EXISTS visibility_enum;
 DROP TYPE IF EXISTS event_status_enum;
 DROP TYPE IF EXISTS user_event_status_enum;
 DROP TYPE IF EXISTS invitation_status_enum;
-DROP TYPE IF EXISTS payment_method_enum;
+DROP TYPE IF EXISTS payment_method_enum CASCADE;
 DROP TYPE IF EXISTS transaction_status_enum;
 DROP TYPE IF EXISTS ticket_status_enum;
 DROP TYPE IF EXISTS report_reason_enum;
@@ -49,7 +50,7 @@ CREATE TYPE Priority_message AS ENUM ('low', 'medium', 'high');
 CREATE TYPE Role_type AS ENUM ('user', 'admin');
 CREATE TYPE visibility_enum AS ENUM ('public', 'private');
 CREATE TYPE event_status_enum AS ENUM ('scheduled', 'ongoing', 'finished', 'cancelled');
-CREATE TYPE user_event_status_enum AS ENUM ('pending', 'confirmed', 'cancelled', 'rejected');
+CREATE TYPE user_event_status_enum AS ENUM ('pending', 'confirmed', 'cancelled', 'rejected', 'awaiting_payment');
 CREATE TYPE invitation_status_enum AS ENUM ('accepted', 'rejected', 'pending');
 CREATE TYPE payment_method_enum AS ENUM ('credit_card', 'paypal', 'mbway');
 CREATE TYPE transaction_status_enum AS ENUM ('pending', 'completed', 'cancelled');
@@ -91,7 +92,8 @@ CREATE TABLE Event (
     status event_status_enum NOT NULL,
     capacity INT NOT NULL,
     price FLOAT NOT NULL,
-    creator_id INT REFERENCES Users(id) ON DELETE SET NULL
+    creator_id INT REFERENCES Users(id) ON DELETE SET NULL,
+    requires_approval BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE UserEvent (
@@ -498,7 +500,7 @@ CREATE TRIGGER trigger_check_attendee_vote
     EXECUTE PROCEDURE check_attendee_vote();
 
 
-CREATE FUNCTION purchase_ticket(
+CREATE OR REPLACE FUNCTION purchase_ticket(
     p_user_id INT, 
     p_event_id INT, 
     p_payment_method payment_method_enum
@@ -508,7 +510,7 @@ DECLARE
     v_ticket_id INT;
     v_current_attendees INT;
     v_capacity INT;
-    v_already_joined BOOLEAN;
+    v_status user_event_status_enum;
 BEGIN
     -- 1. Verificar Capacidade
     SELECT capacity INTO v_capacity FROM Event WHERE id = p_event_id;
@@ -521,17 +523,19 @@ BEGIN
         RAISE EXCEPTION 'O evento está esgotado.';
     END IF;
 
-    -- 2. Verificar se já participa
-    SELECT EXISTS (
-        SELECT 1 FROM UserEvent WHERE user_id = p_user_id AND event_id = p_event_id
-    ) INTO v_already_joined;
+    -- 2. Verificar estado atual
+    SELECT status INTO v_status 
+    FROM UserEvent 
+    WHERE user_id = p_user_id AND event_id = p_event_id;
 
-    IF v_already_joined THEN
-         -- Opcional: Se já estiver 'pending', atualizamos. Se já estiver 'confirmed', erro.
-         IF EXISTS (SELECT 1 FROM UserEvent WHERE user_id = p_user_id AND event_id = p_event_id AND status = 'confirmed') THEN
-            RAISE EXCEPTION 'O utilizador já tem bilhete para este evento.';
-         END IF;
+    IF v_status = 'confirmed' THEN
+        RAISE EXCEPTION 'Já possuis bilhete para este evento.';
     END IF;
+    
+    IF v_status = 'pending' THEN
+        RAISE EXCEPTION 'A tua inscrição ainda aguarda aprovação do organizador.';
+    END IF;
+
 
     -- 3. Criar o Bilhete
     INSERT INTO Ticket (user_id, event_id, status, purchase_date)
@@ -542,7 +546,7 @@ BEGIN
     INSERT INTO Transaction (ticket_id, payment_method, status, created_at)
     VALUES (v_ticket_id, p_payment_method, 'completed', NOW());
 
-    -- 5. Atualizar ou Inserir na tabela UserEvent (Participação)
+    -- 5. Atualizar ou Inserir na tabela UserEvent
     INSERT INTO UserEvent (user_id, event_id, status, joined_at)
     VALUES (p_user_id, p_event_id, 'confirmed', NOW())
     ON CONFLICT (user_id, event_id) 

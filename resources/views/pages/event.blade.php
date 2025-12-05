@@ -378,60 +378,98 @@
                             @auth
                                 @php
                                     $myAttendance = $event->attendees->find(Auth::id());
+                                    $status = $myAttendance ? $myAttendance->pivot->status : null;
                                 @endphp
 
-                                @if($isOwner)
+                                {{-- 1. BOTÕES DO DONO --}}
+                                @if($event->isOwner(Auth::user()))
                                     <div class="d-grid gap-2">
                                         <button class="btn btn-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#inviteParticipantModal">
-                                            <i class="bi bi-envelope-plus me-2"></i>Convidar Pessoas
+                                            <i class="bi bi-envelope-plus me-2"></i>Convidar
                                         </button>
                                         <button class="btn btn-outline-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#addParticipantModal">
-                                            <i class="bi bi-person-plus me-2"></i>Adicionar Manualmente
+                                            <i class="bi bi-person-plus me-2"></i>Adicionar
                                         </button>
                                     </div>
-                                @elseif(!$myAttendance)
-                                    @if($event->price > 0)
-                                        {{-- EVENTO PAGO --}}
-                                        <button type="button" class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale" data-bs-toggle="modal" data-bs-target="#paymentModal">
-                                            <i class="bi bi-ticket-perforated-fill me-2"></i>Comprar Bilhete ({{ $event->price }} €)
-                                        </button>
-                                    @else
-                                        {{-- EVENTO GRATUITO --}}
-                                        <form action="{{ route('events.join', $event->id) }}" method="POST">
-                                            @csrf
-                                            <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
-                                                Juntar-me ao Evento
-                                            </button>
-                                        </form>
-                                    @endif
-                                @elseif($myAttendance->membership->status === 'pending')
-                                    <div class="alert alert-warning text-center mb-3">
-                                        <i class="bi bi-hourglass-split me-1"></i> Aguardando aprovação
-                                    </div>
-                                    <form action="{{ route('events.leave', $event->id) }}" method="POST">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-secondary w-100 rounded-pill">Cancelar Pedido</button>
-                                    </form>
-                                @else
-                                    <div class="alert alert-success text-center mb-3">
-                                        <i class="bi bi-check-circle-fill me-1"></i> Presença Confirmada
-                                    </div>
-                                    <button class="btn btn-outline-primary w-100 mb-2 rounded-pill" data-bs-toggle="modal" data-bs-target="#inviteParticipantModal">
-                                        Convidar Amigo
-                                    </button>
-                                    <form action="{{ route('events.leave', $event->id) }}" method="POST">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-link text-danger text-decoration-none w-100 small">Sair do Evento</button>
-                                    </form>
-                                @endif
-                            @endauth
 
-                            @guest
+                                {{-- 2. UTILIZADOR JÁ INSCRITO/CANDIDATO --}}
+                                @elseif($status)
+                                    
+                                    @if($status === 'confirmed')
+                                        <div class="alert alert-success text-center mb-3 border-0 bg-success bg-opacity-10 text-success fw-bold">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Confirmado
+                                        </div>
+                                        <form action="{{ route('events.leave', $event->id) }}" method="POST">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-link text-danger text-decoration-none w-100 small" 
+                                                    onclick="return confirm('Sair do evento?')">Sair do Evento</button>
+                                        </form>
+
+                                    @elseif($status === 'pending')
+                                        <div class="alert alert-warning text-center mb-3 border-0 bg-warning bg-opacity-10 text-warning fw-bold">
+                                            <i class="bi bi-hourglass-split me-1"></i> Aguarda Aprovação
+                                        </div>
+                                        <form action="{{ route('events.leave', $event->id) }}" method="POST">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-secondary w-100 rounded-pill btn-sm">Cancelar Pedido</button>
+                                        </form>
+                                    
+                                    @elseif($status === 'awaiting_payment')
+                                        <div class="alert alert-info text-center mb-2 border-0 bg-info bg-opacity-10 text-info fw-bold">
+                                            <i class="bi bi-check-circle me-1"></i> Candidatura Aceite!
+                                        </div>
+                                        @can('purchaseTicket', $event)
+                                            <a href="{{ route('events.checkout', $event->id) }}" 
+                                            class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale mb-2">
+                                                <i class="bi bi-credit-card me-2"></i>Pagar ({{ $event->price }} €)
+                                            </a>
+                                        @endcan
+                                    @endif
+
+                                {{-- 3. UTILIZADOR NÃO INSCRITO --}}
+                                @else
+                                    
+                                    {{-- Pode comprar direto? --}}
+                                    @can('purchaseTicket', $event)
+                                        <a href="{{ route('events.checkout', $event->id) }}" 
+                                        class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                            <i class="bi bi-ticket-perforated-fill me-2"></i>Comprar Bilhete ({{ $event->price }} €)
+                                        </a>
+                                    
+                                    {{-- Requer aprovação --}}
+                                    @else
+                                        @if($event->requires_approval)
+                                            <form action="{{ route('events.join', $event->id) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                                    Candidatar-me 
+                                                    @if($event->price > 0) <span class="fw-normal opacity-75">({{ $event->price }} €)</span> @endif
+                                                </button>
+                                            </form>
+                                            <div class="text-center mt-2">
+                                                <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Requer aprovação</small>
+                                            </div>
+                                        
+                                        {{-- Grátis e entrada livre --}}
+                                        @else
+                                            <form action="{{ route('events.join', $event->id) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                                    Juntar-me ao Evento
+                                                </button>
+                                            </form>
+                                        @endif
+                                    @endcan
+
+                                @endif
+
+                            @else
+                                {{-- GUEST --}}
                                 <div class="text-center">
                                     <p class="mb-3 text-muted">Queres participar?</p>
                                     <a href="{{ route('login') }}" class="btn btn-primary w-100 rounded-pill">Fazer Login</a>
                                 </div>
-                            @endguest
+                            @endauth
                         </div>
                     </div>
 
@@ -481,7 +519,7 @@
                     {{-- CARD PARTICIPANTES --}}
                     <div class="card border-0 shadow-sm rounded-4 mb-4">
                         <div class="card-body p-4">
-                            @php $confirmedAttendees = $event->attendees->where('membership.status', 'confirmed'); @endphp
+                            @php $confirmedAttendees = $event->attendees->where('pivot.status', 'confirmed'); @endphp
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="fw-bold mb-0">Participantes</h5>
                                 <span class="badge bg-primary rounded-pill">{{ $confirmedAttendees->count() }}</span>
@@ -588,44 +626,45 @@
         </div>
     @endcan
 
-    {{-- 2. ATENDEES POP UP--}}
-<div class="modal fade" id="attendeesModal" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
-        <div class="modal-content border-0 shadow rounded-4">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold">Lista de Participantes</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                <div class="d-flex flex-column gap-2">
-                    @forelse($event->attendees->where('membership.status', 'confirmed') as $attendee)
-                        <div id="attendee-row-{{ $attendee->id }}" class="d-flex align-items-center p-2 rounded-3 hover-bg-light">
-                            <img src="{{ $attendee->getProfileImage() }}" class="rounded-circle me-3 object-fit-cover" width="45" height="45">
-                            <div class="flex-grow-1">
-                                <a href="{{ route('users.show', $attendee->id) }}" class="fw-bold text-dark text-decoration-none">{{ $attendee->name }}</a>
-                                <div class="text-muted small">Membro desde {{ $attendee->membership->joined_at ? \Carbon\Carbon::parse($attendee->membership->joined_at)->format('Y') : '-' }}</div>
+   {{-- 2. ATENDEES POP UP--}}
+    <div class="modal fade" id="attendeesModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow rounded-4">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold">Lista de Participantes</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="d-flex flex-column gap-2">
+                        @forelse($event->attendees->where('pivot.status', 'confirmed') as $attendee)
+                            <div id="attendee-row-{{ $attendee->id }}" class="d-flex align-items-center p-2 rounded-3 hover-bg-light">
+                                <img src="{{ $attendee->getProfileImage() }}" class="rounded-circle me-3 object-fit-cover" width="45" height="45">
+                                <div class="flex-grow-1">
+                                    <a href="{{ route('users.show', $attendee->id) }}" class="fw-bold text-dark text-decoration-none">{{ $attendee->name }}</a>
+                                    
+                                    <div class="text-muted small">Membro desde {{ $attendee->pivot->joined_at ? \Carbon\Carbon::parse($attendee->pivot->joined_at)->format('Y') : '-' }}</div>
+                                </div>
+                                @can('removeAttendee', $event)
+                                    @if($attendee->id !== Auth::id())
+                                        <form action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}" 
+                                            method="POST" 
+                                            onsubmit="return handleKick(event, {{ $attendee->id }})">
+                                            @csrf @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-light text-danger rounded-circle" title="Remover">
+                                                <i class="bi bi-person-x-fill"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                @endcan
                             </div>
-                            @can('removeAttendee', $event)
-                                @if($attendee->id !== Auth::id())
-                                    <form action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}" 
-                                          method="POST" 
-                                          onsubmit="return handleKick(event, {{ $attendee->id }})">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light text-danger rounded-circle" title="Remover">
-                                            <i class="bi bi-person-x-fill"></i>
-                                        </button>
-                                    </form>
-                                @endif
-                            @endcan
-                        </div>
-                    @empty
-                        <p class="text-center text-muted">Sem participantes ainda.</p>
-                    @endforelse
+                        @empty
+                            <p class="text-center text-muted">Sem participantes ainda.</p>
+                        @endforelse
+                    </div>
                 </div>
             </div>
         </div>
     </div>
-</div>
 
     {{-- 3. REPORT POP UP --}}
     @auth
@@ -701,71 +740,6 @@
             </div>
         </div>
     </div>
-
-    {{-- 6. PAYMENT MODAL --}}
-    @if($event->price > 0 && !$myAttendance)
-    <div class="modal fade" id="paymentModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-                <div class="modal-header bg-primary text-white border-0">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-credit-card-2-front me-2"></i>Checkout</h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4">
-                    <div class="text-center mb-4">
-                        <p class="text-muted mb-1">Estás a comprar um bilhete para</p>
-                        <h4 class="fw-bold text-dark">{{ $event->title }}</h4>
-                        <h2 class="text-primary fw-bold mt-3">{{ number_format($event->price, 2) }} €</h2>
-                    </div>
-
-                    <form action="{{ route('events.purchase', $event->id) }}" method="POST" id="paymentForm">
-                        @csrf
-                        
-                        {{-- Seleção de Método --}}
-                        <h6 class="fw-bold mb-3 small text-uppercase text-muted">Método de Pagamento</h6>
-                        <div class="d-flex gap-2 mb-4">
-                            <input type="radio" class="btn-check" name="payment_method" id="pay_cc" value="credit_card" checked>
-                            <label class="btn btn-outline-light text-dark border w-100" for="pay_cc"><i class="bi bi-credit-card me-1"></i> Cartão</label>
-
-                            <input type="radio" class="btn-check" name="payment_method" id="pay_mbway" value="mbway">
-                            <label class="btn btn-outline-light text-dark border w-100" for="pay_mbway"><i class="bi bi-phone me-1"></i> MBWAY</label>
-                            
-                            <input type="radio" class="btn-check" name="payment_method" id="pay_paypal" value="paypal">
-                            <label class="btn btn-outline-light text-dark border w-100" for="pay_paypal"><i class="bi bi-paypal me-1"></i> PayPal</label>
-                        </div>
-
-                        {{-- Dados do Cartão --}}
-                        <div id="card-details">
-                            <div class="mb-3">
-                                <label class="form-label small fw-bold">Número do Cartão</label>
-                                <input type="text" class="form-control bg-light" placeholder="0000 0000 0000 0000" required>
-                            </div>
-                            <div class="row g-2">
-                                <div class="col-6">
-                                    <label class="form-label small fw-bold">Validade</label>
-                                    <input type="text" class="form-control bg-light" placeholder="MM/YY" required>
-                                </div>
-                                <div class="col-6">
-                                    <label class="form-label small fw-bold">CVC</label>
-                                    <input type="text" class="form-control bg-light" placeholder="123" required>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="d-grid mt-4">
-                            <button type="submit" class="btn btn-primary py-2 rounded-pill fw-bold shadow-sm">
-                                Pagar {{ number_format($event->price, 2) }} €
-                            </button>
-                        </div>
-                        <div class="text-center mt-3">
-                            <small class="text-muted"><i class="bi bi-lock-fill me-1"></i>Pagamento Seguro (Simulado)</small>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-    @endif
 
 @endsection
 

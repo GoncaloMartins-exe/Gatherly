@@ -72,6 +72,7 @@ class EventController extends Controller
             'price' => 'required|numeric|min:0',
             'categories' => 'required|array|min:1',
             'categories.*' => 'exists:category,id',
+            'requires_approval' => 'sometimes|boolean',
         ]);
 
         // 1. Criar o Evento
@@ -86,6 +87,7 @@ class EventController extends Controller
             'price' => $validated['price'],
             'creator_id' => Auth::id(),
             'status' => 'scheduled',
+            'requires_approval' => $request->boolean('requires_approval'),
         ]);
 
         // 2. Associar Categorias
@@ -221,27 +223,54 @@ class EventController extends Controller
      * Permite um utilizador juntar-se a um evento.
      */
     public function join($id): RedirectResponse
-    {
-        $event = Event::findOrFail($id);
-        $user = Auth::user();
+{
+    $event = Event::findOrFail($id);
+    $user = Auth::user();
 
-        if (!$event->attendees()->where('user_id', $user->id)->exists()) {
-            $event->attendees()->attach($user->id, ['status' => 'pending']);
-
-            // Notificar o Owner
-            NotificationService::send(
-                userId: $event->creator_id,
-                type: 'event_update_request',
-                message: $user->name . " solicitou entrar no evento '{$event->title}'",
-                relatedEntityId: $event->id,
-                priority: 'medium'
-            );
-
-            return back()->with('success', 'Candidatura enviada! Aguarda aprovação do organizador.');
-        }
-
-        return back()->with('info', 'Já te candidataste a este evento.');
+    // 1. Verificar se já está
+    if ($event->attendees()->where('user_id', $user->id)->exists()) {
+         return back()->with('info', 'Já tens uma candidatura ou inscrição neste evento.');
     }
+
+    // 2. Verificar Capacidade
+    $confirmedCount = $event->attendees()->wherePivot('status', 'confirmed')->count();
+    
+    if (!$event->requires_approval && $confirmedCount >= $event->capacity) {
+        return back()->with('error', 'O evento está esgotado.');
+    }
+
+    // CASO A: REQUER APROVAÇÃO
+    if ($event->requires_approval) {
+        $event->attendees()->attach($user->id, [
+            'status' => 'pending',
+            'joined_at' => now()
+        ]);
+        
+        // Notificar Owner
+        NotificationService::send(
+            userId: $event->creator_id,
+            type: 'event_update_request',
+            message: $user->name . " pediu para entrar em '{$event->title}'",
+            relatedEntityId: $event->id,
+            priority: 'medium'
+        );
+
+        return back()->with('success', 'Candidatura enviada! Aguarda aprovação do organizador.');
+    }
+
+    // CASO B: PAGO e SEM APROVAÇÃO 
+    if ($event->price > 0) {
+         return redirect()->route('events.checkout', $id);
+    }
+
+    // CASO C: GRÁTIS e SEM APROVAÇÃO 
+    $event->attendees()->attach($user->id, [
+        'status' => 'confirmed',
+        'joined_at' => now()
+    ]);
+
+    return back()->with('success', 'Inscrição confirmada! Bem-vindo ao evento.');
+}
 
     /**
      * Permite a um utilizador sair de um evento.
@@ -464,24 +493,37 @@ class EventController extends Controller
             ->exists();
 
         if (!$isAlreadyConfirmed && $currentConfirmed >= $event->capacity) {
-             $message = 'O evento já atingiu a capacidade máxima!';
+             $message = 'O evento já atingiu a capacidade máxima de participantes confirmados!';
              if ($request->wantsJson()) {
                  return response()->json(['success' => false, 'message' => $message], 422);
              }
              return back()->with('error', $message);
         }
 
-        // 2. Tentar atualizar
+        // 2. DEFINIR NOVO ESTADO
+        $isPaidEvent = $event->price > 0;
+        $newStatus = $isPaidEvent ? 'awaiting_payment' : 'confirmed';
+
+        // 3. ATUALIZAR NA BASE DE DADOS
         try {
             $rowsAffected = $event->attendees()
+                ->wherePivot('status', '!=', $newStatus) 
                 ->wherePivot('status', '!=', 'confirmed') 
-                ->updateExistingPivot($userId, ['status' => 'confirmed']);
+                ->updateExistingPivot($userId, ['status' => $newStatus]);
 
             if ($rowsAffected > 0) {
+                
+                // 4. NOTIFICAÇÃO
+                if ($isPaidEvent) {
+                    $notifMessage = "A tua candidatura para '{$event->title}' foi aceite! Realiza o pagamento para obteres o teu bilhete.";
+                } else {
+                    $notifMessage = "Parabéns! Foste aceite no evento '{$event->title}'.";
+                }
+
                 NotificationService::send(
                     userId: $userId,
                     type: 'event_update_accepted', 
-                    message: "Parabéns! Foste aceite no evento '{$event->title}'.",
+                    message: $notifMessage,
                     relatedEntityId: $event->id,
                     priority: 'high'
                 );
@@ -495,11 +537,16 @@ class EventController extends Controller
             return back()->with('error', $message);
         }
 
+        // 5. RESPOSTA FINAL
+        $successMessage = $isPaidEvent 
+            ? 'Candidato aceite! O utilizador deve agora realizar o pagamento.' 
+            : 'Participante aceite e confirmado no evento!';
+
         if ($request->wantsJson()) {
-            return response()->json(['success' => true, 'message' => 'Participante aceite!']);
+            return response()->json(['success' => true, 'message' => $successMessage]);
         }
 
-        return back()->with('success', 'Participante aceite no evento!');
+        return back()->with('success', $successMessage);
     }
 
     public function rejectRequest(Request $request, $eventId, $userId)
