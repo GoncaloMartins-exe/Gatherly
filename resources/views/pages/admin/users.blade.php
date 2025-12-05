@@ -132,10 +132,7 @@
                                 <th>Reportado Por</th>
                                 <th>
                                     <div class="dropdown">
-                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" 
-                                                type="button" 
-                                                data-bs-toggle="dropdown" 
-                                                aria-expanded="false">
+                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                             Motivo <i class="bi ms-1"></i>
                                         </button>
                                         <ul class="dropdown-menu shadow">
@@ -151,10 +148,7 @@
                                 </th>
                                 <th>
                                     <div class="dropdown">
-                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" 
-                                                type="button" 
-                                                data-bs-toggle="dropdown" 
-                                                aria-expanded="false">
+                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                             Status <i class="bi ms-1"></i>
                                         </button>
                                         <ul class="dropdown-menu shadow">
@@ -167,9 +161,7 @@
                                     </div>
                                 </th>
                                 <th class="cursor-pointer">
-                                    <a href="#" 
-                                       class="btn btn-link text-dark text-decoration-none p-0 fw-bold border-0"
-                                       onclick="toggleDateSort(this); return false;">
+                                    <a href="#" class="btn btn-link text-dark text-decoration-none p-0 fw-bold border-0" onclick="toggleDateSort(this); return false;">
                                         Data <span id="reportDateSortIndicator" class="ms-1"></span>
                                     </a>
                                 </th>
@@ -265,6 +257,9 @@
                                             data-status="{{ $report->status }}"
                                             data-date="{{ $report->created_at->format('d/m/Y H:i') }}"
                                             data-details="{{ $report->details }}"
+                                            data-comment-id="{{ $report->comment_id }}"
+                                            data-comment-content="{{ $report->comment ? $report->comment->content : 'Conteúdo não encontrado ou eliminado.' }}"
+                                            
                                             data-bs-toggle="modal"
                                             data-bs-target="#reportModal">
                                             Ver
@@ -293,6 +288,7 @@
     </div>
 </div>
 
+{{-- Report Modal --}}
 <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow-lg">
@@ -307,6 +303,13 @@
                 <p><strong>Reportado por:</strong> <span id="modalReportReporter"></span></p>
                 <p><strong>Motivo:</strong> <span id="modalReportReason" class="badge"></span></p>
                 <p><strong>Detalhes:</strong> <span id="modalReportDetails" class="text-break"></span></p>
+
+                <div id="modalCommentSection" class="d-none mt-3 mb-3">
+                    <div class="p-3 bg-light border rounded">
+                        <h6 class="mb-2 fw-bold text-dark"><i class="bi bi-chat-quote me-1"></i> Conteúdo do Comentário:</h6>
+                        <p class="mb-0 fst-italic text-break text-dark" id="modalCommentContent"></p>
+                    </div>
+                </div>
 
                 <div class="mb-2">
                     <strong>Status:</strong>
@@ -323,8 +326,17 @@
                 <p><strong>Data:</strong> <span id="modalReportDate"></span></p>
             </div>
 
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            <div class="modal-footer d-flex justify-content-between">
+                {{-- BOTÃO DE ELIMINAR COMENTÁRIO --}}
+                <form id="modalDeleteCommentForm" method="POST" action="" class="d-none">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger text-white" onclick="return confirm('Tem a certeza que deseja eliminar este comentário permanentemente?')">
+                        <i class="bi bi-trash"></i> Eliminar Comentário
+                    </button>
+                </form>
+
+                <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal">Fechar</button>
             </div>
         </div>
     </div>

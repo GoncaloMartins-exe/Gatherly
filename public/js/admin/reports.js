@@ -5,6 +5,7 @@ let currentSortDirection = 'asc';
 
 document.addEventListener('DOMContentLoaded', function () {
     
+    // --- Lógica de Tabs ---
     const activeTabId = localStorage.getItem('activeAdminTab');
     if (activeTabId) {
         const triggerEl = document.querySelector('#' + activeTabId);
@@ -14,6 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    // Forçar a Tab "Reports" se houver filtros na URL
     const urlParams = new URLSearchParams(window.location.search);
     
     if (urlParams.has('reports_page') || urlParams.has('report_filter_type')) {
@@ -40,6 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
+    // --- Indicador de Ordenação ---
     const indicator = document.getElementById('reportDateSortIndicator');
     if (indicator) {
         indicator.innerHTML = currentSortDirection === 'asc' 
@@ -49,6 +52,7 @@ document.addEventListener('DOMContentLoaded', function () {
     
     sortReportsByDate(true); 
 
+    // --- Lógica do Modal ---
     const statusSelect = document.getElementById('modalReportStatusSelect');
     const updateBtn = document.getElementById('updateReportStatusBtn');
     const modalEl = document.getElementById('reportModal');
@@ -93,14 +97,36 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 document.getElementById('modalReportDate').textContent = this.dataset.date || '—';
 
+                const commentId = this.getAttribute('data-comment-id');
+                const commentContent = this.getAttribute('data-comment-content'); 
+                
+                const commentSection = document.getElementById('modalCommentSection');
+                const commentContentDiv = document.getElementById('modalCommentContent');
+                const deleteForm = document.getElementById('modalDeleteCommentForm');
+
+                if (commentId) {
+                    if(commentSection) commentSection.classList.remove('d-none');
+                    if(commentContentDiv) commentContentDiv.textContent = commentContent;
+                    
+                    if(deleteForm) {
+                        deleteForm.classList.remove('d-none');
+                        deleteForm.action = '/comments/' + commentId; 
+                    }
+                } else {
+                    if(commentSection) commentSection.classList.add('d-none');
+                    if(commentContentDiv) commentContentDiv.textContent = '';
+                    if(deleteForm) deleteForm.classList.add('d-none');
+                }
+
                 bsModal.show();
             });
         });
 
+        // Lógica de Atualizar Status (AJAX)
         updateBtn.addEventListener('click', function () {
             const reportId = this.dataset.reportId;
             const newStatus = statusSelect.value;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content'); 
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
             fetch(`/admin/reports/${reportId}/status`, {
                 method: 'PATCH',
@@ -118,10 +144,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     
                     const displayStatus = statusTranslations[newStatus] || newStatus;
                     
-                    const typeColumnIsVisible = row.querySelector('.report-type-col').style.display !== 'none';
+                    const typeColumnIsVisible = row.querySelector('.report-type-col') && row.querySelector('.report-type-col').style.display !== 'none';
                     const statusColumnIndex = typeColumnIsVisible ? 5 : 4;
 
-                    row.children[statusColumnIndex].textContent = displayStatus;
+                    if(row.children[statusColumnIndex]) {
+                        row.children[statusColumnIndex].textContent = displayStatus;
+                    }
                     
                     row.setAttribute('data-status', newStatus); 
 
@@ -142,6 +170,8 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 });
+
+// --- Funções de Filtro e Ordenação ---
 
 function applyFilters() {
     const rows = document.querySelectorAll('.report-row');
@@ -198,8 +228,7 @@ window.filterByStatus = function(status, item) {    
     
     const button = item.closest('.dropdown').querySelector('.dropdown-toggle');
     const displayStatus = (status === 'all') ? 'Status' : item.innerText.trim();
-    button.innerHTML = displayStatus + ' <i class="bi ms-1"></i>';
-
+    button.childNodes[0].textContent = displayStatus + ' ';
     applyFilters();
 };
 
@@ -208,8 +237,7 @@ window.filterByReason = function(reason, item) {
     
     const button = item.closest('.dropdown').querySelector('.dropdown-toggle');
     const displayReason = (reason === 'all') ? 'Motivo' : item.innerText.trim();
-    button.innerHTML = displayReason + ' <i class="bi ms-1"></i>';
-
+    button.childNodes[0].textContent = displayReason + ' ';
     applyFilters();
 };
 
@@ -233,31 +261,20 @@ function sortReportsByDate(initialSort = false) {
     const rows = Array.from(tableBody.querySelectorAll('.report-row'));
 
     rows.sort((a, b) => {
-        const dateA = a.dataset.timestamp 
-            ? parseInt(a.dataset.timestamp) 
-            : new Date(a.children[5].textContent.split('/').reverse().join('/')).getTime();
-        
-        const dateB = b.dataset.timestamp 
-            ? parseInt(b.dataset.timestamp) 
-            : new Date(b.children[5].textContent.split('/').reverse().join('/')).getTime();
+        const dateA = a.dataset.timestamp ? parseInt(a.dataset.timestamp) : 0;
+        const dateB = b.dataset.timestamp ? parseInt(b.dataset.timestamp) : 0;
 
-        const idA = parseInt(a.querySelector('.verReportBtn').dataset.id || a.children[0].textContent.trim());
-        const idB = parseInt(b.querySelector('.verReportBtn').dataset.id || b.children[0].textContent.trim());
+        const idA = parseInt(a.querySelector('.verReportBtn').dataset.id || 0);
+        const idB = parseInt(b.querySelector('.verReportBtn').dataset.id || 0);
         
         let comparison = 0;
 
-        if (dateA > dateB) {
-            comparison = 1;
-        } else if (dateA < dateB) {
-            comparison = -1;
-        }
+        if (dateA > dateB) { comparison = 1; } 
+        else if (dateA < dateB) { comparison = -1; }
         
         if (comparison === 0) {
-            if (idA > idB) {
-                comparison = 1;
-            } else if (idA < idB) {
-                comparison = -1;
-            }
+            if (idA > idB) { comparison = 1; } 
+            else if (idA < idB) { comparison = -1; }
         }
         
         return currentSortDirection === 'asc' ? comparison : comparison * -1;

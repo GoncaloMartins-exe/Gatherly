@@ -24,6 +24,7 @@ class Report extends Model
      */
     protected $fillable = [
         'event_id',
+        'comment_id',
         'reporter_user_id',
         'reason', 
         'details',
@@ -52,6 +53,14 @@ class Report extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class, 'event_id');
+    }
+
+    /**
+     * Obtém o comentário que foi reportado (Opcional).
+     */
+    public function comment(): BelongsTo
+    {
+        return $this->belongsTo(Comment::class, 'comment_id');
     }
 
     /**
