@@ -45,4 +45,36 @@ class ReportController extends Controller
 
         return back()->with('success', 'A tua denúncia foi enviada e será analisada.');
     }
+
+    public function storeComment(Request $request, $commentId)
+    {
+        $comment = \App\Models\Comment::findOrFail($commentId);
+
+        // 1. Validar
+        $validated = $request->validate([
+            'reason' => 'required|in:spam,ofensa,conteudo_inadequado,outro',
+            'details' => 'nullable|string|max:1000',
+        ]);
+
+        // 2. Verificar duplicados
+        $existing = Report::where('comment_id', $comment->id)
+                        ->where('reporter_user_id', Auth::id())
+                        ->first();
+        
+        if ($existing) {
+            return back()->with('error', 'Já reportaste este comentário.');
+        }
+
+        // 3. Criar Report
+        Report::create([
+            'event_id' => $comment->event_id,
+            'comment_id' => $comment->id,
+            'reporter_user_id' => Auth::id(),
+            'reason' => $validated['reason'],
+            'details' => $validated['details'],
+            'status' => 'pending',
+        ]);
+
+        return back()->with('success', 'Comentário reportado com sucesso.');
+    }
 }

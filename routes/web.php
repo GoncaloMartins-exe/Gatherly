@@ -95,7 +95,8 @@ Route::middleware('auth')->group(function () {
 
     // Reportar
     Route::post('/events/{id}/report', [ReportController::class, 'store'])->name('events.report');
-
+    Route::post('/comments/{comment}/report', [ReportController::class, 'storeComment'])->name('comments.report');
+    
     // Comentários
     Route::controller(CommentController::class)->group(function () {
         Route::post('/events/{event}/comments', 'store')->name('events.comments.store');
