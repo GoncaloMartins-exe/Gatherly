@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     
                     if(deleteForm) {
                         deleteForm.classList.remove('d-none');
-                        deleteForm.action = '/comments/' + commentId; 
+                        deleteForm.action = '/admin/comments/' + commentId; 
                     }
                 } else {
                     if(commentSection) commentSection.classList.add('d-none');

@@ -118,6 +118,12 @@ Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->
     // Atualizar status do report via modal
     Route::patch('/reports/{report}/status', 'updateReportStatus')->name('admin.reports.status');
 }); 
+
+// Rota para eliminar comentários via Admin (usada no Modal de Reports)
+Route::delete('/admin/comments/{id}', [CommentController::class, 'destroyAdmin'])
+    ->middleware('auth')
+    ->name('admin.comments.delete');
+
 // Guardar as alterações
 Route::put('/events/{id}', [EventController::class, 'update'])
      ->middleware('auth')
