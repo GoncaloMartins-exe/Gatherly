@@ -429,14 +429,14 @@
                                 {{-- 3. UTILIZADOR NÃO INSCRITO --}}
                                 @else
                                     
-                                    {{-- Pode comprar direto? --}}
-                                    @can('purchaseTicket', $event)
+                                    {{-- Só mostra o botão de comprar se o preço for MAIOR que 0 --}}
+                                    @if($event->price > 0 && Auth::user()->can('purchaseTicket', $event))
                                         <a href="{{ route('events.checkout', $event->id) }}" 
                                         class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
                                             <i class="bi bi-ticket-perforated-fill me-2"></i>Comprar Bilhete ({{ $event->price }} €)
                                         </a>
                                     
-                                    {{-- Requer aprovação --}}
+                                    {{-- CASO CONTRÁRIO --}}
                                     @else
                                         @if($event->requires_approval)
                                             <form action="{{ route('events.join', $event->id) }}" method="POST">
@@ -449,7 +449,7 @@
                                             <div class="text-center mt-2">
                                                 <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Requer aprovação</small>
                                             </div>
-                                        
+                                    
                                         {{-- Grátis e entrada livre --}}
                                         @else
                                             <form action="{{ route('events.join', $event->id) }}" method="POST">
@@ -459,7 +459,7 @@
                                                 </button>
                                             </form>
                                         @endif
-                                    @endcan
+                                    @endif
 
                                 @endif
 
