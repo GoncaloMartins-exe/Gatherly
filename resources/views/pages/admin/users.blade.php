@@ -260,6 +260,11 @@
                                             data-comment-id="{{ $report->comment_id }}"
                                             data-comment-content="{{ $report->comment ? $report->comment->content : 'Conteúdo não encontrado ou eliminado.' }}"
                                             
+                                            data-comment-author-id="{{ $report->comment ? $report->comment->user_id : '' }}"
+                                            data-comment-author-name="{{ $report->comment ? $report->comment->user->name : '' }}"
+                                            
+                                            data-comment-author-blocked="{{ ($report->comment && $report->comment->user && $report->comment->user->is_blocked) ? '1' : '0' }}"
+                                            
                                             data-bs-toggle="modal"
                                             data-bs-target="#reportModal">
                                             Ver
@@ -307,7 +312,22 @@
                 <div id="modalCommentSection" class="d-none mt-3 mb-3">
                     <div class="p-3 bg-light border rounded">
                         <h6 class="mb-2 fw-bold text-dark"><i class="bi bi-chat-quote me-1"></i> Conteúdo do Comentário:</h6>
-                        <p class="mb-0 fst-italic text-break text-dark" id="modalCommentContent"></p>
+                        <p class="mb-3 fst-italic text-break text-dark" id="modalCommentContent"></p>
+                        
+                        <hr class="border-secondary opacity-25 my-2">
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <div class="lh-1">
+                                <span class="small text-uppercase text-secondary fw-bold" style="font-size: 0.75rem;">Autor do Comentário</span><br>
+                                <span class="fw-bold text-dark" id="modalCommentAuthorName"></span>
+                                <span class="text-muted small ms-1">(ID: <span id="modalCommentAuthorId"></span>)</span>
+                            </div>
+                            
+                            <button id="btnBlockUser" type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center" disabled>
+                                <i class="bi bi-person-slash-fill"></i> 
+                                <span class="ms-1">Bloquear</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
 

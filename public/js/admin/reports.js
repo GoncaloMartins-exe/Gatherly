@@ -56,6 +56,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const statusSelect = document.getElementById('modalReportStatusSelect');
     const updateBtn = document.getElementById('updateReportStatusBtn');
     const modalEl = document.getElementById('reportModal');
+    const blockUserBtn = document.getElementById('btnBlockUser');
     
     const statusTranslations = {
         'pending': 'Pendente',
@@ -70,6 +71,24 @@ document.addEventListener('DOMContentLoaded', function () {
         'misleading': 'Enganoso',
         'other': 'Outro'
     };
+
+    function updateBlockButtonUI(isBlocked) {
+        if (!blockUserBtn) return;
+        
+        blockUserBtn.dataset.isBlocked = isBlocked;
+
+        if (isBlocked) {
+            blockUserBtn.classList.remove('btn-outline-danger');
+            blockUserBtn.classList.add('btn-success');
+            blockUserBtn.innerHTML = '<i class="bi bi-person-check-fill"></i> <span class="ms-1">Desbloquear</span>';
+            blockUserBtn.title = "Desbloquear este utilizador";
+        } else {
+            blockUserBtn.classList.remove('btn-success');
+            blockUserBtn.classList.add('btn-outline-danger');
+            blockUserBtn.innerHTML = '<i class="bi bi-person-slash-fill"></i> <span class="ms-1">Bloquear</span>';
+            blockUserBtn.title = "Bloquear este utilizador";
+        }
+    }
 
     if (modalEl) {
         const bsModal = new bootstrap.Modal(modalEl);
@@ -109,14 +128,30 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 const commentId = this.getAttribute('data-comment-id');
                 const commentContent = this.getAttribute('data-comment-content'); 
+
+                const commentAuthorId = this.getAttribute('data-comment-author-id');
+                const commentAuthorName = this.getAttribute('data-comment-author-name');
+                const isBlocked = this.getAttribute('data-comment-author-blocked') === '1';
                 
                 const commentSection = document.getElementById('modalCommentSection');
                 const commentContentDiv = document.getElementById('modalCommentContent');
                 const deleteForm = document.getElementById('modalDeleteCommentForm');
 
+                const authorNameSpan = document.getElementById('modalCommentAuthorName');
+                const authorIdSpan = document.getElementById('modalCommentAuthorId');
+
                 if (commentId) {
                     if(commentSection) commentSection.classList.remove('d-none');
                     if(commentContentDiv) commentContentDiv.textContent = commentContent;
+                    
+                    if(authorNameSpan) authorNameSpan.textContent = commentAuthorName || 'Desconhecido';
+                    if(authorIdSpan) authorIdSpan.textContent = commentAuthorId || '-';
+                    
+                    if(blockUserBtn) {
+                        blockUserBtn.dataset.userId = commentAuthorId;
+                        blockUserBtn.disabled = false;
+                        updateBlockButtonUI(isBlocked);
+                    }
                     
                     if(deleteForm) {
                         deleteForm.classList.remove('d-none');
@@ -178,10 +213,57 @@ document.addEventListener('DOMContentLoaded', function () {
                 alert('Erro na requisição. Verifica o console para detalhes.');
             });
         });
+
+        if (blockUserBtn) {
+            blockUserBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                const userId = this.dataset.userId;
+                const currentlyBlocked = this.dataset.isBlocked === 'true'; 
+                const actionText = currentlyBlocked ? "desbloquear" : "bloquear";
+
+                if (!userId) { alert('Erro: ID não encontrado.'); return; }
+
+                if (!confirm(`Tem a certeza que deseja ${actionText} este utilizador?`)) {
+                    return;
+                }
+
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+                
+                fetch(`/admin/users/${userId}/block`, { 
+                    method: 'PATCH',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    }
+                })
+                .then(res => {
+                    if (!res.ok) throw new Error(`Erro HTTP: ${res.status}`);
+                    return res.json();
+                })
+                .then(data => {
+                    if (data.success) {
+                        alert(data.message);
+                        
+                        updateBlockButtonUI(!currentlyBlocked);
+                        
+                        document.querySelectorAll(`.verReportBtn[data-comment-author-id="${userId}"]`).forEach(btn => {
+                            btn.setAttribute('data-comment-author-blocked', currentlyBlocked ? '0' : '1');
+                        });
+
+                    } else {
+                        alert(data.message || 'Erro ao alterar estado do utilizador.');
+                    }
+                })
+                .catch(err => {
+                    console.error('Erro no Fetch:', err);
+                    alert('Erro na requisição.');
+                });
+            });
+        }
     }
 });
-
-// --- Funções de Filtro e Ordenação ---
 
 function applyFilters() {
     const rows = document.querySelectorAll('.report-row');

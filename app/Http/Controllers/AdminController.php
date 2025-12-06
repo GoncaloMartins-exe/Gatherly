@@ -51,6 +51,14 @@ class AdminController extends Controller
         $user->is_blocked = !$user->is_blocked;
         $user->save();
 
+        if (request()->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'is_blocked' => $user->is_blocked,
+                'message' => $user->is_blocked ? 'Utilizador bloqueado com sucesso.' : 'Utilizador desbloqueado com sucesso.'
+            ]);
+        }
+
         return back()->with('success', 'Estado do utilizador alterado.');
     }
 
