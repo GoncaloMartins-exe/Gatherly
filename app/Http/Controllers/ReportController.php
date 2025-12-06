@@ -52,7 +52,7 @@ class ReportController extends Controller
 
         // 1. Validar
         $validated = $request->validate([
-            'reason' => 'required|in:spam,ofensa,conteudo_inadequado,outro',
+            'reason' => 'required|in:spam,fraud,inappropriate,misleading,other', 
             'details' => 'nullable|string|max:1000',
         ]);
 

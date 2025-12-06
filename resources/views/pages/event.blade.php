@@ -744,6 +744,12 @@
     function prepareCommentReport(commentId) {
         var url = "{{ route('comments.report', ':id') }}";
         url = url.replace(':id', commentId);
-        document.getElementById('reportCommentForm').action = url;
+        
+        var form = document.getElementById('reportCommentForm');
+        if (form) {
+            form.action = url;
+        } else {
+            console.error('Formulário reportCommentForm não encontrado!');
+        }
     }
 </script>
