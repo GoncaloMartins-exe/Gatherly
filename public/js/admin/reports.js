@@ -252,6 +252,22 @@ document.addEventListener('DOMContentLoaded', function () {
                             btn.setAttribute('data-comment-author-blocked', currentlyBlocked ? '0' : '1');
                         });
 
+                        const userListBtn = document.querySelector(`.user-list-block-btn[data-user-id="${userId}"]`);
+                        
+                        if (userListBtn) {
+                            const isNowBlocked = !currentlyBlocked;
+
+                            if (isNowBlocked) {
+                                userListBtn.classList.remove('btn-warning');
+                                userListBtn.classList.add('btn-success');
+                                userListBtn.textContent = 'Desbloquear';
+                            } else {
+                                userListBtn.classList.remove('btn-success');
+                                userListBtn.classList.add('btn-warning');
+                                userListBtn.textContent = 'Bloquear';
+                            }
+                        }
+
                     } else {
                         alert(data.message || 'Erro ao alterar estado do utilizador.');
                     }

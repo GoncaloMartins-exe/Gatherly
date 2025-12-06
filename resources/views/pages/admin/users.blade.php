@@ -70,7 +70,10 @@
                                             {{-- Bloquear/Desbloquear --}}
                                             <form action="{{ route('admin.users.block', $user->id) }}" method="POST" class="d-inline">
                                                 @csrf @method('PATCH')
-                                                <button type="submit" class="btn btn-sm {{ $user->is_blocked ? 'btn-success' : 'btn-warning' }} me-1">
+
+                                                <button type="submit" 
+                                                        class="btn btn-sm {{ $user->is_blocked ? 'btn-success' : 'btn-warning' }} me-1 user-list-block-btn" 
+                                                        data-user-id="{{ $user->id }}">
                                                     {{ $user->is_blocked ? 'Desbloquear' : 'Bloquear' }}
                                                 </button>
                                             </form>
