@@ -35,13 +35,13 @@ class NotificationService
             match ($type) {
                 // Todos os tipos relacionados com Eventos
                 'eventupdate',
-                'event_update_request',   // Alguém pediu para entrar 
-                'event_approval_request', // (Adicionei este caso usas nomes diferentes em sítios diferentes)
-                'event_update_accepted',  // Owner aceitou 
-                'event_update_rejected',  // Owner recusou 
-                'event_edited',           // Owner editou o evento
-                'participant_added',      // Owner adicionou participante
-                'ticket_gift'             // <--- ADICIONEI AQUI O QUE FALTAVA
+                'event_update_request',  
+                'event_approval_request',
+                'event_update_accepted',  
+                'event_update_rejected', 
+                'event_edited',         
+                'participant_added',    
+                'ticket_gift'             
                 => $detailData['event_id'] = $relatedEntityId,
 
                 // Votações
