@@ -104,9 +104,8 @@ class EventController extends Controller
     }
 
 
-    /**
-     * Cancela um evento
-     */
+
+    //Cancela um evento 
     public function cancel($id): RedirectResponse
     {
         $event = Event::findOrFail($id);
@@ -689,7 +688,7 @@ class EventController extends Controller
 
         $events = Event::search($query)
             ->where('visibility', 'public')
-            ->whereIn('status', ['scheduled', 'ongoing'])
+            ->whereIn('status', ['scheduled', 'ongoing', 'cancelled'])
             ->take(8)
             ->get();
 

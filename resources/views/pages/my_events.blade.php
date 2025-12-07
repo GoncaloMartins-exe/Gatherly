@@ -85,11 +85,18 @@
                     <div class="col-12 col-md-6 col-lg-4">
                         <div class="position-relative h-100">
                             <x-event_card :event="$event" />
+
                             {{-- BADGE DE STATUS --}}
-                            @if($event->membership->status === 'pending')
+                            @if($event->status === 'cancelled')
+                                <span class="position-absolute top-0 start-0 m-2 badge bg-danger shadow-sm border border-white">
+                                    <i class="bi bi-x-circle-fill me-1"></i> Cancelado
+                                </span>
+
+                            @elseif($event->membership->status === 'pending')
                                 <span class="position-absolute top-0 start-0 m-2 badge bg-warning text-dark shadow-sm border border-white">
                                     <i class="bi bi-hourglass-split me-1"></i> Pendente
                                 </span>
+
                             @elseif($event->membership->status === 'confirmed')
                                 <span class="position-absolute top-0 start-0 m-2 badge bg-success shadow-sm border border-white">
                                     <i class="bi bi-check-circle-fill me-1"></i> Confirmado
