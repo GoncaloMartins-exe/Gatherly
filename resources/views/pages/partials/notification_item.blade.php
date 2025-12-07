@@ -10,69 +10,50 @@
 
     // --- 1. CONFIGURAÇÃO VISUAL  ---
     $config = match ($type) {
-        // Comentários
         'comment' => [
             'icon' => 'bi-chat-text-fill',
             'color' => 'text-primary',
             'bg' => 'bg-primary-subtle'
         ],
-
-        // Votações
         'poll' => [
             'icon' => 'bi-bar-chart-fill',
             'color' => 'text-success',
             'bg' => 'bg-success-subtle'
         ],
-
-        // Convites
         'invitation' => [
             'icon' => 'bi-envelope-paper-fill',
             'color' => 'text-warning',
             'bg' => 'bg-warning-subtle'
         ],
-
-        // Pedido para Entrar 
-        'event_update_request' => [
-            'icon' => 'bi-person-plus-fill',
+        
+        // --- AÇÃO NECESSÁRIA (Owner) ---
+        // Tanto o pedido de entrada como a aprovação de convite usam este estilo
+        'event_update_request', 'event_approval_request' => [
+            'icon' => 'bi-person-exclamation', // Ícone de alerta de pessoa
             'color' => 'text-danger',
             'bg' => 'bg-danger-subtle'
         ],
 
-        // Pedido Aceite 
         'event_update_accepted' => [
             'icon' => 'bi-check-circle-fill',
             'color' => 'text-success',
             'bg' => 'bg-success-subtle'
         ],
-
-        // Pedido Rejeitado 
         'event_update_rejected' => [
             'icon' => 'bi-x-circle-fill',
             'color' => 'text-secondary',
             'bg' => 'bg-secondary-subtle'
         ],
-
-        // Update Genérico
-        'eventupdate' => [
+        'eventupdate', 'event_edited' => [
             'icon' => 'bi-info-circle-fill',
             'color' => 'text-info',
             'bg' => 'bg-info-subtle'
         ],
-
-        // Evento editado
-        'event_edited' => [
-            'icon' => 'bi-pencil-square',
-            'color' => 'text-info',
-            'bg' => 'bg-info-subtle'
-        ],
-
-        // Participante adicionado
         'participant_added' => [
             'icon' => 'bi-person-check-fill',
             'color' => 'text-success',
             'bg' => 'bg-success-subtle'
         ],
-
         default => [
             'icon' => 'bi-bell-fill',
             'color' => 'text-secondary',
@@ -85,40 +66,42 @@
 
     switch ($type) {
 
-        // CASO 1
+        // CASO 1: GESTÃO DE CANDIDATOS (Owner)
+        // Se alguém pede para entrar OU aceita convite restrito -> Vai para 'Meus Eventos'
         case 'event_update_request':
+        case 'event_approval_request': // <--- CORREÇÃO AQUI
             if ($eventId) {
                 $link = route('events.my', [
                     'tab' => 'created',
-                    'target' => $eventId
+                    'target' => $eventId // Passa o ID para abrir o acordeão/modal certo se tiveres JS para isso
                 ]);
             }
             break;
 
-        // CASO 2
+        // CASO 2: SUCESSO (Ver o evento)
         case 'event_update_accepted':
+        case 'participant_added':
             if ($eventId) {
                 $link = route('events.show', $eventId);
             }
             break;
 
-        // CASO 3
+        // CASO 3: REJEIÇÃO
         case 'event_update_rejected':
             $link = route('events.index');
             break;
 
-        // CASO 4
+        // CASO 4: CONVITES
         case 'invitation':
             $link = route('events.my', ['tab' => 'invited']);
             break;
 
-        // CASO 5
+        // CASO 5: GENÉRICOS
         default:
             if ($eventId) {
                 $link = route('events.show', $eventId);
             } elseif ($details?->comment?->event_id) {
                 $link = route('events.show', $details->comment->event_id);
-
             } elseif ($details?->poll?->event_id) {
                 $link = route('events.show', $details->poll->event_id);
             }
@@ -132,14 +115,13 @@
         'poll' => 'Nova Sondagem',
         'invitation' => 'Convite Recebido',
         'event_update_request' => 'Pedido de Entrada',
+        'event_approval_request' => 'Aprovação Necessária',
         'event_update_accepted' => 'Candidatura Aceite!',
         'event_update_rejected' => 'Candidatura Recusada',
         'event_edited' => 'Evento Atualizado',
-        'participant_added' => 'Novo Evento na Agenda',
+        'participant_added' => 'Novo Participante',
         default => 'Atualização'
     };
-
-    $itemClasses = !$notification->is_read ? 'bg-primary-subtle bg-opacity-10' : 'bg-white';
 @endphp
 
 <div id="notification-{{ $notification->id }}"

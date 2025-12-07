@@ -245,11 +245,10 @@ class EventController extends Controller
         // CASO 1: REQUER APROVAÇÃO
         if ($event->requires_approval) {
             $event->attendees()->attach($user->id, [
-                'status' => 'pending', // Estado Pendente
+                'status' => 'pending',
                 'joined_at' => now()
             ]);
 
-            // Notificar Owner
             NotificationService::send(
                 userId: $event->creator_id,
                 type: 'event_update_request',
@@ -261,9 +260,8 @@ class EventController extends Controller
             return back()->with('success', 'Candidatura enviada! Aguarda aprovação do organizador.');
         }
 
-        // CASO 2: PAGO e SEM APROVAÇÃO 
+        // CASO 2: PAGO e SEM APROVAÇÃO (Mantém-se igual)
         if ($event->price > 0) {
-
             return redirect()->route('events.checkout', $id);
         }
 
@@ -272,6 +270,17 @@ class EventController extends Controller
             'status' => 'confirmed',
             'joined_at' => now()
         ]);
+
+        // --- NOTIFICAÇÃO ---
+        if ($event->creator_id !== $user->id) {
+            NotificationService::send(
+                userId: $event->creator_id,
+                type: 'participant_added',
+                message: "O utilizador {$user->name} inscreveu-se no teu evento '{$event->title}'.",
+                relatedEntityId: $event->id,
+                priority: 'medium'
+            );
+        }
 
         return back()->with('success', 'Inscrição confirmada! Bem-vindo ao evento.');
     }
@@ -488,14 +497,15 @@ class EventController extends Controller
 
         // 1. Verificar se o utilizador já está confirmado
         $isAlreadyAccepted = $event->attendees()
-             ->where('user_id', $userId)
-             ->wherePivotIn('status', ['confirmed', 'awaiting_payment'])
-             ->exists();
+            ->where('user_id', $userId)
+            ->wherePivotIn('status', ['confirmed', 'awaiting_payment'])
+            ->exists();
 
         if ($isAlreadyAccepted) {
-             $msg = 'Este utilizador já foi aceite anteriormente.';
-             if ($request->wantsJson()) return response()->json(['success' => true, 'message' => $msg]);
-             return back()->with('info', $msg);
+            $msg = 'Este utilizador já foi aceite anteriormente.';
+            if ($request->wantsJson())
+                return response()->json(['success' => true, 'message' => $msg]);
+            return back()->with('info', $msg);
         }
 
         // 2. Verificar Capacidade REAL
@@ -513,12 +523,12 @@ class EventController extends Controller
         try {
             // 4. Atualizar na Base de Dados com PROTEÇÃO
             $rowsAffected = $event->attendees()
-                ->wherePivot('status', '!=', $newStatus) 
+                ->wherePivot('status', '!=', $newStatus)
                 ->updateExistingPivot($userId, ['status' => $newStatus]);
 
             // 5. Enviar notificação APENAS se houve alteração real na BD
             if ($rowsAffected > 0) {
-                
+
                 if ($isPaidEvent) {
                     $msg = "A tua candidatura para '{$event->title}' foi aceite! Tens de realizar o pagamento para garantir o lugar.";
                 } else {

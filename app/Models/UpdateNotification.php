@@ -10,7 +10,6 @@ class UpdateNotification extends Model
 {
     use HasFactory;
 
-    // CORREÇÃO CRÍTICA: Tudo minúsculo para o Postgres encontrar a tabela
     protected $table = 'updatenotification';
     
     protected $primaryKey = 'id';

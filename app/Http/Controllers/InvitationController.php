@@ -13,96 +13,105 @@ class InvitationController extends Controller
 {
     public function accept(Invitation $invite): RedirectResponse
     {
-        // 1. Validar User
         $user = Auth::user();
+        
+        // 1. Validações de Segurança
         if (!$user) {
             return redirect()->route('login')->with('error', 'Precisas de estar autenticado.');
         }
 
-        // 2. Validar Permissão 
         if ($invite->receiver_id !== $user->id) {
-            Log::warning("Tentativa de acesso não autorizado ao convite {$invite->id} pelo user {$user->id}");
             abort(403, 'Não tens permissão para aceitar este convite.');
         }
 
-        // 3. Validar Estado do Convite
+        // 2. Verificar se o convite ainda é válido
         if ($invite->status !== 'pending' && $invite->status !== 'sent') {
             return back()->with('error', 'Este convite já foi respondido anteriormente.');
         }
 
         $event = $invite->event;
 
-        // 4. Validar Capacidade
+        // 3. Validação de Capacidade
         $currentConfirmed = $event->attendees()
             ->wherePivotIn('status', ['confirmed', 'awaiting_payment'])
             ->count();
 
         if ($event->capacity !== null && $currentConfirmed >= $event->capacity) {
-            return back()->with('error', 'O evento atingiu a capacidade máxima.');
+            return back()->with('error', 'O evento atingiu a capacidade máxima. Não podes aceitar o convite.');
         }
 
-        // 5. LÓGICA DE NEGÓCIO 
-        $newStatus = 'confirmed'; 
-        $message = 'Convite aceite e presença confirmada!';
-        $shouldNotifyOwner = false;
+        // --- PREPARAÇÃO DA LÓGICA ---
 
+        $newStatus = 'confirmed'; // Estado padrão
+        $redirectPayment = false;
+        
+        // Configuração da Notificação para o Owner
+        $notifType = 'participant_added';
+        $notifMessage = "O utilizador {$user->name} aceitou o convite e juntou-se ao evento '{$event->title}'.";
+
+        // REGRA A: Evento Restrito
         if ($event->requires_approval) {
-            // REGRA 3: Restrito  -> Pending
             $newStatus = 'pending';
-            $message = 'Convite aceite! A tua entrada aguarda agora a aprovação do organizador.';
-            $shouldNotifyOwner = true;
-
-        } elseif ($event->price > 0) {
-            // REGRA 2: Pago e Irrestrito 
+            $notifType = 'event_approval_request'; 
+            $notifMessage = "O utilizador {$user->name} aceitou o convite para '{$event->title}' e aguarda a tua aprovação.";
+        } 
+        // REGRA B: Evento Pago
+        elseif ($event->price > 0) {
             $newStatus = 'awaiting_payment';
-            $message = 'Convite aceite! A ser redirecionado para o pagamento...';
-            $shouldNotifyOwner = false; 
+            $redirectPayment = true;
+            $notifMessage = "O utilizador {$user->name} aceitou o convite para '{$event->title}' e foi para o pagamento.";
         }
 
-        // 6. Persistência
+
         try {
+            // 1. Adicionar/Atualizar utilizador no Evento
             $event->attendees()->syncWithoutDetaching([
                 $user->id => [
                     'status' => $newStatus,
                     'joined_at' => now()
                 ]
             ]);
-            
+
+            // 2. Atualizar o estado do Convite
             $invite->status = 'accepted';
             $invite->save();
 
-        } catch (\Exception $e) {
-            Log::error("Erro ao aceitar convite {$invite->id}: " . $e->getMessage());
-            return back()->with('error', 'Ocorreu um erro técnico. Tenta novamente.');
-        }
-
-        // 7. Notificações
-        if ($shouldNotifyOwner) {
-            try {
+            // 3. Notificar o Owner
+            if ($event->creator_id !== $user->id) {
                 NotificationService::send(
                     userId: $event->creator_id,
-                    type: 'event_approval_request',
-                    message: "O utilizador {$user->name} aceitou o convite para '{$event->title}' e aguarda aprovação.",
+                    type: $notifType,
+                    message: $notifMessage,
                     relatedEntityId: $event->id,
                     priority: 'high'
                 );
-            } catch (\Exception $e) {
             }
+
+        } catch (\Exception $e) {
+            Log::error("Erro ao aceitar convite {$invite->id}: " . $e->getMessage());
+            return back()->with('error', 'Ocorreu um erro técnico ao processar o convite.');
         }
 
-        // 8. Redirecionamento para Pagamento
-        if ($newStatus === 'awaiting_payment') {
+
+        if ($redirectPayment) {
             return redirect()->route('events.checkout', ['id' => $event->id])
-                             ->with('success', $message);
+                ->with('success', 'Convite aceite! A ser redirecionado para o pagamento...');
         }
 
-        return back()->with('success', $message);
+        if ($event->requires_approval) {
+            return back()->with('success', 'Convite aceite! A tua entrada aguarda agora validação do organizador.');
+        }
+
+        return back()->with('success', 'Convite aceite e presença confirmada!');
     }
 
     public function decline(Invitation $invite): RedirectResponse
     {
         $user = Auth::user();
-        if ($invite->receiver_id !== $user->id) abort(403);
+        
+        if ($invite->receiver_id !== $user->id) {
+            abort(403);
+        }
 
         $invite->status = 'rejected';
         $invite->save();
