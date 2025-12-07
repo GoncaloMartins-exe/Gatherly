@@ -17,7 +17,8 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\StaticPageController;
-
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\NewPasswordController;
 
 /*
 |--------------------
@@ -159,4 +160,9 @@ Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('poll.v
 Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->name('poll.destroy');
 Route::patch('/polls/{poll}/close', [PollController::class, 'close'])->name('poll.close');
 
+// Recuperar Password
+Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('guest')->name('password.email');
 
+Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->middleware('guest')->name('password.reset');
+Route::post('/reset-password', [NewPasswordController::class, 'store'])->middleware('guest')->name('password.update');

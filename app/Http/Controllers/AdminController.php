@@ -102,7 +102,7 @@ class AdminController extends Controller
         $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password_hash' => Hash::make($validated['password']),
+            'password' => Hash::make($validated['password']),
             'is_blocked' => false,
         ]);
 

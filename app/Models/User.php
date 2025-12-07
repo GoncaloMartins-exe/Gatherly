@@ -25,7 +25,7 @@ class User extends Authenticatable
     protected $fillable = [
         'name',
         'email',
-        'password_hash',
+        'password',
         'profile_picture',
         'bio',
         'is_blocked',
@@ -35,7 +35,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $hidden = [
-        'password_hash',
+        'password',
     ];
 
     /**
@@ -45,19 +45,19 @@ class User extends Authenticatable
     {
         return [
             'created_at' => 'datetime',
-            'password_hash' => 'hashed',
+            'password' => 'hashed',
             'is_blocked' => 'boolean',
         ];
     }
 
     public function getAuthPassword(): string
     {
-        return $this->password_hash;
+        return $this->password;
     }
 
     public function getAuthPasswordName(): string
     {
-        return 'password_hash';
+        return 'password';
     }
 
     /*

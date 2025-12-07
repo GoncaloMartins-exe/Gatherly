@@ -12,6 +12,7 @@ DROP FUNCTION IF EXISTS users_search_update() CASCADE;
 
 -- Drop Tables
 DROP TABLE IF EXISTS Users CASCADE;
+DROP TABLE IF EXISTS password_reset_tokens CASCADE;
 DROP TABLE IF EXISTS Event CASCADE;
 DROP TABLE IF EXISTS UserEvent CASCADE;
 DROP TABLE IF EXISTS Comment CASCADE;
@@ -72,11 +73,17 @@ CREATE TABLE Users (
     id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
     profile_picture VARCHAR(255),
     is_blocked BOOLEAN DEFAULT FALSE,
     bio VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE password_reset_tokens (
+    email VARCHAR(150) PRIMARY KEY,
+    token VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NULL
 );
 
 CREATE TABLE Event (
@@ -539,7 +546,7 @@ INSERT INTO Role (name) VALUES ('user'), ('admin');
 
 -- 1. UTILIZADORES (Password para todos é 'password')
 -- A hash é: $2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi
-INSERT INTO Users (name, email, password_hash, bio, profile_picture, is_blocked) VALUES
+INSERT INTO Users (name, email, password, bio, profile_picture, is_blocked) VALUES
 ('Alice Admin',     'alice@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Administradora do sistema.', NULL, FALSE),
 ('Bob Creator',     'bob@gatherly.app',   '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Organizador de eventos de tecnologia.', NULL, FALSE),
 ('Carol Singer',    'carol@example.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Adoro música e concertos.', NULL, FALSE),

@@ -92,7 +92,7 @@ class ProfileController extends Controller
             return back()->withErrors(['email' => 'O email introduzido não corresponde ao da conta.']);
         }
 
-        if (!Hash::check($password, $user->password_hash)) {
+        if (!Hash::check($password, $user->password)) {
             return back()->withErrors(['password' => 'Password incorreta.']);
         }
 
