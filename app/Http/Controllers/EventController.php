@@ -168,7 +168,7 @@ class EventController extends Controller
 
         // Query Base
         $query = Event::where('visibility', 'public')
-            ->whereIn('status', ['scheduled', 'ongoing']);
+            ->whereIn('status', ['scheduled', 'ongoing', 'cancelled']);
 
         // 1. Pesquisa Full-Text
         if ($searchQuery) {
