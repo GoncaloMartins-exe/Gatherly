@@ -103,6 +103,23 @@ class EventController extends Controller
             ->with('success', 'Evento criado com sucesso!');
     }
 
+
+    /**
+     * Cancela um evento
+     */
+    public function cancel($id): RedirectResponse
+    {
+        $event = Event::findOrFail($id);
+
+
+        Gate::authorize('cancel', $event);
+
+        $event->update(['status' => 'cancelled']);
+
+        return back()->with('success', 'O evento foi cancelado com sucesso.');
+    }
+
+    
     public function myEvents(): View
     {
         $user = Auth::user();
