@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Invitation;
+use App\Models\Ticket;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Log;
@@ -40,28 +41,31 @@ class InvitationController extends Controller
             return back()->with('error', 'O evento atingiu a capacidade máxima. Não podes aceitar o convite.');
         }
 
+        // --- LÓGICA DE VERIFICAÇÃO DE BILHETE ---
+        $hasValidTicket = $event->hasValidTicket($user->id);
+
         // --- PREPARAÇÃO DA LÓGICA ---
 
-        $newStatus = 'confirmed'; // Estado padrão
+        $newStatus = 'confirmed';
         $redirectPayment = false;
         
         // Configuração da Notificação para o Owner
         $notifType = 'participant_added';
-        $notifMessage = "O utilizador {$user->name} aceitou o convite e juntou-se ao evento '{$event->title}'.";
+        $suffix = $hasValidTicket ? " (Detetado bilhete válido)" : "";
+        $notifMessage = "O utilizador {$user->name} aceitou o convite e juntou-se ao evento '{$event->title}'{$suffix}.";
 
         // REGRA A: Evento Restrito
         if ($event->requires_approval) {
             $newStatus = 'pending';
             $notifType = 'event_approval_request'; 
-            $notifMessage = "O utilizador {$user->name} aceitou o convite para '{$event->title}' e aguarda a tua aprovação.";
+            $notifMessage = "O utilizador {$user->name} aceitou o convite para '{$event->title}' e aguarda a tua aprovação." . ($hasValidTicket ? " (Já possui bilhete)" : "");
         } 
-        // REGRA B: Evento Pago
-        elseif ($event->price > 0) {
+        // REGRA B: Evento Pago E SEM BILHETE
+        elseif ($event->price > 0 && !$hasValidTicket) {
             $newStatus = 'awaiting_payment';
             $redirectPayment = true;
             $notifMessage = "O utilizador {$user->name} aceitou o convite para '{$event->title}' e foi para o pagamento.";
         }
-
 
         try {
             // 1. Adicionar/Atualizar utilizador no Evento
@@ -92,6 +96,7 @@ class InvitationController extends Controller
             return back()->with('error', 'Ocorreu um erro técnico ao processar o convite.');
         }
 
+        // --- REDIRECIONAMENTOS ---
 
         if ($redirectPayment) {
             return redirect()->route('events.checkout', ['id' => $event->id])
