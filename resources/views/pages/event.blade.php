@@ -429,28 +429,30 @@
                                 {{-- 3. UTILIZADOR NÃO INSCRITO --}}
                                 @else
                                     
-                                    {{-- Só mostra o botão de comprar se o preço for MAIOR que 0 --}}
-                                    @if($event->price > 0 && Auth::user()->can('purchaseTicket', $event))
-                                        <a href="{{ route('events.checkout', $event->id) }}" 
-                                        class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
-                                            <i class="bi bi-ticket-perforated-fill me-2"></i>Comprar Bilhete ({{ $event->price }} €)
-                                        </a>
-                                    
-                                    {{-- CASO CONTRÁRIO --}}
+                                    {{-- CASO A: REQUER APROVAÇÃO  --}}
+                                    @if($event->requires_approval)
+                                        <form action="{{ route('events.join', $event->id) }}" method="POST">
+                                            @csrf
+                                            <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                                Candidatar-me 
+                                                @if($event->price > 0) <span class="fw-normal opacity-75">({{ $event->price }} €)</span> @endif
+                                            </button>
+                                        </form>
+                                        <div class="text-center mt-2">
+                                            <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Requer aprovação do organizador</small>
+                                        </div>
+
+                                    {{-- CASO B: NÃO REQUER APROVAÇÃO  --}}
                                     @else
-                                        @if($event->requires_approval)
-                                            <form action="{{ route('events.join', $event->id) }}" method="POST">
-                                                @csrf
-                                                <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
-                                                    Candidatar-me 
-                                                    @if($event->price > 0) <span class="fw-normal opacity-75">({{ $event->price }} €)</span> @endif
-                                                </button>
-                                            </form>
-                                            <div class="text-center mt-2">
-                                                <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Requer aprovação</small>
-                                            </div>
-                                    
-                                        {{-- Grátis e entrada livre --}}
+                                        
+                                        {{-- É PAGO --}}
+                                        @if($event->price > 0 && Auth::user()->can('purchaseTicket', $event))
+                                            <a href="{{ route('events.checkout', $event->id) }}" 
+                                            class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                                <i class="bi bi-ticket-perforated-fill me-2"></i>Comprar Bilhete ({{ $event->price }} €)
+                                            </a>
+                                        
+                                        {{-- É GRÁTIS --}}
                                         @else
                                             <form action="{{ route('events.join', $event->id) }}" method="POST">
                                                 @csrf
@@ -459,17 +461,18 @@
                                                 </button>
                                             </form>
                                         @endif
+
                                     @endif
 
                                 @endif
 
-                            @else
-                                {{-- GUEST --}}
-                                <div class="text-center">
-                                    <p class="mb-3 text-muted">Queres participar?</p>
-                                    <a href="{{ route('login') }}" class="btn btn-primary w-100 rounded-pill">Fazer Login</a>
-                                </div>
-                            @endauth
+                                @else
+                                    {{-- GUEST --}}
+                                    <div class="text-center">
+                                        <p class="mb-3 text-muted">Queres participar?</p>
+                                        <a href="{{ route('login') }}" class="btn btn-primary w-100 rounded-pill">Fazer Login</a>
+                                    </div>
+                                @endauth
                         </div>
                     </div>
 
