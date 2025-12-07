@@ -22,11 +22,11 @@
 </head>
 
 <body>
-    <nav class="navbar navbar-expand-lg navbar-light bg-light" style="padding: 1rem 1.5rem;">
+    <nav class="navbar navbar-expand-lg navbar-light bg-light" style="padding: 0.5rem 1.5rem;">
         <div class="container-fluid">
 
-            {{-- Título à Esquerda --}}
-            <a class="navbar-brand" href="{{ route('home') }}">
+            <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}">
+                <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Gatherly Logo" width="45" height="45" class="d-inline-block me-2" style="object-fit: contain;">
                 <strong>Gatherly</strong>
             </a>
 
