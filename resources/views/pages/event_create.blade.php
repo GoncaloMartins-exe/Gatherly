@@ -13,7 +13,7 @@
                     <div class="alert alert-danger">Ups! Verifica os erros abaixo.</div>
                 @endif
 
-                <form method="POST" action="{{ route('events.store') }}">
+                <form method="POST" action="{{ route('events.store') }}" enctype="multipart/form-data">
                     @csrf
                     
                     {{-- INCLUIR O FORMULÁRIO  --}}
@@ -31,6 +31,8 @@
 @endsection
 
 @push('scripts')
+    <script src="{{ asset('js/image_preview.js') }}"></script>
+
     <script src="{{ asset('js/event_map_form.js') }}"></script>
     
     <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&libraries=places&callback=initFormMap" async defer></script>

@@ -8,12 +8,14 @@ use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use App\Models\Comment;
 use App\Models\Category;
 use \App\Models\User;
 use \App\Models\Invitation;
 use App\Services\NotificationService;
 use App\Models\Ticket;
+
 class EventController extends Controller
 {
     /**
@@ -75,7 +77,13 @@ class EventController extends Controller
             'categories' => 'required|array|min:1',
             'categories.*' => 'exists:category,id',
             'requires_approval' => 'sometimes|boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
         ]);
+
+        $imagePath = null;
+        if ($request->hasFile('image')) {
+            $imagePath = $request->file('image')->store('events', 'public');
+        }
 
         // 1. Criar o Evento
         $event = Event::create([
@@ -92,6 +100,7 @@ class EventController extends Controller
             'latitude' => $validated['latitude'], 
             'longitude' => $validated['longitude'],
             'requires_approval' => $request->boolean('requires_approval'),
+            'image_path' => $imagePath, 
         ]);
 
         // 2. Associar Categorias
@@ -351,7 +360,7 @@ class EventController extends Controller
 
     }
 
-    public function update(Request $request, $id): RedirectResponse
+   public function update(Request $request, $id): RedirectResponse
     {
         $event = Event::findOrFail($id);
 
@@ -373,8 +382,10 @@ class EventController extends Controller
             'categories' => 'required|array|min:1',
             'categories.*' => 'exists:category,id',
             'requires_approval' => 'sometimes|boolean',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120', 
         ]);
 
+        // Verificação de Capacidade vs Inscritos Atuais
         $currentConfirmed = $event->attendees()
             ->wherePivot('status', 'confirmed')
             ->count();
@@ -387,8 +398,21 @@ class EventController extends Controller
                 ]);
         }
 
-        // Atualizar
-        $event->update($validated);
+        // --- TRATAMENTO DA IMAGEM ---
+        $dataToUpdate = collect($validated)->except(['image', 'categories'])->toArray();
+
+        if ($request->hasFile('image')) {
+            // 1. Apagar imagem antiga se existir
+            if ($event->image_path && Storage::disk('public')->exists($event->image_path)) {
+                Storage::disk('public')->delete($event->image_path);
+            }
+            $dataToUpdate['image_path'] = $request->file('image')->store('events', 'public');
+        }
+
+        // Atualizar campos do evento
+        $event->update($dataToUpdate);
+
+        // Atualizar Categorias
         $event->categories()->sync($validated['categories']);
 
         // --- NOTIFICAÇÃO ---

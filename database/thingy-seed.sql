@@ -104,7 +104,8 @@ CREATE TABLE Event (
     latitude FLOAT,
     longitude FLOAT,
     creator_id INT REFERENCES Users(id) ON DELETE SET NULL,
-    requires_approval BOOLEAN NOT NULL DEFAULT FALSE
+    requires_approval BOOLEAN NOT NULL DEFAULT FALSE,
+    image_path TEXT
 );
 
 CREATE TABLE UserEvent (

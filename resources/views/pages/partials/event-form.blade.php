@@ -37,6 +37,30 @@
     @error('description')<div class="invalid-feedback">{{ $message }}</div>@enderror
 </div>
 
+{{-- Upload de Imagem de Capa --}}
+<div class="mb-4">
+    <label for="image" class="form-label">Imagem de Capa</label>
+    
+    <input type="file" 
+           class="form-control @error('image') is-invalid @enderror" 
+           id="image" 
+           name="image" 
+           accept="image/*"
+           onchange="previewCoverImage(event)">
+    
+    <div class="form-text">Formatos aceites: JPG, PNG, GIF. Tamanho máx: 5MB.</div>
+    @error('image')<div class="invalid-feedback">{{ $message }}</div>@enderror
+
+    {{-- Pré-visualização --}}
+    <div class="mt-3 position-relative" style="max-width: 100%; width: 500px;">
+        <img id="image-preview" 
+             src="{{ isset($event) && $event->image_path ? asset('storage/' . $event->image_path) : 'https://placehold.co/800x400/e9ecef/495057?text=Pré-visualização' }}" 
+             alt="Pré-visualização" 
+             class="img-fluid rounded-3 shadow-sm border"
+             style="width: 100%; height: 250px; object-fit: cover;">
+    </div>
+</div>
+
 {{-- Datas --}}
 <div class="row">
     <div class="col-md-6 mb-3">

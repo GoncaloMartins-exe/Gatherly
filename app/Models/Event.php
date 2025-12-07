@@ -28,7 +28,8 @@ class Event extends Model
         'creator_id',
         'requires_approval',
         'latitude', 
-        'longitude', 
+        'longitude',
+        'image_path',
     ];
 
     protected function casts(): array
@@ -118,4 +119,16 @@ class Event extends Model
             ->where('status', '!=', 'cancelled')
             ->exists();
     }
+
+    /**
+     * Retorna o URL da imagem de capa.
+     */
+    public function getEventImage()
+    {
+        if ($this->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($this->image_path)) {
+            return asset('storage/' . $this->image_path);
+        }
+        return 'https://placehold.co/1200x500/e9ecef/495057?text=Sem+Imagem';
+    }
+
 }
