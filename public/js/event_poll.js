@@ -175,3 +175,43 @@ function prepareCommentReport(commentId) {
         console.error('Formulário reportCommentForm não encontrado!');
     }
 }
+
+/**
+ * Lógica do Google Maps 
+ */
+
+function initEventMap() {
+    // 1. Verificar se os dados existem e se o elemento mapa existe
+    const mapElement = document.getElementById("event-map");
+    if (!mapElement || typeof window.eventLocationData === 'undefined') {
+        return;
+    }
+
+    // 2. Desenhar o mapa
+    const eventLocation = { 
+        lat: window.eventLocationData.lat, 
+        lng: window.eventLocationData.lng 
+    };
+
+    const map = new google.maps.Map(mapElement, {
+        zoom: 15,
+        center: eventLocation,
+        mapTypeControl: false,
+        streetViewControl: true
+    });
+
+    new google.maps.Marker({
+        position: eventLocation,
+        map: map,
+        title: window.eventLocationData.title,
+        animation: google.maps.Animation.DROP
+    });
+}
+
+// 3. O Verificador Inteligente
+const checkGoogleMapsInterval = setInterval(() => {
+    if (typeof google !== 'undefined' && typeof google.maps !== 'undefined') {
+        clearInterval(checkGoogleMapsInterval); 
+        initEventMap(); 
+    }
+}, 100);

@@ -67,6 +67,8 @@ class EventController extends Controller
             'start_date' => 'required|date|after:now',
             'end_date' => 'required|date|after_or_equal:start_date',
             'location' => 'required|string|max:100',
+            'latitude' => 'required|numeric',
+            'longitude' => 'required|numeric',
             'visibility' => 'required|in:public,private',
             'capacity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
@@ -87,6 +89,8 @@ class EventController extends Controller
             'price' => $validated['price'],
             'creator_id' => Auth::id(),
             'status' => 'scheduled',
+            'latitude' => $validated['latitude'], 
+            'longitude' => $validated['longitude'],
             'requires_approval' => $request->boolean('requires_approval'),
         ]);
 
@@ -355,7 +359,6 @@ class EventController extends Controller
     {
         $event = Event::findOrFail($id);
 
-        // Autorização: Verifica se o user tem permissão para 'update'
         Gate::authorize('update', $event);
 
         $categories = Category::orderBy('name')->get();
@@ -375,14 +378,17 @@ class EventController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:100',
             'description' => 'required|string|max:255',
-            'start_date' => 'required|date',
+            'start_date' => 'required|date', 
             'end_date' => 'required|date|after_or_equal:start_date',
             'location' => 'required|string|max:100',
+            'latitude' => 'required|numeric', 
+            'longitude' => 'required|numeric', 
             'visibility' => 'required|in:public,private',
             'capacity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
             'categories' => 'required|array|min:1',
             'categories.*' => 'exists:category,id',
+            'requires_approval' => 'sometimes|boolean',
         ]);
 
         $currentConfirmed = $event->attendees()
@@ -459,7 +465,7 @@ class EventController extends Controller
 
         // 3. Gerar Bilhete 
         $messageSuffix = "";
-        
+
         if ($event->price > 0) {
             Ticket::create([
                 'user_id' => $user->id,
@@ -467,7 +473,7 @@ class EventController extends Controller
                 'status' => 'valid',
                 'purchase_date' => now(),
             ]);
-            
+
             $messageSuffix = " Foi-te oferecido um bilhete para o evento.";
         }
 
@@ -533,7 +539,8 @@ class EventController extends Controller
 
         if ($isAlreadyAccepted) {
             $msg = 'Este utilizador já foi aceite anteriormente.';
-            if ($request->wantsJson()) return response()->json(['success' => true, 'message' => $msg]);
+            if ($request->wantsJson())
+                return response()->json(['success' => true, 'message' => $msg]);
             return back()->with('info', $msg);
         }
 
@@ -542,11 +549,11 @@ class EventController extends Controller
         if ($confirmedCount >= $event->capacity) {
             return back()->with('error', 'O evento já atingiu a capacidade máxima de participantes confirmados!');
         }
-        
+
         // Verificar se tem bilhete
         $hasValidTicket = $event->hasValidTicket($userId);
         $isPaidEvent = $event->price > 0;
-        
+
         // DECISÃO DE ESTADO
         if ($isPaidEvent && !$hasValidTicket) {
             $newStatus = 'awaiting_payment';
@@ -559,7 +566,7 @@ class EventController extends Controller
         try {
             // 4. Atualizar na Base de Dados
             $rowsAffected = $event->attendees()
-                ->wherePivot('status', '!=', $newStatus) 
+                ->wherePivot('status', '!=', $newStatus)
                 ->updateExistingPivot($userId, ['status' => $newStatus]);
 
             // 5. Enviar notificação

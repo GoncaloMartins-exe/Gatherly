@@ -27,6 +27,8 @@ class Event extends Model
         'price',
         'creator_id',
         'requires_approval',
+        'latitude', 
+        'longitude', 
     ];
 
     protected function casts(): array

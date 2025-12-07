@@ -59,13 +59,7 @@
                 </div>
 
                 {{-- Título  --}}
-                <h1 class="display-5 fw-bold text-dark mb-3">{{ $event->title }}</h1>
-                
-                {{-- Localização --}}
-                <div class="d-flex align-items-center text-muted">
-                    <i class="bi bi-geo-alt-fill me-2 fs-5"></i>
-                    <span class="fs-5">{{ $event->location }}</span>
-                </div>
+                <h1 class="display-5 fw-bold text-dark mb-3">{{ $event->title }}</h1>         
             </div>
         </div>
     </div>
@@ -75,6 +69,19 @@
 
             {{-- COLUNA ESQUERDA  --}}
             <div class="col-lg-8">
+
+                {{-- Localização e Mapa --}}
+                <div class="mb-4">
+                    <div class="d-flex align-items-center text-dark mb-2">
+                        <i class="bi bi-geo-alt-fill me-2 fs-5 text-danger"></i>
+                        <span class="fs-5 fw-bold">{{ $event->location }}</span>
+                    </div>
+                    
+                    {{-- Contentor do Mapa  --}}
+                    @if($event->latitude && $event->longitude)
+                        <div id="event-map" class="rounded-4 shadow-sm border" style="height: 300px; width: 100%;"></div>
+                    @endif
+                </div>
 
                 {{-- SOBRE O EVENTO --}}
                 <div class="mb-5">
@@ -858,9 +865,21 @@
 
 @push('scripts')
 
+    @if($event->latitude && $event->longitude)
+        <script>
+            window.eventLocationData = {
+                lat: {{ $event->latitude }},
+                lng: {{ $event->longitude }},
+                title: {!! json_encode($event->title) !!} 
+            };
+        </script>
+        
+        <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async" async defer></script>
+    @endif
+
     <script>
         const commentReportRoute = "{{ route('comments.report', ':id') }}";
     </script>
-
+    
     <script src="{{ asset('js/event_poll.js') }}"></script>
 @endpush
