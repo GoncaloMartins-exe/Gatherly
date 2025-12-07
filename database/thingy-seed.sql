@@ -13,6 +13,7 @@ DROP FUNCTION IF EXISTS purchase_ticket(INT, INT, payment_method_enum) CASCADE;
 
 -- Drop Tables
 DROP TABLE IF EXISTS Users CASCADE;
+DROP TABLE IF EXISTS password_reset_tokens CASCADE;
 DROP TABLE IF EXISTS Event CASCADE;
 DROP TABLE IF EXISTS UserEvent CASCADE;
 DROP TABLE IF EXISTS Comment CASCADE;
@@ -75,11 +76,17 @@ CREATE TABLE Users (
     id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
+    password VARCHAR(255) NOT NULL,
     profile_picture VARCHAR(255),
     is_blocked BOOLEAN DEFAULT FALSE,
     bio VARCHAR(255),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE password_reset_tokens (
+    email VARCHAR(150) PRIMARY KEY,
+    token VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NULL
 );
 
 CREATE TABLE Event (
@@ -261,15 +268,27 @@ CREATE TABLE UpdateNotification (
 
 CREATE TABLE Report (
     id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
-    event_id INT REFERENCES Event(id) ON DELETE SET NULL,
+    event_id INT NOT NULL REFERENCES Event(id) ON DELETE CASCADE, 
+    comment_id INT REFERENCES Comment(id) ON DELETE CASCADE,
     reporter_user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
     reason report_reason_enum NOT NULL,
     details TEXT,
     status report_status_enum NOT NULL DEFAULT 'pending',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    
-    UNIQUE(event_id, reporter_user_id)
+
+    CHECK (
+        (comment_id IS NOT NULL) OR 
+        (comment_id IS NULL AND event_id IS NOT NULL) 
+    )
 );
+
+CREATE UNIQUE INDEX idx_unique_comment_report
+ON Report (reporter_user_id, comment_id)
+WHERE comment_id IS NOT NULL;
+
+CREATE UNIQUE INDEX idx_unique_event_report
+ON Report (reporter_user_id, event_id)
+WHERE comment_id IS NULL;
 
 -- Performance Indexes
 
@@ -288,6 +307,12 @@ CREATE INDEX idx_comments_event_created ON Comment USING btree (event_id, create
 
 -- IDX05
 CREATE INDEX idx_invitations_receiver_id ON Invitation USING btree (receiver_id);
+
+-- IDX06
+CREATE INDEX idx_reports_comment_id ON Report USING btree (comment_id);
+
+-- IDX07
+CREATE INDEX idx_reports_status_comment_event ON Report USING btree (status, comment_id, event_id);
 
 -- Full-Text Search IDX01
 
@@ -581,7 +606,7 @@ INSERT INTO Role (name) VALUES ('user'), ('admin');
 
 -- 1. UTILIZADORES (Password para todos é 'password')
 -- A hash é: $2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi
-INSERT INTO Users (name, email, password_hash, bio, profile_picture, is_blocked) VALUES
+INSERT INTO Users (name, email, password, bio, profile_picture, is_blocked) VALUES
 ('Alice Admin',     'alice@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Administradora do sistema.', NULL, FALSE),
 ('Bob Creator',     'bob@gatherly.app',   '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Organizador de eventos de tecnologia.', NULL, FALSE),
 ('Carol Singer',    'carol@example.com',  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Adoro música e concertos.', NULL, FALSE),
@@ -743,16 +768,35 @@ INSERT INTO Vote (user_id, option_id, voted_at) VALUES
 (6, 3, NOW()); -- Frank votou Cibersegurança
 
 
--- 8. REPORTS (Para testar Painel Admin)
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(5, 12, 'spam', 'Este evento parece ser publicidade enganosa de apostas.', 'pending');
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(6, 11, 'fraud', 'Suspeita de fraude financeira associada ao evento.', 'pending');
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(7, 10, 'inappropriate', 'Conteúdo inapropriado para menores de idade.', 'pending');
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(8, 9, 'misleading', 'O título do evento induz em erro quanto ao conteúdo real.', 'pending');
-INSERT INTO Report (event_id, reporter_user_id, reason, details, status) VALUES
-(9, 8, 'other', 'O evento apresenta outro tipo de problema não categorizado.', 'pending');
+-- 8. REPORTS DE EVENTOS
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(5, NULL, 12, 'spam', 'Este evento parece ser publicidade enganosa de apostas.', 'pending');
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(6, NULL, 11, 'fraud', 'Suspeita de fraude financeira associada ao evento.', 'pending');
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(7, NULL, 10, 'inappropriate', 'Conteúdo inapropriado para menores de idade.', 'pending');
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(8, NULL, 9, 'misleading', 'O título do evento induz em erro quanto ao conteúdo real.', 'pending');
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(9, NULL, 8, 'other', 'O evento apresenta outro tipo de problema não categorizado.', 'pending');
+
+
+-- 9. REPORTS DE COMENTÁRIOS
+
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(1, 1, 7, 'spam', 'Comentário contém links de phishing.', 'pending');
+
+-- Report ao Comentário 2 (Event 1): Fraude
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(1, 2, 6, 'fraud', 'Utilizador a tentar vender bilhetes falsos (simulando).', 'pending');
+
+-- Report ao Comentário 3 (Event 1): Inapropriado
+INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
+(1, 3, 5, 'inappropriate', 'Linguagem abusiva e ofensiva.', 'action_taken');
 
 -- FIM DO SCRIPT

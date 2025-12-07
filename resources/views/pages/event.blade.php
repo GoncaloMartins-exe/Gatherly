@@ -350,6 +350,15 @@
                                                                 </form>
                                                             </li>
                                                         @endcan
+                                                        <li>
+                                                            <a class="dropdown-item text-warning" 
+                                                            href="#" 
+                                                            data-bs-toggle="modal" 
+                                                            data-bs-target="#reportCommentModal"
+                                                            onclick="prepareCommentReport({{ $comment->id }})">
+                                                                <i class="bi bi-flag me-2"></i> Reportar
+                                                            </a>
+                                                        </li>
                                                     </ul>
                                                 </div>
                                             @endif
@@ -579,7 +588,7 @@
                             @endcan
 
                             @can('create', [App\Models\Report::class, $event])
-                                <button type="button" class="btn btn-link text-muted btn-sm text-decoration-none mt-2" data-bs-toggle="modal" data-bs-target="#reportModal">
+                                <button type="button" class="btn btn-link text-muted btn-sm text-decoration-none mt-2" data-bs-toggle="modal" data-bs-target="#reportEventModal">
                                     <i class="bi bi-flag me-1"></i> Reportar Evento
                                 </button>
                             @endcan
@@ -673,36 +682,71 @@
 
     {{-- 3. REPORT POP UP --}}
     @auth
-        <div class="modal fade" id="reportModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content border-0 shadow">
-                    <div class="modal-header border-0 text-danger">
-                        <h5 class="modal-title fw-bold"><i class="bi bi-exclamation-octagon me-2"></i>Reportar Evento</h5>
+        <div class="modal fade" id="reportEventModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content shadow">
+                    <form method="POST" action="{{ route('events.report', $event->id) }}">
+                        @csrf
+                        <div class="modal-header">
+                            <h5 class="modal-title">Reportar Evento</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <label class="form-label">Motivo</label>
+                            <select name="reason" class="form-select mb-3" required>
+                                <option value="" selected disabled>Seleciona o motivo...</option>
+                                <option value="spam">Spam</option>
+                                <option value="fraud">Fraude</option>
+                                <option value="inappropriate">Inapropriado</option>
+                                <option value="misleading">Enganoso</option>
+                                <option value="other">Outro</option>
+                            </select>
+                            <textarea name="details" class="form-control" rows="3" placeholder="Detalhes..."></textarea>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-danger">Reportar Evento</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="reportCommentModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content shadow">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Reportar Comentário</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
-                    <div class="modal-body">
-                        <p class="small text-muted mb-3">Estás a reportar: <strong>{{ $event->title }}</strong></p>
-                        <form action="{{ route('events.report', $event->id) }}" method="POST">
-                            @csrf
-                            <div class="mb-3">
-                                <label class="form-label fw-bold small">Motivo</label>
-                                <select name="reason" class="form-select bg-light" required>
-                                    <option value="" selected disabled>Seleciona...</option>
-                                    <option value="spam">Spam</option>
-                                    <option value="fraud">Fraude / Esquema</option>
-                                    <option value="inappropriate">Conteúdo Inapropriado</option>
-                                    <option value="other">Outro</option>
-                                </select>
+                    
+                    <form id="reportCommentForm" method="POST" action="">
+                        @csrf
+                        <div class="modal-body">
+                            <div class="alert alert-light border mb-3">
+                                <small class="text-muted"><i class="bi bi-info-circle"></i> Estás a reportar um comentário específico deste evento.</small>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-bold small">Detalhes</label>
-                                <textarea name="details" class="form-control bg-light" rows="3"></textarea>
-                            </div>
-                            <div class="d-grid">
-                                <button type="submit" class="btn btn-danger rounded-pill">Enviar Denúncia</button>
-                            </div>
-                        </form>
-                    </div>
+
+                            <label class="form-label fw-bold">Qual é o problema?</label>
+                            <select name="reason" class="form-select mb-3" required>
+                                <option value="" selected disabled>Seleciona o motivo...</option>
+                                <option value="spam">Spam</option>
+                                <option value="fraud">Fraude</option>
+                                <option value="inappropriate">Inapropriado</option>
+                                <option value="misleading">Enganoso</option>
+                                <option value="other">Outro</option>
+                            </select>
+
+                            <label class="form-label fw-bold">Detalhes (Opcional)</label>
+                            <textarea name="details" class="form-control" rows="4" 
+                                placeholder="Explica porque é que este comentário deve ser removido..."></textarea>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-danger">Enviar Reporte</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -751,3 +795,17 @@
 @push('scripts')
     <script src="{{ asset('js/event_poll.js') }}"></script>
 @endpush
+
+<script>
+    function prepareCommentReport(commentId) {
+        var url = "{{ route('comments.report', ':id') }}";
+        url = url.replace(':id', commentId);
+        
+        var form = document.getElementById('reportCommentForm');
+        if (form) {
+            form.action = url;
+        } else {
+            console.error('Formulário reportCommentForm não encontrado!');
+        }
+    }
+</script>

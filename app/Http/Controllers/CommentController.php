@@ -75,4 +75,13 @@ class CommentController extends Controller
 
         return back()->with('success', 'Comentário eliminado com sucesso!');
     }
+
+    public function destroyAdmin($id)
+    {
+        $comment = Comment::findOrFail($id);
+
+        $comment->delete();
+
+        return back()->with('success', 'Comentário eliminado com sucesso.');
+    }
 }

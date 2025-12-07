@@ -16,7 +16,9 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
-
+use App\Http\Controllers\StaticPageController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
+use App\Http\Controllers\Auth\NewPasswordController;
 
 /*
 |--------------------
@@ -27,6 +29,9 @@ use App\Http\Controllers\NotificationController;
 // --- PÁGINA PRINCIPAL E PESQUISA ---
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/api/search', [EventController::class, 'searchApi'])->name('api.search');
+
+// --- PÁGINAS ESTÁTICAS ---
+Route::get('/about', [StaticPageController::class, 'about'])->name('about');
 
 // --- AUTENTICAÇÃO ---
 Route::middleware('guest')->group(function () {
@@ -103,7 +108,8 @@ Route::middleware('auth')->group(function () {
 
     // Reportar
     Route::post('/events/{id}/report', [ReportController::class, 'store'])->name('events.report');
-
+    Route::post('/comments/{comment}/report', [ReportController::class, 'storeComment'])->name('comments.report');
+    
     // Comentários
     Route::controller(CommentController::class)->group(function () {
         Route::post('/events/{event}/comments', 'store')->name('events.comments.store');
@@ -126,6 +132,12 @@ Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->
     // Atualizar status do report via modal
     Route::patch('/reports/{report}/status', 'updateReportStatus')->name('admin.reports.status');
 }); 
+
+// Rota para eliminar comentários via Admin (usada no Modal de Reports)
+Route::delete('/admin/comments/{id}', [CommentController::class, 'destroyAdmin'])
+    ->middleware('auth')
+    ->name('admin.comments.delete');
+
 // Guardar as alterações
 Route::put('/events/{id}', [EventController::class, 'update'])
      ->middleware('auth')
@@ -156,3 +168,9 @@ Route::post('/polls/{poll}/vote', [PollController::class, 'vote'])->name('poll.v
 Route::delete('/polls/{poll}', [PollController::class, 'destroy'])->name('poll.destroy');
 Route::patch('/polls/{poll}/close', [PollController::class, 'close'])->name('poll.close');
 
+// Recuperar Password
+Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->middleware('guest')->name('password.request');
+Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('guest')->name('password.email');
+
+Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->middleware('guest')->name('password.reset');
+Route::post('/reset-password', [NewPasswordController::class, 'store'])->middleware('guest')->name('password.update');

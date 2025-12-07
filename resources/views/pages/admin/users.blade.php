@@ -70,7 +70,10 @@
                                             {{-- Bloquear/Desbloquear --}}
                                             <form action="{{ route('admin.users.block', $user->id) }}" method="POST" class="d-inline">
                                                 @csrf @method('PATCH')
-                                                <button type="submit" class="btn btn-sm {{ $user->is_blocked ? 'btn-success' : 'btn-warning' }} me-1">
+
+                                                <button type="submit" 
+                                                        class="btn btn-sm {{ $user->is_blocked ? 'btn-success' : 'btn-warning' }} me-1 user-list-block-btn" 
+                                                        data-user-id="{{ $user->id }}">
                                                     {{ $user->is_blocked ? 'Desbloquear' : 'Bloquear' }}
                                                 </button>
                                             </form>
@@ -92,8 +95,9 @@
             <div class="mt-3">
                 <nav>
                     {{ $users->appends([
-                            'reports_page' => request()->get('reports_page', 1),
-                        ])->links('pagination::bootstrap-5', ['class' => 'pagination pagination-sm']) }}
+                        'reports_page' => request()->get('reports_page', 1),
+                        'report_filter_type' => request()->get('report_filter_type') 
+                    ])->links('pagination::bootstrap-5', ['class' => 'pagination pagination-sm']) }}
                 </nav>
             </div>
         </div>
@@ -101,16 +105,20 @@
         {{-- Reports Tab --}}
         <div class="tab-pane fade" id="reportsTab" role="tabpanel" aria-labelledby="reports-tab">
 
+            @php
+                $currentReportType = request()->get('report_filter_type', 'all');
+            @endphp
+
             {{-- Filtros de Reports (Botões) --}}
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div class="btn-group" role="group" aria-label="Filtro de Reports">
-                    <button type="button" class="btn btn-primary filter-btn" onclick="filterReports('all', this)">
+                    <button type="button" class="btn {{ $currentReportType === 'all' ? 'btn-primary' : 'btn-outline-primary' }} filter-btn" onclick="filterReports('all', this)">
                         <i class="bi bi-grid-fill me-1"></i> Todos
                     </button>
-                    <button type="button" class="btn btn-outline-primary filter-btn" onclick="filterReports('event', this)">
+                    <button type="button" class="btn {{ $currentReportType === 'event' ? 'btn-primary' : 'btn-outline-primary' }} filter-btn" onclick="filterReports('event', this)">
                         <i class="bi bi-calendar-event me-1"></i> Eventos
                     </button>
-                    <button type="button" class="btn btn-outline-primary filter-btn" onclick="filterReports('comment', this)">
+                    <button type="button" class="btn {{ $currentReportType === 'comment' ? 'btn-primary' : 'btn-outline-primary' }} filter-btn" onclick="filterReports('comment', this)">
                         <i class="bi bi-chat-dots me-1"></i> Comentários
                     </button>
                 </div>
@@ -122,14 +130,12 @@
                         <thead class="table-light">
                             <tr>
                                 <th>ID</th>
+                                <th class="report-type-col" style="display: {{ $currentReportType === 'all' ? 'table-cell' : 'none' }};">Tipo</th>
                                 <th>Evento</th>
                                 <th>Reportado Por</th>
                                 <th>
                                     <div class="dropdown">
-                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" 
-                                                type="button" 
-                                                data-bs-toggle="dropdown" 
-                                                aria-expanded="false">
+                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                             Motivo <i class="bi ms-1"></i>
                                         </button>
                                         <ul class="dropdown-menu shadow">
@@ -145,10 +151,7 @@
                                 </th>
                                 <th>
                                     <div class="dropdown">
-                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" 
-                                                type="button" 
-                                                data-bs-toggle="dropdown" 
-                                                aria-expanded="false">
+                                        <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0 fw-bold border-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                             Status <i class="bi ms-1"></i>
                                         </button>
                                         <ul class="dropdown-menu shadow">
@@ -161,9 +164,7 @@
                                     </div>
                                 </th>
                                 <th class="cursor-pointer">
-                                    <a href="#" 
-                                    class="btn btn-link text-dark text-decoration-none p-0 fw-bold border-0"
-                                    onclick="toggleDateSort(this); return false;">
+                                    <a href="#" class="btn btn-link text-dark text-decoration-none p-0 fw-bold border-0" onclick="toggleDateSort(this); return false;">
                                         Data <span id="reportDateSortIndicator" class="ms-1"></span>
                                     </a>
                                 </th>
@@ -175,8 +176,8 @@
                             function reasonColor($reason) {
                                 return match($reason) {
                                     'inappropriate' => 'bg-danger text-white', 
-                                    'fraud' => 'bg-warning text-dark',          
-                                    'spam' => 'bg-info text-dark',             
+                                    'fraud' => 'bg-warning text-dark',      
+                                    'spam' => 'bg-info text-dark',          
                                     'misleading' => 'bg-secondary text-white',
                                     'other' => "bg-primary text-white",
                                     default => 'bg-light text-dark',
@@ -205,8 +206,30 @@
                             @endphp
 
                             @forelse($reports as $report)
-                                <tr class="report-row" data-type="{{ $report->event ? 'event' : ($report->comment ? 'comment' : 'unknown') }}" data-status="{{ $report->status }}" data-reason="{{ $report->reason }}" data-timestamp="{{ $report->created_at->timestamp }}">
+                                @php
+                                    $reportType = $report->comment_id ? 'comment' : 'event';
+                                @endphp
+                                <tr class="report-row" 
+                                    data-type="{{ $reportType }}" 
+                                    data-status="{{ $report->status }}" 
+                                    data-reason="{{ $report->reason }}" 
+                                    data-timestamp="{{ $report->created_at->timestamp }}"
+                                    style="display: {{ $currentReportType === 'all' || $currentReportType === $reportType ? '' : 'none' }}">
+                                    
                                     <td>{{ $report->id }}</td>
+                                    
+                                    <td class="report-type-col" style="display: {{ $currentReportType === 'all' ? 'table-cell' : 'none' }};">
+                                        @if($reportType === 'comment')
+                                            <span class="badge text-white" style="background-color: #8b012fff;">
+                                                <i class="bi bi-chat-dots"></i>
+                                            </span>
+                                        @else
+                                            <span class="badge text-white" style="background-color: #236938ff;">
+                                                <i class="bi bi-calendar-event"></i>
+                                            </span>
+                                        @endif
+                                    </td>
+
                                     <td>
                                         @if($report->event)
                                             <a href="{{ route('events.show', $report->event->id) }}" target="_blank" class="text-primary text-decoration-underline">
@@ -237,15 +260,23 @@
                                             data-status="{{ $report->status }}"
                                             data-date="{{ $report->created_at->format('d/m/Y H:i') }}"
                                             data-details="{{ $report->details }}"
+                                            data-comment-id="{{ $report->comment_id }}"
+                                            data-comment-content="{{ $report->comment ? $report->comment->content : 'Conteúdo não encontrado ou eliminado.' }}"
+                                            
+                                            data-comment-author-id="{{ $report->comment ? $report->comment->user_id : '' }}"
+                                            data-comment-author-name="{{ $report->comment ? $report->comment->user->name : '' }}"
+                                            
+                                            data-comment-author-blocked="{{ ($report->comment && $report->comment->user && $report->comment->user->is_blocked) ? '1' : '0' }}"
+                                            
                                             data-bs-toggle="modal"
                                             data-bs-target="#reportModal">
-                                                Ver
+                                            Ver
                                         </button>
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="7" class="text-center text-muted">Nenhum report disponível por enquanto.</td>
+                                    <td colspan="8" class="text-center text-muted">Nenhum report disponível por enquanto.</td>
                                 </tr>
                             @endforelse
                         </tbody>
@@ -256,14 +287,16 @@
             <div class="mt-3">
                 <nav>
                     {{ $reports->appends([
-                            'users_page' => request()->get('users_page', 1),
-                        ])->links('pagination::bootstrap-5', ['class' => 'pagination pagination-sm']) }}
+                        'users_page' => request()->get('users_page', 1),
+                        'report_filter_type' => $currentReportType,
+                    ])->links('pagination::bootstrap-5', ['class' => 'pagination pagination-sm']) }}
                 </nav>
             </div>
         </div>
     </div>
 </div>
 
+{{-- Report Modal --}}
 <div class="modal fade" id="reportModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content shadow-lg">
@@ -278,6 +311,28 @@
                 <p><strong>Reportado por:</strong> <span id="modalReportReporter"></span></p>
                 <p><strong>Motivo:</strong> <span id="modalReportReason" class="badge"></span></p>
                 <p><strong>Detalhes:</strong> <span id="modalReportDetails" class="text-break"></span></p>
+
+                <div id="modalCommentSection" class="d-none mt-3 mb-3">
+                    <div class="p-3 bg-light border rounded">
+                        <h6 class="mb-2 fw-bold text-dark"><i class="bi bi-chat-quote me-1"></i> Conteúdo do Comentário:</h6>
+                        <p class="mb-3 fst-italic text-break text-dark" id="modalCommentContent"></p>
+                        
+                        <hr class="border-secondary opacity-25 my-2">
+                        
+                        <div class="d-flex justify-content-between align-items-center mt-2">
+                            <div class="lh-1">
+                                <span class="small text-uppercase text-secondary fw-bold" style="font-size: 0.75rem;">Autor do Comentário</span><br>
+                                <span class="fw-bold text-dark" id="modalCommentAuthorName"></span>
+                                <span class="text-muted small ms-1">(ID: <span id="modalCommentAuthorId"></span>)</span>
+                            </div>
+                            
+                            <button id="btnBlockUser" type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center" disabled>
+                                <i class="bi bi-person-slash-fill"></i> 
+                                <span class="ms-1">Bloquear</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="mb-2">
                     <strong>Status:</strong>
@@ -294,8 +349,17 @@
                 <p><strong>Data:</strong> <span id="modalReportDate"></span></p>
             </div>
 
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+            <div class="modal-footer d-flex justify-content-between">
+                {{-- BOTÃO DE ELIMINAR COMENTÁRIO --}}
+                <form id="modalDeleteCommentForm" method="POST" action="" class="d-none">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="btn btn-danger text-white" onclick="return confirm('Tem a certeza que deseja eliminar este comentário permanentemente?')">
+                        <i class="bi bi-trash"></i> Eliminar Comentário
+                    </button>
+                </form>
+
+                <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal">Fechar</button>
             </div>
         </div>
     </div>

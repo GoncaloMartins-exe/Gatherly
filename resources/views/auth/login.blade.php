@@ -64,6 +64,10 @@
                         @enderror
                     </div>
 
+                    <div class="mb-3 text-end">
+                        <a href="{{ route('password.request') }}">Esqueceste a password?</a>
+                    </div>
+
                     {{-- Botões --}}
                     <div class="d-grid gap-2">
                         <button type="submit" class="btn btn-primary btn-lg">Login</button>
