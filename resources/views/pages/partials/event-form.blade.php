@@ -94,27 +94,47 @@
 
 {{-- Definições de Inscrição --}}
 <div class="mb-4">
-    <div class="card border-primary border-opacity-25 bg-primary bg-opacity-10">
+    @php
+        $isEditMode = isset($event) && $event->exists;
+    @endphp
+
+    <div class="card {{ $isEditMode ? 'bg-secondary bg-opacity-10 border-secondary border-opacity-25' : 'border-primary border-opacity-25 bg-primary bg-opacity-10' }}">
         <div class="card-body d-flex align-items-center justify-content-between">
             <div>
-                <label class="form-check-label fw-bold cursor-pointer text-dark" for="requires_approval">
-                    <i class="bi bi-person-check-fill me-2 text-primary"></i>Modo de Inscrição
+                <label class="form-check-label fw-bold {{ $isEditMode ? 'text-muted' : 'text-dark cursor-pointer' }}" for="requires_approval">
+                    <i class="bi {{ $isEditMode ? 'bi-lock-fill' : 'bi-person-check-fill' }} me-2 {{ $isEditMode ? 'text-secondary' : 'text-primary' }}"></i>
+                    Modo de Inscrição
+                    @if($isEditMode)
+                        <span class="badge bg-secondary ms-2" style="font-size: 0.65rem;">BLOQUEADO</span>
+                    @endif
                 </label>
+                
                 <div class="text-muted small mt-1" style="line-height: 1.4;">
-                    <strong>Ativo:</strong> Tens de aprovar manualmente cada participante. <br>
-                    <span class="text-primary fst-italic">
-                        (Se o evento for pago, o utilizador só recebe o link de pagamento <u>após</u> a tua aprovação).
-                    </span>
-                    <br>
-                    <strong>Inativo:</strong> Entrada imediata.
+                    @if($isEditMode)
+                        {{-- Mensagem para o modo Edição --}}
+                        Não é possível alterar o modo de inscrição depois de o evento ser criado para evitar conflitos com candidatos existentes.
+                    @else
+                        {{-- Mensagem para o modo Criação --}}
+                        <strong>Ativo:</strong> Tens de aprovar manualmente cada participante. <br>
+                        <span class="text-primary fst-italic">
+                            (Se o evento for pago, o utilizador só recebe o link de pagamento <u>após</u> a tua aprovação).
+                        </span>
+                        <br>
+                        <strong>Inativo:</strong> Entrada imediata.
+                    @endif
                 </div>
             </div>
             
             {{-- Switch --}}
             <div class="form-check form-switch ms-3">
-                <input class="form-check-input fs-3 cursor-pointer shadow-sm" type="checkbox" role="switch"
-                    id="requires_approval" name="requires_approval" value="1"
-                    @checked(old('requires_approval', $event->requires_approval ?? false))>
+                <input class="form-check-input fs-3 shadow-sm {{ $isEditMode ? '' : 'cursor-pointer' }}" 
+                    type="checkbox" 
+                    role="switch"
+                    id="requires_approval" 
+                    name="requires_approval" 
+                    value="1"
+                    @checked(old('requires_approval', $event->requires_approval ?? false))
+                    @disabled($isEditMode)>
             </div>
         </div>
     </div>

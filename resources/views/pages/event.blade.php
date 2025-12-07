@@ -2,36 +2,6 @@
 
 @section('title', $event->title . ' - Gatherly')
 
-{{-- CSS Específico para esta página --}}
-@section('styles')
-<style>
-    /* Capa do Evento */
-    .event-cover {
-        height: 320px; 
-        width: 100%;
-        background-color: #f8f9fa;
-        overflow: hidden;
-    }
-    
-    /* Sidebar Fixa */
-    .sticky-sidebar {
-        position: -webkit-sticky;
-        position: sticky;
-        top: 2rem;
-        z-index: 10;
-    }
-
-    /* Efeito nos Avatares */
-    .attendee-avatar {
-        transition: transform 0.2s;
-    }
-    .attendee-avatar:hover {
-        transform: scale(1.1);
-        z-index: 2;
-    }
-</style>
-@endsection
-
 @section('content')
 
     {{-- MENSAGENS DE FEEDBACK --}}
@@ -388,21 +358,29 @@
                                 @php
                                     $myAttendance = $event->attendees->find(Auth::id());
                                     $status = $myAttendance ? $myAttendance->pivot->status : null;
+                                    $isOwner = $event->isOwner(Auth::user());
+                                    $isConfirmed = $status === 'confirmed';
                                 @endphp
 
-                                {{-- 1. BOTÕES DO DONO --}}
-                                @if($event->isOwner(Auth::user()))
-                                    <div class="d-grid gap-2">
+                                {{-- 1. AÇÕES DE CONVITE E ADIÇÃO --}}
+                                @if($isOwner || $isConfirmed)
+                                    <div class="d-grid gap-2 mb-3">
+                                        {{-- CONVIDAR: Dono e Participantes Confirmados --}}
                                         <button class="btn btn-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#inviteParticipantModal">
                                             <i class="bi bi-envelope-plus me-2"></i>Convidar
                                         </button>
-                                        <button class="btn btn-outline-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#addParticipantModal">
-                                            <i class="bi bi-person-plus me-2"></i>Adicionar
-                                        </button>
+
+                                        {{-- ADICIONAR: Apenas Dono --}}
+                                        @if($isOwner)
+                                            <button class="btn btn-outline-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#addParticipantModal">
+                                                <i class="bi bi-person-plus me-2"></i>Adicionar
+                                            </button>
+                                        @endif
                                     </div>
+                                @endif
 
                                 {{-- 2. UTILIZADOR JÁ INSCRITO/CANDIDATO --}}
-                                @elseif($status)
+                                @if($status)
                                     
                                     @if($status === 'confirmed')
                                         <div class="alert alert-success text-center mb-3 border-0 bg-success bg-opacity-10 text-success fw-bold">
@@ -437,7 +415,7 @@
 
                                 {{-- 3. UTILIZADOR NÃO INSCRITO --}}
                                 @else
-    
+                                    
                                     {{-- CASO A: REQUER APROVAÇÃO --}}
                                     @if($event->requires_approval)
                                         <form action="{{ route('events.join', $event->id) }}" method="POST">
@@ -472,18 +450,17 @@
                                                 </button>
                                             </form>
                                         @endif
-
                                     @endif
 
                                 @endif
 
-                                @else
-                                    {{-- GUEST --}}
-                                    <div class="text-center">
-                                        <p class="mb-3 text-muted">Queres participar?</p>
-                                        <a href="{{ route('login') }}" class="btn btn-primary w-100 rounded-pill">Fazer Login</a>
-                                    </div>
-                                @endauth
+                            {{-- GUEST  --}}
+                            @else
+                                <div class="text-center">
+                                    <p class="mb-3 text-muted">Queres participar?</p>
+                                    <a href="{{ route('login') }}" class="btn btn-primary w-100 rounded-pill">Fazer Login</a>
+                                </div>
+                            @endauth
                         </div>
                     </div>
 
@@ -492,6 +469,7 @@
                         <div class="card-body p-4">
                             <h5 class="fw-bold mb-4">Detalhes</h5>
                             
+                            {{-- Organizador --}}
                             <div class="d-flex align-items-center mb-3">
                                 <div class="bg-light p-2 rounded-circle me-3 text-primary"><i class="bi bi-person-circle fs-5"></i></div>
                                 <div>
@@ -500,6 +478,7 @@
                                 </div>
                             </div>
 
+                            {{-- Preço --}}
                             <div class="d-flex align-items-center mb-3">
                                 <div class="bg-light p-2 rounded-circle me-3 text-success"><i class="bi bi-tag fs-5"></i></div>
                                 <div>
@@ -512,6 +491,7 @@
                                 </div>
                             </div>
 
+                            {{-- Capacidade --}}
                             <div class="d-flex align-items-center mb-3">
                                 <div class="bg-light p-2 rounded-circle me-3 text-warning"><i class="bi bi-people fs-5"></i></div>
                                 <div>
@@ -520,13 +500,32 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex align-items-center">
+                            {{-- Visibilidade --}}
+                            <div class="d-flex align-items-center mb-3">
                                 <div class="bg-light p-2 rounded-circle me-3 text-info"><i class="bi bi-globe fs-5"></i></div>
                                 <div>
                                     <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Visibilidade</small>
-                                    <span class="fw-semibold text-capitalize">{{ $event->visibility }}</span>
+                                    <span class="fw-semibold text-capitalize">{{ $event->visibility === 'public' ? 'Público' : 'Privado' }}</span>
                                 </div>
                             </div>
+
+                            {{-- Tipo de Inscrição --}}
+                            <div class="d-flex align-items-center">
+                                @if($event->requires_approval)
+                                    <div class="bg-light p-2 rounded-circle me-3 text-danger"><i class="bi bi-shield-lock fs-5"></i></div>
+                                    <div>
+                                        <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Inscrição</small>
+                                        <span class="fw-semibold text-danger">Requer Aprovação</span>
+                                    </div>
+                                @else
+                                    <div class="bg-light p-2 rounded-circle me-3 text-secondary"><i class="bi bi-door-open fs-5"></i></div>
+                                    <div>
+                                        <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Inscrição</small>
+                                        <span class="fw-semibold text-dark">Automática</span>
+                                    </div>
+                                @endif
+                            </div>
+
                         </div>
                     </div>
 
@@ -793,19 +792,10 @@
 @endsection
 
 @push('scripts')
+
+    <script>
+        const commentReportRoute = "{{ route('comments.report', ':id') }}";
+    </script>
+
     <script src="{{ asset('js/event_poll.js') }}"></script>
 @endpush
-
-<script>
-    function prepareCommentReport(commentId) {
-        var url = "{{ route('comments.report', ':id') }}";
-        url = url.replace(':id', commentId);
-        
-        var form = document.getElementById('reportCommentForm');
-        if (form) {
-            form.action = url;
-        } else {
-            console.error('Formulário reportCommentForm não encontrado!');
-        }
-    }
-</script>

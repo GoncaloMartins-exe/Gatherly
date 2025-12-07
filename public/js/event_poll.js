@@ -158,3 +158,20 @@ document.addEventListener('DOMContentLoaded', function () {
         return false;
     };
 });
+
+function prepareCommentReport(commentId) {
+    if (typeof commentReportRoute === 'undefined') {
+        console.error('A rota commentReportRoute não está definida.');
+        return;
+    }
+
+    var url = commentReportRoute.replace(':id', commentId);
+    
+    var form = document.getElementById('reportCommentForm');
+    
+    if (form) {
+        form.action = url;
+    } else {
+        console.error('Formulário reportCommentForm não encontrado!');
+    }
+}

@@ -165,11 +165,50 @@
     @stack('scripts')
 
 
-    <footer class="py-4 mt-auto bg-white border-top">
-        <div class="container text-center">
-            <span class="text-muted small">© 2025 Gatherly. Todos os direitos reservados.</span>
-            <div class="mt-2">
-                <a href="{{ route('about') }}" class="text-decoration-none text-muted small mx-2">About Us</a>
+    <footer class="mt-auto bg-light border-top pt-5 pb-4">
+        <div class="container">
+            <div class="row gy-4 justify-content-between align-items-center">
+
+                {{-- Coluna 1: Marca e Slogan --}}
+                <div class="col-md-5 text-center text-md-start">
+                    <a href="{{ route('home') }}"
+                        class="d-flex align-items-center justify-content-center justify-content-md-start mb-2 link-dark text-decoration-none">
+                        <i class="bi bi-calendar-event fs-4 me-2 text-primary"></i>
+                        <span class="fs-5 fw-bold">Gatherly</span>
+                    </a>
+                    <p class="text-muted small mb-0">
+                        A plataforma simples e colaborativa para gerir os teus eventos.
+                        Junta-te, cria e partilha momentos inesquecíveis.
+                    </p>
+                </div>
+
+                {{-- Coluna 2: Links Úteis (Sobre Nós & FAQ) --}}
+                <div class="col-md-5 text-center text-md-end">
+                    <ul class="list-inline mb-0">
+                        <li class="list-inline-item mx-3">
+                            <a href="{{ route('about') }}"
+                                class="text-decoration-none text-muted fw-semibold footer-link">Sobre Nós</a>
+                        </li>
+                        <li class="list-inline-item mx-3">
+                            {{-- Se ainda não tiveres a rota 'faq', podes deixar '#' --}}
+                            <a href="{{ '#' }}"
+                                class="text-decoration-none text-muted fw-semibold footer-link">FAQ</a>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <hr class="my-4 text-muted opacity-25">
+
+            {{-- Copyright --}}
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start">
+                    <span class="text-muted small">© {{ date('Y') }} Gatherly. Todos os direitos reservados.</span>
+                </div>
+                <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
+                    <span class="text-muted small fst-italic">Feito por estudantes da FEUP (LBAW).</span>
+                </div>
             </div>
         </div>
     </footer>
