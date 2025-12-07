@@ -25,11 +25,10 @@
             'color' => 'text-warning',
             'bg' => 'bg-warning-subtle'
         ],
-        
-        // --- AÇÃO NECESSÁRIA (Owner) ---
-        // Tanto o pedido de entrada como a aprovação de convite usam este estilo
+
+        // --- AÇÃO NECESSÁRIA ---
         'event_update_request', 'event_approval_request' => [
-            'icon' => 'bi-person-exclamation', // Ícone de alerta de pessoa
+            'icon' => 'bi-person-exclamation',
             'color' => 'text-danger',
             'bg' => 'bg-danger-subtle'
         ],
@@ -53,6 +52,11 @@
             'icon' => 'bi-person-check-fill',
             'color' => 'text-success',
             'bg' => 'bg-success-subtle'
+        ],
+        'ticket_gift' => [
+            'icon' => 'bi-gift-fill',
+            'color' => 'text-primary',
+            'bg' => 'bg-primary-subtle'
         ],
         default => [
             'icon' => 'bi-bell-fill',
@@ -120,6 +124,7 @@
         'event_update_rejected' => 'Candidatura Recusada',
         'event_edited' => 'Evento Atualizado',
         'participant_added' => 'Novo Participante',
+        'ticket_gift' => 'Bilhete Oferecido!',
         default => 'Atualização'
     };
 @endphp

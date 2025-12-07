@@ -415,6 +415,7 @@ class EventController extends Controller
             'email' => 'required|email'
         ]);
 
+        // 1. Verificações de Capacidade e Existência
         $currentConfirmed = $event->attendees()
             ->wherePivot('status', 'confirmed')
             ->count();
@@ -434,17 +435,33 @@ class EventController extends Controller
             return back()->with('error', 'O utilizador já pertence a este evento.');
         }
 
-        // Adiciona o utilizador
+        // 2. Adicionar à lista de Participantes
         $event->attendees()->attach($user->id, [
             'status' => 'confirmed',
             'joined_at' => now(),
         ]);
 
-        // --- NOTIFICAÇÃO ---
+        // 3. Gerar Bilhete 
+        $messageSuffix = "";
+        
+        if ($event->price > 0) {
+            Ticket::create([
+                'user_id' => $user->id,
+                'event_id' => $event->id,
+                'status' => 'valid',
+                'purchase_date' => now(),
+            ]);
+            
+            $messageSuffix = " Foi-te oferecido um bilhete para o evento.";
+        }
+
+        // 4. Notificação
+        $notifType = ($event->price > 0) ? 'ticket_gift' : 'participant_added';
+
         NotificationService::send(
             userId: $user->id,
-            type: 'participant_added',
-            message: "Foste adicionado ao evento '{$event->title}' pelo organizador.",
+            type: $notifType,
+            message: "Foste adicionado ao evento '{$event->title}' pelo organizador.{$messageSuffix}",
             relatedEntityId: $event->id,
             priority: 'medium'
         );
