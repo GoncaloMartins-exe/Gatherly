@@ -16,6 +16,7 @@ use App\Http\Controllers\CommentController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\StaticPageController;
 
 
 /*
@@ -27,6 +28,9 @@ use App\Http\Controllers\NotificationController;
 // --- PÁGINA PRINCIPAL E PESQUISA ---
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/api/search', [EventController::class, 'searchApi'])->name('api.search');
+
+// --- PÁGINAS ESTÁTICAS ---
+Route::get('/about', [StaticPageController::class, 'about'])->name('about');
 
 // --- AUTENTICAÇÃO ---
 Route::middleware('guest')->group(function () {

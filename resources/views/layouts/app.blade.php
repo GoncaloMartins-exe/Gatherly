@@ -163,6 +163,16 @@
     <script src="{{ asset('js/app.js') }}" defer></script>
     <script src="{{ asset('js/search.js') }}" defer></script>
     @stack('scripts')
+
+
+    <footer class="py-4 mt-auto bg-white border-top">
+        <div class="container text-center">
+            <span class="text-muted small">© 2025 Gatherly. Todos os direitos reservados.</span>
+            <div class="mt-2">
+                <a href="{{ route('about') }}" class="text-decoration-none text-muted small mx-2">About Us</a>
+            </div>
+        </div>
+    </footer>
 </body>
 
 </html>
