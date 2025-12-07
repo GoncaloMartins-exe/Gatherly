@@ -174,7 +174,7 @@
                 <div class="col-md-5 text-center text-md-start">
                     <a href="{{ route('home') }}"
                         class="d-flex align-items-center justify-content-center justify-content-md-start mb-2 link-dark text-decoration-none">
-                        <i class="bi bi-calendar-event fs-4 me-2 text-primary"></i>
+                        <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Gatherly Logo" width="30" height="30" class="d-inline-block align-text-top me-2" style="object-fit: contain;">
                         <span class="fs-5 fw-bold">Gatherly</span>
                     </a>
                     <p class="text-muted small mb-0">

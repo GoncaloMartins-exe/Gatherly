@@ -26,7 +26,10 @@
                 </div>
                 {{-- Imagem --}}
                 <div class="col-md-5 d-none d-md-block text-center">
-                    <img src="https://placehold.co/400x300/e9ecef/6c757d?text=Gatherly+Events" alt="Events" class="img-fluid rounded shadow-sm">
+                    <img src="{{ asset('images/Logotipo Gatherly1.png') }}" 
+                         alt="Gatherly Logo" 
+                         class="img-fluid" 
+                         style="max-height: 300px; width: auto;">
                 </div>
             </div>
         </div>
