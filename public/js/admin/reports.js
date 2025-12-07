@@ -189,8 +189,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     
                     const displayStatus = statusTranslations[newStatus] || newStatus;
                     
-                    const typeColumnIsVisible = row.querySelector('.report-type-col') && row.querySelector('.report-type-col').style.display !== 'none';
-                    const statusColumnIndex = typeColumnIsVisible ? 5 : 4;
+                    const statusColumnIndex = 5;
 
                     if(row.children[statusColumnIndex]) {
                         row.children[statusColumnIndex].textContent = displayStatus;
