@@ -486,7 +486,19 @@ class EventController extends Controller
         $event = Event::findOrFail($eventId);
         Gate::authorize('manage', $event);
 
-        // 1. Verificar Capacidade REAL 
+        // 1. Verificar se o utilizador já está confirmado
+        $isAlreadyAccepted = $event->attendees()
+             ->where('user_id', $userId)
+             ->wherePivotIn('status', ['confirmed', 'awaiting_payment'])
+             ->exists();
+
+        if ($isAlreadyAccepted) {
+             $msg = 'Este utilizador já foi aceite anteriormente.';
+             if ($request->wantsJson()) return response()->json(['success' => true, 'message' => $msg]);
+             return back()->with('info', $msg);
+        }
+
+        // 2. Verificar Capacidade REAL
         $confirmedCount = $event->attendees()->wherePivot('status', 'confirmed')->count();
 
         // Se já estiver cheio, impedimos a aceitação
@@ -494,28 +506,33 @@ class EventController extends Controller
             return back()->with('error', 'O evento já atingiu a capacidade máxima de participantes confirmados!');
         }
 
-        // 2. Definir o Novo Estado
+        // 3. Definir o Novo Estado
         $isPaidEvent = $event->price > 0;
         $newStatus = $isPaidEvent ? 'awaiting_payment' : 'confirmed';
 
         try {
-            // 3. Atualizar na Base de Dados
-            $event->attendees()->updateExistingPivot($userId, ['status' => $newStatus]);
+            // 4. Atualizar na Base de Dados com PROTEÇÃO
+            $rowsAffected = $event->attendees()
+                ->wherePivot('status', '!=', $newStatus) 
+                ->updateExistingPivot($userId, ['status' => $newStatus]);
 
-            // 4. Notificação Personalizada
-            if ($isPaidEvent) {
-                $msg = "A tua candidatura para '{$event->title}' foi aceite! Tens de realizar o pagamento para garantir o lugar.";
-            } else {
-                $msg = "Parabéns! A tua entrada no evento '{$event->title}' foi confirmada.";
+            // 5. Enviar notificação APENAS se houve alteração real na BD
+            if ($rowsAffected > 0) {
+                
+                if ($isPaidEvent) {
+                    $msg = "A tua candidatura para '{$event->title}' foi aceite! Tens de realizar o pagamento para garantir o lugar.";
+                } else {
+                    $msg = "Parabéns! A tua entrada no evento '{$event->title}' foi confirmada.";
+                }
+
+                NotificationService::send(
+                    userId: $userId,
+                    type: 'event_update_accepted',
+                    message: $msg,
+                    relatedEntityId: $event->id,
+                    priority: 'high'
+                );
             }
-
-            NotificationService::send(
-                userId: $userId,
-                type: 'event_update_accepted',
-                message: $msg,
-                relatedEntityId: $event->id,
-                priority: 'high'
-            );
 
         } catch (\Exception $e) {
             return back()->with('error', 'Erro ao processar a aceitação.');
