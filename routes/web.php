@@ -93,6 +93,8 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/events/{id}/add-user', [EventController::class, 'addUser'])->name('events.addUser');
         Route::post('/events/{id}/invite', [EventController::class, 'inviteUser'])->name('events.invite');
+
+        Route::patch('/events/{id}/cancel', 'cancel')->name('events.cancel');
     });
 
     Route::controller(App\Http\Controllers\TicketController::class)->group(function () {

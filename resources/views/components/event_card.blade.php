@@ -1,6 +1,10 @@
 @props(['event'])
 
-<div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-scale position-relative group-card">
+@php
+    $isCancelled = $event->status === 'cancelled';
+@endphp
+
+<div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative group-card {{ $isCancelled ? 'opacity-50 bg-light' : 'hover-scale' }}">
     
     {{-- 1. IMAGEM DE CAPA --}}
     <div class="position-relative" style="height: 160px; background-color: #e9ecef;">
@@ -9,20 +13,25 @@
              alt="{{ $event->title }}" 
              class="w-100 h-100 object-fit-cover">
 
-        {{-- Badge de Data --}}
-        <div class="position-absolute top-0 start-0 m-3 bg-white rounded-3 text-center shadow-sm p-2" style="min-width: 50px; line-height: 1;">
-            <div class="fw-bold text-danger" style="font-size: 1.1rem;">
-                {{ $event->start_date->format('d') }}
+        {{-- Badge de CANCELADO --}}
+        @if($isCancelled)
+            <div class="position-absolute top-50 start-50 translate-middle badge bg-danger bg-opacity-75 shadow-sm px-3 py-2 fs-6">                CANCELADO
             </div>
-            <div class="text-uppercase text-muted" style="font-size: 0.65rem; font-weight: 700;">
-                {{ $event->start_date->format('M') }}
+        @else
+            {{-- Badge de Data --}}
+            <div class="position-absolute top-0 start-0 m-3 bg-white rounded-3 text-center shadow-sm p-2" style="min-width: 50px; line-height: 1;">
+                <div class="fw-bold text-danger" style="font-size: 1.1rem;">
+                    {{ $event->start_date->format('d') }}
+                </div>
+                <div class="text-uppercase text-muted" style="font-size: 0.65rem; font-weight: 700;">
+                    {{ $event->start_date->format('M') }}
+                </div>
             </div>
-        </div>
+        @endif
 
         {{-- Badge de Visibilidade --}}
         @if($event->is_private)
-            <div class="position-absolute top-0 end-0 m-3 badge bg-dark bg-opacity-75 rounded-pill backdrop-blur">
-                <i class="bi bi-lock-fill me-1"></i> Privado
+            <div class="position-absolute top-0 end-0 m-3 badge bg-dark bg-opacity-75 rounded-pill backdrop-blur">                <i class="bi bi-lock-fill me-1"></i> Privado
             </div>
         @endif
     </div>

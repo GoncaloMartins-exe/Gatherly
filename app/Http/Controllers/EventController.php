@@ -116,6 +116,22 @@ class EventController extends Controller
             ->with('success', 'Evento criado com sucesso!');
     }
 
+
+
+    //Cancela um evento 
+    public function cancel($id): RedirectResponse
+    {
+        $event = Event::findOrFail($id);
+
+
+        Gate::authorize('cancel', $event);
+
+        $event->update(['status' => 'cancelled']);
+
+        return back()->with('success', 'O evento foi cancelado com sucesso.');
+    }
+
+    
     public function myEvents(): View
     {
         $user = Auth::user();
@@ -165,7 +181,7 @@ class EventController extends Controller
 
         // Query Base
         $query = Event::where('visibility', 'public')
-            ->whereIn('status', ['scheduled', 'ongoing']);
+            ->whereIn('status', ['scheduled', 'ongoing', 'cancelled']);
 
         // 1. Pesquisa Full-Text
         if ($searchQuery) {
@@ -703,7 +719,7 @@ class EventController extends Controller
 
         $events = Event::search($query)
             ->where('visibility', 'public')
-            ->whereIn('status', ['scheduled', 'ongoing'])
+            ->whereIn('status', ['scheduled', 'ongoing', 'cancelled'])
             ->take(8)
             ->get();
 

@@ -55,4 +55,10 @@ class EventPolicy
 
         return false;
     }
+
+    public function cancel(User $user, Event $event): bool
+    {
+        return ($user->id === $event->creator_id || $user->isAdmin()) 
+            && $event->status !== 'cancelled';
+    }
 }
