@@ -805,20 +805,17 @@
             window.eventLocationData = {
                 lat: {{ $event->latitude }},
                 lng: {{ $event->longitude }},
-                title: "{!! addslashes($event->title) !!}" 
+                title: {!! json_encode($event->title) !!} 
             };
         </script>
         
-        {{-- Carregar a API do Google Maps --}}
         <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async" async defer></script>
     @endif
 
-    {{-- Variáveis auxiliares --}}
     <script>
         const commentReportRoute = "{{ route('comments.report', ':id') }}";
     </script>
-
-    {{-- Carregar o script externo  --}}
+    
     <script src="{{ asset('js/event_poll.js') }}"></script>
 
 @endpush
