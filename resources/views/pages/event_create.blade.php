@@ -29,3 +29,9 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/event_map_form.js') }}"></script>
+    
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&libraries=places&callback=initFormMap" async defer></script>
+@endpush

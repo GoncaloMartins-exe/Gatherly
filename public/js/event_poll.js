@@ -175,3 +175,51 @@ function prepareCommentReport(commentId) {
         console.error('Formulário reportCommentForm não encontrado!');
     }
 }
+
+/**
+ * Lógica do Google Maps 
+ */
+function initEventMap() {
+    // 1. Verificar se os dados existem
+    if (typeof window.eventLocationData === 'undefined') {
+        return;
+    }
+
+    // 2. Verificar se o elemento HTML do mapa existe
+    const mapElement = document.getElementById("event-map");
+    if (!mapElement) return;
+
+    // 3. Verificar se a API do Google Maps já foi carregada
+    if (typeof google === 'undefined' || typeof google.maps === 'undefined') {
+        console.warn("Google Maps API ainda não carregada. Tentando novamente...");
+        setTimeout(initEventMap, 100);
+        return;
+    }
+
+    // 4. Inicializar o Mapa
+    const eventLocation = { 
+        lat: window.eventLocationData.lat, 
+        lng: window.eventLocationData.lng 
+    };
+
+    try {
+        const map = new google.maps.Map(mapElement, {
+            zoom: 15,
+            center: eventLocation,
+            mapTypeControl: false,
+            streetViewControl: true, 
+            fullscreenControl: true  
+        });
+
+        new google.maps.Marker({
+            position: eventLocation,
+            map: map,
+            title: window.eventLocationData.title,
+            animation: google.maps.Animation.DROP
+        });
+    } catch (e) {
+        console.error("Erro ao inicializar o Google Maps:", e);
+    }
+}
+
+window.addEventListener('load', initEventMap);

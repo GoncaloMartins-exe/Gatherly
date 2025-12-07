@@ -101,6 +101,8 @@ CREATE TABLE Event (
     status event_status_enum NOT NULL,
     capacity INT NOT NULL,
     price FLOAT NOT NULL,
+    latitude FLOAT,
+    longitude FLOAT,
     creator_id INT REFERENCES Users(id) ON DELETE SET NULL,
     requires_approval BOOLEAN NOT NULL DEFAULT FALSE
 );
