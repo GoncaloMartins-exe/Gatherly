@@ -55,13 +55,27 @@
     </div>
 </div>
 
-{{-- Localização --}}
+{{-- Localização com Google Maps --}}
 <div class="mb-3">
     <label for="location" class="form-label">Localização</label>
-    <input id="location" name="location" type="text"
-           class="form-control @error('location') is-invalid @enderror"
-           value="{{ old('location', $event->location ?? '') }}" required>
-    @error('location')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    
+    {{-- Input visível para pesquisa --}}
+    <div class="input-group mb-2">
+        <span class="input-group-text bg-white"><i class="bi bi-geo-alt text-danger"></i></span>
+        <input id="location" name="location" type="text" 
+               class="form-control @error('location') is-invalid @enderror"
+               placeholder="Pesquisa uma morada ou clica no mapa..."
+               value="{{ old('location', $event->location ?? '') }}" required>
+        @error('location')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    </div>
+
+    {{-- Inputs Escondidos para Coordenadas --}}
+    <input type="hidden" id="latitude" name="latitude" value="{{ old('latitude', $event->latitude ?? '') }}">
+    <input type="hidden" id="longitude" name="longitude" value="{{ old('longitude', $event->longitude ?? '') }}">
+
+    {{-- Mapa --}}
+    <div id="map" class="rounded-3 border shadow-sm" style="height: 350px; width: 100%;"></div>
+    <small class="text-muted">Arrasta o marcador para ajustar a posição exata.</small>
 </div>
 
 {{-- Visibilidade --}}
