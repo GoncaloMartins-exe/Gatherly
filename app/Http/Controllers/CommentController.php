@@ -13,10 +13,54 @@ class CommentController extends Controller
 {
     use AuthorizesRequests;
 
+    public function vote(Request $request, $commentId)
+    {
+        if (!Auth::check()) {
+            return response()->json(['error' => 'Login necessário'], 401);
+        }
+
+        $comment = Comment::findOrFail($commentId);
+
+        if ($comment->event && $comment->event->status === 'cancelled') {
+            return response()->json(['error' => 'Evento cancelado'], 403);
+        }
+
+        $request->validate(['type' => 'required|in:up,down']);
+
+        $isUpvote = $request->input('type') === 'up';
+        $user = Auth::user();
+
+        $existingVote = $comment->votes()->where('user_id', $user->id)->first();
+        $action = '';
+
+        if ($existingVote) {
+            if ($existingVote->is_upvote === $isUpvote) {
+                $existingVote->delete();
+                $action = 'removed';
+            } else {
+                $existingVote->update(['is_upvote' => $isUpvote]); // Muda (Switch)
+                $action = 'changed';
+            }
+        } else {
+            $comment->votes()->create([ // Cria
+                'user_id' => $user->id,
+                'is_upvote' => $isUpvote
+            ]);
+            $action = 'created';
+        }
+
+        return response()->json([
+            'success' => true,
+            'action' => $action,
+            'upvotes' => $comment->upvotesCount(),
+            'downvotes' => $comment->downvotesCount(),
+        ]);
+    }
+
     public function store(Request $request, $eventId)
     {
         $event = Event::findOrFail($eventId);
-        
+
         if ($event->status === 'cancelled') {
             return back()->with('error', 'Não é possível comentar num evento cancelado.');
         }

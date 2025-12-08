@@ -324,19 +324,19 @@
                                                 <div class="d-flex align-items-center gap-3">
                                                     {{-- Upvote --}}
                                                     <button onclick="voteComment({{ $comment->id }}, 'up')" 
-                                                            class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 vote-btn-up-{{ $comment->id }} {{ $comment->userVote === 'up' ? 'text-primary' : 'text-muted' }}"
+                                                            class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 vote-btn-up-{{ $comment->id }} {{ $comment->user_vote === 'up' ? 'text-primary' : 'text-muted' }}"
                                                             {{ $event->status === 'cancelled' ? 'disabled' : '' }}
                                                             title="Concordo">
-                                                        <i class="bi {{ $comment->userVote === 'up' ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up' }} fs-5"></i>
+                                                        <i class="bi {{ $comment->user_vote === 'up' ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up' }} fs-5"></i>
                                                         <span class="count-up-{{ $comment->id }} small fw-bold">{{ $comment->upvotesCount() > 0 ? $comment->upvotesCount() : '' }}</span>
                                                     </button>
                                                     
                                                     {{-- Downvote --}}
                                                     <button onclick="voteComment({{ $comment->id }}, 'down')" 
-                                                            class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 vote-btn-down-{{ $comment->id }} {{ $comment->userVote === 'down' ? 'text-danger' : 'text-muted' }}"
+                                                            class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 vote-btn-down-{{ $comment->id }} {{ $comment->user_vote === 'down' ? 'text-danger' : 'text-muted' }}"
                                                             {{ $event->status === 'cancelled' ? 'disabled' : '' }}
                                                             title="Discordo">
-                                                        <i class="bi {{ $comment->userVote === 'down' ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down' }} fs-5"></i>
+                                                        <i class="bi {{ $comment->user_vote === 'down' ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down' }} fs-5"></i>
                                                         <span class="count-down-{{ $comment->id }} small fw-bold">{{ $comment->downvotesCount() > 0 ? $comment->downvotesCount() : '' }}</span>
                                                     </button>
                                                 </div>
