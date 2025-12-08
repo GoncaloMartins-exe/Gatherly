@@ -1,25 +1,35 @@
 @props(['event'])
 
 @php
+    $user = auth()->user();
     $isCancelled = $event->status === 'cancelled';
+    
+    $isOwner = $user && $event->creator_id === $user->id;
+    
+    $membership = $user ? $event->attendees()->where('user_id', $user->id)->first() : null;
+    
+    $isConfirmed = $membership && $membership->pivot->status === 'confirmed';
+    $isPending = $membership && $membership->pivot->status === 'pending';
+    $isAwaitingPayment = $membership && $membership->pivot->status === 'awaiting_payment';
 @endphp
 
 <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative group-card {{ $isCancelled ? 'opacity-50 bg-light' : 'hover-scale' }}">
     
-    {{-- 1. IMAGEM DE CAPA --}}
+    {{-- ÁREA DA IMAGEM --}}
     <div class="position-relative" style="height: 160px; background-color: #e9ecef;">
         
         <img src="{{ $event->image_path ? asset('storage/' . $event->image_path) : 'https://placehold.co/600x400/4f46e5/ffffff?text=Gatherly+Event' }}" 
              alt="{{ $event->title }}" 
              class="w-100 h-100 object-fit-cover">
 
-        {{-- Badge de CANCELADO --}}
+        {{-- A. CANCELADO --}}
         @if($isCancelled)
-            <div class="position-absolute top-50 start-50 translate-middle badge bg-danger bg-opacity-75 shadow-sm px-3 py-2 fs-6">                CANCELADO
+            <div class="position-absolute top-50 start-50 translate-middle badge bg-danger bg-opacity-100 shadow px-3 py-2 fs-6 rounded-pill text-uppercase z-3">
+                CANCELADO
             </div>
         @else
-            {{-- Badge de Data --}}
-            <div class="position-absolute top-0 start-0 m-3 bg-white rounded-3 text-center shadow-sm p-2" style="min-width: 50px; line-height: 1;">
+            {{-- DATA --}}
+            <div class="position-absolute top-0 start-0 m-3 bg-white rounded-3 text-center shadow-sm p-2 z-2" style="min-width: 50px; line-height: 1;">
                 <div class="fw-bold text-danger" style="font-size: 1.1rem;">
                     {{ $event->start_date->format('d') }}
                 </div>
@@ -27,16 +37,48 @@
                     {{ $event->start_date->format('M') }}
                 </div>
             </div>
-        @endif
 
-        {{-- Badge de Visibilidade --}}
-        @if($event->is_private)
-            <div class="position-absolute top-0 end-0 m-3 badge bg-dark bg-opacity-75 rounded-pill backdrop-blur">                <i class="bi bi-lock-fill me-1"></i> Privado
+            {{-- BADGES DE STATUS--}}
+            <div class="position-absolute top-0 end-0 m-3 d-flex flex-column align-items-end gap-2 z-2">
+                
+                {{-- Status do Utilizador --}}
+                @if($isOwner)
+                    <span class="badge bg-primary bg-gradient rounded-pill shadow d-flex align-items-center gap-2 px-3 py-2">
+                        <i class="bi bi-star-fill text-warning"></i>
+                        <span class="fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Organizador</span>
+                    </span>
+
+                @elseif($isConfirmed)
+                    <span class="badge bg-success bg-gradient rounded-pill shadow d-flex align-items-center gap-2 px-3 py-2">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span class="fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Confirmado</span>
+                    </span>
+
+                {{-- AGUARDA PAGAMENTO --}}
+                @elseif($isAwaitingPayment)
+                    <span class="badge bg-info bg-gradient text-dark rounded-pill shadow d-flex align-items-center gap-2 px-3 py-2">
+                        <i class="bi bi-credit-card-2-front-fill"></i>
+                        <span class="fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Pagar</span>
+                    </span>
+
+                @elseif($isPending)
+                    <span class="badge bg-warning bg-gradient text-dark rounded-pill shadow d-flex align-items-center gap-2 px-3 py-2">
+                        <i class="bi bi-hourglass-split"></i>
+                        <span class="fw-bold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Pendente</span>
+                    </span>
+                @endif
+
+                {{-- 2. Badge de Privacidade --}}
+                @if($event->visibility === 'private')
+                    <span class="badge bg-dark bg-opacity-75 rounded-pill backdrop-blur shadow-sm">
+                        <i class="bi bi-lock-fill me-1"></i> Privado
+                    </span>
+                @endif
             </div>
         @endif
     </div>
 
-    {{-- 2. CARD --}}
+    {{-- 2. CORPO DO CARD --}}
     <div class="card-body d-flex flex-column pt-4 position-relative">
         
         {{-- FOTO DO CRIADOR --}}
@@ -69,9 +111,19 @@
 
         {{-- Footer do Card --}}
         <div class="mt-auto pt-3 border-top border-light">
-            <a href="{{ route('events.show', $event->id) }}" class="btn btn-primary btn-sm rounded-pill w-100 fw-semibold stretched-link">
-                Ver Detalhes
-            </a>
+            @if($isCancelled)
+                <button class="btn btn-secondary btn-sm rounded-pill w-100 fw-semibold disabled" style="opacity: 0.7;">
+                    Evento Cancelado
+                </button>
+            @elseif($isAwaitingPayment)
+                <a href="{{ route('events.show', $event->id) }}" class="btn btn-info btn-sm rounded-pill w-100 fw-bold text-white stretched-link">
+                    Pagar Bilhete
+                </a>
+            @else
+                <a href="{{ route('events.show', $event->id) }}" class="btn btn-primary btn-sm rounded-pill w-100 fw-semibold stretched-link">
+                    Ver Detalhes
+                </a>
+            @endif
         </div>
     </div>
 </div>
