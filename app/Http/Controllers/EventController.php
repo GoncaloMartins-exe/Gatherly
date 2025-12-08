@@ -174,64 +174,66 @@ class EventController extends Controller
         // Inputs
         $searchQuery = $request->input('query');
         $categoryFilter = $request->input('category');
+        $locationQuery = $request->input('location');
         $priceFilter = $request->input('price');
         $minPrice = $request->input('min_price');
         $maxPrice = $request->input('max_price');
         $dateFilter = $request->input('date');
+        $sortOption = $request->input('sort', 'date_asc');
 
         // Query Base
         $query = Event::where('visibility', 'public')
             ->whereIn('status', ['scheduled', 'ongoing', 'cancelled']);
 
-        // 1. Pesquisa Full-Text
+        // 3. Aplicar Filtros (Usando Scopes)
+        
+        // Pesquisa Full-Text
         if ($searchQuery) {
             $query->search($searchQuery);
-        } else {
-            $query->orderBy('start_date', 'asc');
         }
 
-        // 2. Filtro de Categoria
+        // Filtro de Localização
+        $query->filterByLocation($locationQuery);
+
+        // Filtro de Preço
+        $query->filterByPrice($priceFilter, $minPrice, $maxPrice);
+
+        // Filtro de Categoria
         if ($categoryFilter) {
             $query->whereHas('categories', function ($q) use ($categoryFilter) {
                 $q->where('id', $categoryFilter);
             });
         }
 
-        // 3. Filtro de Preço
-        if ($priceFilter) {
-            if ($priceFilter === 'free') {
-                $query->where('price', 0);
-            } elseif ($priceFilter === 'paid') {
-                $query->where('price', '>', 0);
-                if ($minPrice)
-                    $query->where('price', '>=', $minPrice);
-                if ($maxPrice)
-                    $query->where('price', '<=', $maxPrice);
-            }
-        }
-
-        // 4. Filtro de Data
+        // Filtro de Data Específica
         if ($dateFilter) {
             try {
-                // Filtra exatamente por dia
                 $query->whereDate('start_date', $dateFilter);
             } catch (\Exception $e) {
-                // Ignora se a data for inválida
             }
         }
 
+        // 4. Aplicar Ordenação
+        if (!$searchQuery || $request->has('sort')) {
+            $query->sortBy($sortOption);
+        }
+
+        // 5. Paginação e Append dos Filtros
         $events = $query->paginate(9)->withQueryString();
+        
         $categories = Category::orderBy('name')->get();
 
         return view('pages.events_list', compact(
             'events',
             'categories',
             'searchQuery',
+            'locationQuery',
             'categoryFilter',
             'priceFilter',
             'dateFilter',
             'minPrice',
-            'maxPrice'
+            'maxPrice',
+            'sortOption'
         ));
     }
     /**

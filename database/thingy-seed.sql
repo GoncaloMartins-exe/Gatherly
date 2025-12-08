@@ -329,13 +329,15 @@ BEGIN
  IF TG_OP = 'INSERT' THEN
         NEW.tsvectors = (
          setweight(to_tsvector('english', coalesce(NEW.title, '')), 'A') ||
+         setweight(to_tsvector('english', coalesce(NEW.location, '')), 'A') ||
          setweight(to_tsvector('english', coalesce(NEW.description, '')), 'B')
         );
  END IF;
  IF TG_OP = 'UPDATE' THEN
-        IF (NEW.title IS DISTINCT FROM OLD.title OR NEW.description IS DISTINCT FROM OLD.description) THEN
+        IF (NEW.title IS DISTINCT FROM OLD.title OR NEW.description IS DISTINCT FROM OLD.description OR NEW.location IS DISTINCT FROM OLD.location) THEN
          NEW.tsvectors = (
           setweight(to_tsvector('english', coalesce(NEW.title, '')), 'A') ||
+          setweight(to_tsvector('english', coalesce(NEW.location, '')), 'A') ||
           setweight(to_tsvector('english', coalesce(NEW.description, '')), 'B')
          );
         END IF;

@@ -27,7 +27,7 @@ class Event extends Model
         'price',
         'creator_id',
         'requires_approval',
-        'latitude', 
+        'latitude',
         'longitude',
         'image_path',
     ];
@@ -101,12 +101,47 @@ class Event extends Model
     {
         if (!$term)
             return $query;
-        $searchQuery = "plainto_tsquery('english', ?)";
-        $vector = "setweight(to_tsvector('english', coalesce(title, '')), 'A') || 
-                   setweight(to_tsvector('english', coalesce(description, '')), 'B')";
-        return $query->selectRaw("*, ts_rank($vector, $searchQuery) as rank", [$term])
-            ->whereRaw("$vector @@ $searchQuery", [$term])
-            ->orderBy('rank', 'desc');
+
+        return $query->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$term])
+            ->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$term]);
+    }
+
+    public function scopeFilterByLocation($query, $location)
+    {
+        if ($location) {
+            return $query->whereRaw("to_tsvector('english', location) @@ to_tsquery('english', ?)", [$location . ':*']);
+        }
+        return $query;
+    }
+
+    public function scopeFilterByPrice($query, $priceType, $min = null, $max = null)
+    {
+        if ($priceType === 'free') {
+            return $query->where('price', 0);
+        } elseif ($priceType === 'paid') {
+            $query->where('price', '>', 0);
+            
+            if ($min !== null && is_numeric($min)) {
+                $query->where('price', '>=', $min);
+            }
+            if ($max !== null && is_numeric($max)) {
+                $query->where('price', '<=', $max);
+            }
+            return $query;
+        }
+        return $query;
+    }
+
+    public function scopeSortBy($query, $sortOption)
+    {
+        return match ($sortOption) {
+            'date_asc' => $query->orderBy('start_date', 'asc'),     
+            'date_desc' => $query->orderBy('start_date', 'desc'),    
+            'created_desc' => $query->orderBy('created_at', 'desc'), 
+            'price_asc' => $query->orderBy('price', 'asc'),         
+            'price_desc' => $query->orderBy('price', 'desc'),    
+            default => $query->orderBy('start_date', 'asc'),      
+        };
     }
 
     public function hasValidTicket($userId)

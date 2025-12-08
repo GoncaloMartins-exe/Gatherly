@@ -2,7 +2,7 @@
 <html lang="{{ app()->getLocale() }}">
 
 <head>
-    <meta charset="utf-t">
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
@@ -21,7 +21,8 @@
     @stack('scripts')
 </head>
 
-<body>
+<body class="d-flex flex-column min-vh-100">
+
     <nav class="navbar navbar-expand-lg navbar-light bg-light" style="padding: 0.5rem 1.5rem;">
         <div class="container-fluid">
 
@@ -151,8 +152,7 @@
         </div>
     </nav>
 
-    {{-- O conteúdo da página --}}
-    <section id="content" class="container mt-4">
+    <section id="content" class="container mt-4 mb-5 flex-grow-1">
         @yield('content')
     </section>
 
@@ -164,7 +164,6 @@
     <script src="{{ asset('js/app.js') }}" defer></script>
     <script src="{{ asset('js/search.js') }}" defer></script>
     @stack('scripts')
-
 
     <footer class="mt-auto bg-light border-top pt-5 pb-4">
         <div class="container">
@@ -191,8 +190,7 @@
                                 class="text-decoration-none text-muted fw-semibold footer-link">Sobre Nós</a>
                         </li>
                         <li class="list-inline-item mx-3">
-                            {{-- Se ainda não tiveres a rota 'faq', podes deixar '#' --}}
-                            <a href="{{ '#' }}"
+                            <a href="#"
                                 class="text-decoration-none text-muted fw-semibold footer-link">FAQ</a>
                         </li>
                     </ul>

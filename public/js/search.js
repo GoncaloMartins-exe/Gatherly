@@ -1,35 +1,38 @@
 document.addEventListener('DOMContentLoaded', function () {
+    // =========================================================
+    // 1. LÓGICA DA BARRA DE PESQUISA 
+    // =========================================================
     const input = document.getElementById('main-search-input') || document.getElementById('search-input'); 
     const suggestionsBox = document.getElementById('main-search-suggestions') || document.getElementById('search-results');
     
     let timeout = null;
 
-    if (!input || !suggestionsBox) return;
+    if (input && suggestionsBox) {
+        // --- A. Listener de Input com Debounce ---
+        input.addEventListener('input', function () {
+            clearTimeout(timeout);
+            const query = input.value.trim();
 
-    // --- 1. LISTENER DE INPUT ---
-    input.addEventListener('input', function () {
-        clearTimeout(timeout);
-        const query = input.value.trim();
+            if (query.length < 2) {
+                suggestionsBox.style.display = 'none';
+                return;
+            }
 
-        if (query.length < 2) {
-            suggestionsBox.style.display = 'none';
-            return;
-        }
+            // Debounce de 300ms
+            timeout = setTimeout(() => {
+                fetchSuggestions(query);
+            }, 300);
+        });
 
-        // Debounce de 300ms (espera o utilizador parar de escrever)
-        timeout = setTimeout(() => {
-            fetchSuggestions(query);
-        }, 300);
-    });
+        // --- B. Fechar ao clicar fora ---
+        document.addEventListener('click', function(e) {
+            if (!input.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                suggestionsBox.style.display = 'none';
+            }
+        });
+    }
 
-    // --- 2. FECHAR AO CLICAR FORA ---
-    document.addEventListener('click', function(e) {
-        if (!input.contains(e.target) && !suggestionsBox.contains(e.target)) {
-            suggestionsBox.style.display = 'none';
-        }
-    });
-
-    // --- 3. PEDIDO À API ---
+    // --- C. Pedido à API ---
     function fetchSuggestions(query) {
         fetch(`/api/search?query=${encodeURIComponent(query)}`)
             .then(response => response.json())
@@ -39,7 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(error => console.error('Erro na pesquisa:', error));
     }
 
-    // --- 4. RENDERIZAR RESULTADOS ---
+    // --- D. Renderizar Resultados ---
     function renderSuggestions(events) {
         suggestionsBox.innerHTML = '';
 
@@ -72,13 +75,35 @@ document.addEventListener('DOMContentLoaded', function () {
         suggestionsBox.style.display = 'block';
     }
 
-    // --- 5. FILTROS DA PÁGINA DE PESQUISA ---
-    window.togglePriceInputs = function() {
+    // =========================================================
+    // 2. FILTROS DA PÁGINA DE PESQUISA 
+    // =========================================================
+    
+    function handlePriceToggle() {
+        const pricePaidCheckbox = document.getElementById('pricePaid');
         const rangeContainer = document.getElementById('price-range-inputs');
-        const pricePaid = document.getElementById('pricePaid');
         
-        if (rangeContainer && pricePaid) {
-             rangeContainer.style.display = pricePaid.checked ? 'block' : 'none';
+        if (pricePaidCheckbox && rangeContainer) {
+            if (pricePaidCheckbox.checked) {
+                rangeContainer.style.display = 'block';
+            } else {
+                rangeContainer.style.display = 'none';
+            }
         }
-    };
+    }
+
+    window.togglePriceInputs = handlePriceToggle;
+
+    const pricePaidInput = document.getElementById('pricePaid');
+    const priceFreeInput = document.getElementById('priceFree'); 
+
+    if (pricePaidInput) {
+        pricePaidInput.addEventListener('change', handlePriceToggle);
+    }
+    
+    if (priceFreeInput) {
+        priceFreeInput.addEventListener('change', handlePriceToggle); 
+    }
+
+    handlePriceToggle();
 });
