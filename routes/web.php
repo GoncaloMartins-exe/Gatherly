@@ -32,6 +32,7 @@ Route::get('/api/search', [EventController::class, 'searchApi'])->name('api.sear
 
 // --- PÁGINAS ESTÁTICAS ---
 Route::get('/about', [StaticPageController::class, 'about'])->name('about');
+Route::get('/features', [StaticPageController::class, 'features'])->name('features');
 
 // --- AUTENTICAÇÃO ---
 Route::middleware('guest')->group(function () {
@@ -135,7 +136,7 @@ Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->
     Route::patch('/reports/{report}/status', 'updateReportStatus')->name('admin.reports.status');
 }); 
 
-// Rota para eliminar comentários via Admin (usada no Modal de Reports)
+// Rota para eliminar comentários via Admin
 Route::delete('/admin/comments/{id}', [CommentController::class, 'destroyAdmin'])
     ->middleware('auth')
     ->name('admin.comments.delete');

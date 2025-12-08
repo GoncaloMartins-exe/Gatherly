@@ -13,4 +13,9 @@ class StaticPageController extends Controller
     {
         return view('pages.about');
     }
+
+    public function features()
+    {
+        return view('pages.features');
+    }
 }

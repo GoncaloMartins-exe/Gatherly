@@ -27,7 +27,8 @@
         <div class="container-fluid">
 
             <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}">
-                <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Gatherly Logo" width="45" height="45" class="d-inline-block me-2" style="object-fit: contain;">
+                <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Gatherly Logo" width="45" height="45"
+                    class="d-inline-block me-2" style="object-fit: contain;">
                 <strong>Gatherly</strong>
             </a>
 
@@ -173,7 +174,8 @@
                 <div class="col-md-5 text-center text-md-start">
                     <a href="{{ route('home') }}"
                         class="d-flex align-items-center justify-content-center justify-content-md-start mb-2 link-dark text-decoration-none">
-                        <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Gatherly Logo" width="30" height="30" class="d-inline-block align-text-top me-2" style="object-fit: contain;">
+                        <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Gatherly Logo" width="30"
+                            height="30" class="d-inline-block align-text-top me-2" style="object-fit: contain;">
                         <span class="fs-5 fw-bold">Gatherly</span>
                     </a>
                     <p class="text-muted small mb-0">
@@ -186,12 +188,15 @@
                 <div class="col-md-5 text-center text-md-end">
                     <ul class="list-inline mb-0">
                         <li class="list-inline-item mx-3">
+                            <a href="{{ route('features') }}"
+                                class="text-decoration-none text-muted fw-semibold footer-link">Funcionalidades</a>
+                        </li>
+                        <li class="list-inline-item mx-3">
                             <a href="{{ route('about') }}"
                                 class="text-decoration-none text-muted fw-semibold footer-link">Sobre Nós</a>
                         </li>
                         <li class="list-inline-item mx-3">
-                            <a href="#"
-                                class="text-decoration-none text-muted fw-semibold footer-link">FAQ</a>
+                            <a href="#" class="text-decoration-none text-muted fw-semibold footer-link">FAQ</a>
                         </li>
                     </ul>
                 </div>
