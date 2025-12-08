@@ -16,6 +16,10 @@ class PollController extends Controller
     {
         $event = Event::findOrFail($eventId);
 
+        if ($event->status === 'cancelled') {
+            return redirect()->back()->with('error', 'Não é possível criar sondagens num evento cancelado.');
+        }
+
         // 1. Autorização
         if ($event->creator_id !== auth()->id()) {
             abort(403, 'Não tens permissão para criar sondagens neste evento.');
@@ -63,6 +67,10 @@ class PollController extends Controller
 
     public function vote(Request $request, Poll $poll)
     {
+        if ($poll->event->status === 'cancelled') {
+            return back()->with('error', 'Não é possível votar num evento cancelado.');
+        }
+        
         $isConfirmed = $poll->event->attendees()
             ->where('user_id', Auth::id())
             ->wherePivot('status', 'confirmed')
