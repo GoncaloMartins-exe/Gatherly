@@ -16,6 +16,12 @@ class CommentController extends Controller
     public function store(Request $request, $eventId)
     {
         $event = Event::findOrFail($eventId);
+        
+        if ($event->status === 'cancelled') {
+            return back()->with('error', 'Não é possível comentar num evento cancelado.');
+        }
+
+        $event = Event::findOrFail($eventId);
 
         $this->authorize('create', [Comment::class, $event]);
 

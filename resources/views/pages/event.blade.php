@@ -167,8 +167,30 @@
 
                                         {{-- Poll --}}
                                         <div>
-                                            {{-- Votar --}}
-                                            @if($poll->is_open && !$userVoted && Auth::check() && !Auth::user()->can('view', $poll))
+                                            @if($event->status === 'cancelled')
+                                                <div class="alert alert-secondary py-2 small d-flex align-items-center mb-3 bg-light border-0 text-muted">
+                                                    <i class="bi bi-lock-fill me-2"></i> Votação indisponível (Evento Cancelado)
+                                                </div>
+                                                
+                                                <div class="d-flex flex-column gap-3 opacity-50">
+                                                    @foreach($poll->options as $option)
+                                                        @php
+                                                            $votesCount = $option->votes->count();
+                                                            $percentage = $totalVotes > 0 ? round(($votesCount / $totalVotes) * 100) : 0;
+                                                        @endphp
+                                                        <div>
+                                                            <div class="d-flex justify-content-between small mb-1">
+                                                                <span>{{ $option->option_text }}</span>
+                                                                <span>{{ $percentage }}%</span>
+                                                            </div>
+                                                            <div class="progress" style="height: 8px;">
+                                                                <div class="progress-bar bg-secondary" role="progressbar" style="width: {{ $percentage }}%;"></div>
+                                                            </div>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+
+                                            @elseif($poll->is_open && !$userVoted && Auth::check() && !Auth::user()->can('view', $poll))
                                                 <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
                                                     @csrf
                                                     <div class="d-flex flex-column gap-3 mb-4">

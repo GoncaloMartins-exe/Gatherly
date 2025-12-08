@@ -123,12 +123,15 @@ class EventController extends Controller
     {
         $event = Event::findOrFail($id);
 
-
         Gate::authorize('cancel', $event);
 
         $event->update(['status' => 'cancelled']);
 
-        return back()->with('success', 'O evento foi cancelado com sucesso.');
+        $event->attendees()->wherePivot('status', 'pending')->detach();
+
+        $event->invitations()->delete();
+
+        return back()->with('success', 'O evento foi cancelado. Candidaturas pendentes e convites foram removidos.');
     }
 
     
@@ -333,37 +336,36 @@ class EventController extends Controller
     public function storeComment(Request $request, $id): RedirectResponse
     {
         if (!Auth::check()) {
-            return redirect()->route('login')
-                ->with('error', 'Precisa estar autenticado para comentar.');
+            return redirect()->route('login')->with('error', 'Precisa estar autenticado.');
         }
 
         $event = Event::findOrFail($id);
 
-        // Verifica se o utilizador é um participante do evento
+        if ($event->status === 'cancelled') {
+            return back()->with('error', 'Não é possível comentar num evento cancelado.');
+        }
+
         $isConfirmedAttendee = $event->attendees()
             ->where('user_id', Auth::id())
             ->wherePivot('status', 'confirmed')
             ->exists();
 
-        if (!$isConfirmedAttendee) {
+        $canComment = $isConfirmedAttendee || $event->isOwner(Auth::user()) || Auth::user()->isAdmin();
+
+        if (!$canComment) {
             return redirect()->route('events.show', ['id' => $event->id])
-                ->with('error', 'Apenas participantes confirmados podem comentar neste evento.');
+                ->with('error', 'Apenas participantes confirmados podem comentar.');
         }
 
-        // Validar o comentário
-        $validated = $request->validate([
-            'content' => 'required|string|max:1000',
-        ]);
+        $validated = $request->validate(['content' => 'required|string|max:1000']);
 
-        // Criar o comentário
         Comment::create([
             'content' => $validated['content'],
             'user_id' => Auth::id(),
             'event_id' => $event->id,
         ]);
 
-        return redirect()->route('events.show', ['id' => $event->id])
-            ->with('success', 'Comentário adicionado com sucesso!');
+        return redirect()->route('events.show', ['id' => $event->id])->with('success', 'Comentário adicionado!');
     }
 
     public function edit($id): View
