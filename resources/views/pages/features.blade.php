@@ -61,7 +61,7 @@
                         <i class="bi bi-file-earmark-arrow-down fs-3"></i>
                     </div>
                     <h5 class="card-title fw-bold">Partilha de Ficheiros</h5>
-                    <p class="card-text text-muted">Partilha facilmente mapas, flyers, bilhetes ou menus diretamente na página do evento para todos acederem.</p>
+                    <p class="card-text text-muted">Partilha facilmente imagens, flyers, bilhetes ou menus diretamente na página do evento para todos acederem.</p>
                 </div>
             </div>
         </div>

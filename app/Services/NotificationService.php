@@ -41,7 +41,8 @@ class NotificationService
                 'event_update_rejected', 
                 'event_edited',         
                 'participant_added',    
-                'ticket_gift'             
+                'ticket_gift',
+                'file_uploaded'             
                 => $detailData['event_id'] = $relatedEntityId,
 
                 // Votações

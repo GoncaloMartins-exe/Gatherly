@@ -551,7 +551,7 @@
                                 </div>
                             </div>
 
-                            {{-- [US305] ESTADO DO EVENTO (NOVO) --}}
+                            {{-- ESTADO DO EVENTO--}}
                             <div class="d-flex align-items-center mb-3">
                                 <div class="bg-light p-2 rounded-circle me-3 text-secondary"><i class="bi bi-info-circle fs-5"></i></div>
                                 <div>
@@ -583,6 +583,55 @@
                                 @endif
                             </div>
 
+                        </div>
+                    </div>
+
+                    {{-- CARD DE FICHEIROS --}}
+                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-body p-4">
+                            
+                            {{-- Cabeçalho com Contador --}}
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0">Ficheiros Partilhados</h5>
+                                <span class="badge bg-primary rounded-pill">{{ $event->files->count() }}</span>
+                            </div>
+
+                            @if($event->files->isEmpty())
+                                <p class="text-muted small text-center py-2">
+                                    Ainda não há ficheiros.
+                                </p>
+                            @else
+                                {{-- Lista de Ícones  --}}
+                                <div class="d-flex flex-wrap gap-2 mb-3">
+                                    @foreach($event->files->take(10) as $file)
+                                        <a href="{{ $file->getUrl() }}" target="_blank" class="text-decoration-none" 
+                                        data-bs-toggle="tooltip" title="{{ $file->name }}">
+                                            
+                                            @if($file->isImage())
+                                                <img src="{{ $file->getUrl() }}" alt="{{ $file->name }}" 
+                                                    class="border border-2 border-white shadow-sm object-fit-cover rounded-3" 
+                                                    style="width: 40px; height: 40px;">
+                                            @else
+                                                <div class="d-flex align-items-center justify-content-center bg-light border shadow-sm rounded-3 text-secondary" 
+                                                    style="width: 40px; height: 40px;">
+                                                    <i class="bi bi-file-earmark-text small"></i>
+                                                </div>
+                                            @endif
+
+                                        </a>
+                                    @endforeach
+                                    @if($event->files->count() > 10)
+                                        <div class="bg-light border d-flex align-items-center justify-content-center text-muted small fw-bold rounded-3" 
+                                            style="width: 40px; height: 40px;">
+                                            +{{ $event->files->count() - 10 }}
+                                        </div>
+                                    @endif
+                                </div>
+                            @endif
+                            {{-- Botão Ver Todos --}}
+                            <a href="{{ route('events.files', $event->id) }}" class="btn btn-light btn-sm w-100 text-muted">
+                                Ver Todos
+                            </a>
                         </div>
                     </div>
 
@@ -623,7 +672,7 @@
                     @if(Auth::check())
                         <div class="d-grid gap-2">
                             
-                            {{-- [US305] SÓ MOSTRAR EDIÇÃO SE NÃO CANCELADO --}}
+                            {{-- SÓ MOSTRAR EDIÇÃO SE NÃO CANCELADO --}}
                             @if($event->status !== 'cancelled')
                                 @can('createPoll', $event)
                                     <button class="btn btn-outline-dark btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#createPollModal">
@@ -638,7 +687,7 @@
                                 @endcan
                             @endif
 
-                            {{-- [US305] BOTÃO DE CANCELAR --}}
+                            {{-- BOTÃO DE CANCELAR --}}
                             @can('cancel', $event)
                                 <form action="{{ route('events.cancel', $event->id) }}" method="POST" class="w-100"
                                       onsubmit="return confirm('ATENÇÃO: Tens a certeza que queres CANCELAR este evento? Isto irá bloquear novas inscrições.');">

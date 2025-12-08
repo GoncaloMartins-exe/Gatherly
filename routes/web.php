@@ -19,6 +19,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\StaticPageController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\FileController;
 
 /*
 |--------------------
@@ -177,3 +178,7 @@ Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->
 
 Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->middleware('guest')->name('password.reset');
 Route::post('/reset-password', [NewPasswordController::class, 'store'])->middleware('guest')->name('password.update');
+
+// Upload Event Files
+Route::get('/events/{event}/files', [FileController::class, 'index'])->name('events.files');
+Route::post('/events/{event}/files', [FileController::class, 'store'])->name('events.files.store');

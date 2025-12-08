@@ -8,7 +8,7 @@
         $eventId = $details->invitation->event_id;
     }
 
-    // --- 1. CONFIGURAÇÃO VISUAL  ---
+    // --- 1. CONFIGURAÇÃO VISUAL ---
     $config = match ($type) {
         'comment' => [
             'icon' => 'bi-chat-text-fill',
@@ -25,14 +25,16 @@
             'color' => 'text-warning',
             'bg' => 'bg-warning-subtle'
         ],
-
-        // --- AÇÃO NECESSÁRIA ---
+        'file_uploaded' => [
+            'icon' => 'bi-file-earmark-arrow-up-fill',
+            'color' => 'text-primary',
+            'bg' => 'bg-primary-subtle'
+        ],
         'event_update_request', 'event_approval_request' => [
             'icon' => 'bi-person-exclamation',
             'color' => 'text-danger',
             'bg' => 'bg-danger-subtle'
         ],
-
         'event_update_accepted' => [
             'icon' => 'bi-check-circle-fill',
             'color' => 'text-success',
@@ -70,19 +72,25 @@
 
     switch ($type) {
 
-        // CASO 1: GESTÃO DE CANDIDATOS (Owner)
-        // Se alguém pede para entrar OU aceita convite restrito -> Vai para 'Meus Eventos'
+        // FICHEIROS
+        case 'file_uploaded':
+            if ($eventId) {
+                $link = route('events.files', $eventId);
+            }
+            break;
+
+        // GESTÃO DE CANDIDATOS
         case 'event_update_request':
-        case 'event_approval_request': // <--- CORREÇÃO AQUI
+        case 'event_approval_request':
             if ($eventId) {
                 $link = route('events.my', [
                     'tab' => 'created',
-                    'target' => $eventId // Passa o ID para abrir o acordeão/modal certo se tiveres JS para isso
+                    'target' => $eventId 
                 ]);
             }
             break;
 
-        // CASO 2: SUCESSO (Ver o evento)
+        // SUCESSO
         case 'event_update_accepted':
         case 'participant_added':
             if ($eventId) {
@@ -90,17 +98,17 @@
             }
             break;
 
-        // CASO 3: REJEIÇÃO
+        // REJEIÇÃO
         case 'event_update_rejected':
             $link = route('events.index');
             break;
 
-        // CASO 4: CONVITES
+        // CONVITES
         case 'invitation':
             $link = route('events.my', ['tab' => 'invited']);
             break;
 
-        // CASO 5: GENÉRICOS
+        // GENÉRICOS
         default:
             if ($eventId) {
                 $link = route('events.show', $eventId);
@@ -118,6 +126,7 @@
         'comment' => 'Novo Comentário',
         'poll' => 'Nova Sondagem',
         'invitation' => 'Convite Recebido',
+        'file_uploaded' => 'Novo Ficheiro', 
         'event_update_request' => 'Pedido de Entrada',
         'event_approval_request' => 'Aprovação Necessária',
         'event_update_accepted' => 'Candidatura Aceite!',
@@ -161,7 +170,6 @@
         {{-- BOTÃO MARCAR COMO LIDA --}}
         <div class="flex-shrink-0 ms-2 d-flex flex-column align-items-end gap-1">
             @if(!$notification->is_read)
-                {{-- Botão AJAX --}}
                 <button class="btn btn-link text-muted p-0 mark-read-single position-relative" title="Marcar como lida"
                     data-id="{{ $notification->id }}" style="z-index: 10; text-decoration: none;">
                     <i class="bi bi-check2-circle fs-5 hover-primary"></i>

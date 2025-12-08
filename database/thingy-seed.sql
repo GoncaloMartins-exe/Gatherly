@@ -68,6 +68,7 @@ CREATE TYPE Notification_type AS ENUM (
     'invitation',
     'event_edited',
     'ticket_gift',
+    'file_uploaded',
     'participant_added'
 );
 
@@ -162,7 +163,9 @@ CREATE TABLE File (
     name VARCHAR(255) NOT NULL,
     path TEXT NOT NULL UNIQUE,
     uploaded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    event_id INT REFERENCES Event(id) ON DELETE CASCADE
+    event_id INT REFERENCES Event(id) ON DELETE CASCADE,
+    user_id INT REFERENCES Users(id) ON DELETE SET NULL,
+    mime_type VARCHAR(50)
 );
 
 --Category
@@ -236,7 +239,7 @@ CREATE TABLE UpdateNotification (
 
     CHECK (
     (
-        type IN ('event_update_request', 'event_approval_request', 'event_update_accepted', 'event_update_rejected', 'event_edited', 'participant_added', 'ticket_gift')
+        type IN ('event_update_request', 'event_approval_request', 'event_update_accepted', 'event_update_rejected', 'event_edited', 'participant_added', 'ticket_gift', 'file_uploaded')
         AND event_id IS NOT NULL 
         AND poll_id IS NULL 
         AND comment_id IS NULL 
