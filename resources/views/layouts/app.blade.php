@@ -21,125 +21,137 @@
     @stack('scripts')
 </head>
 
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100 bg-light">
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm py-3">
+        <div class="container">
 
-    <nav class="navbar navbar-expand-lg navbar-light bg-light" style="padding: 0.5rem 1.5rem;">
-        <div class="container-fluid">
-
-            <a class="navbar-brand d-flex align-items-center" href="{{ route('home') }}">
-                <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Gatherly Logo" width="45" height="45"
+            {{-- LOGO --}}
+            <a class="navbar-brand d-flex align-items-center me-4" href="{{ route('home') }}">
+                <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Gatherly Logo" width="40" height="40"
                     class="d-inline-block me-2" style="object-fit: contain;">
-                <strong>Gatherly</strong>
+                <span class="fw-bold text-dark tracking-tight" style="font-size: 1.25rem;">Gatherly</span>
             </a>
 
-            {{-- Botão para mobile --}}
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
-                aria-controls="navbarMain" aria-expanded="false" aria-label="Toggle navigation">
+            {{-- Toggle Mobile --}}
+            <button class="navbar-toggler border-0 p-0 shadow-none" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarMain" aria-controls="navbarMain" aria-expanded="false"
+                aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
-            {{-- Links e Conteúdo --}}
             <div class="collapse navbar-collapse" id="navbarMain">
 
                 {{-- BARRA DE PESQUISA --}}
-                <form class="d-flex mx-auto position-relative my-2 my-lg-0" style="width: 100%; max-width: 400px;"
+                <form class="d-flex position-relative my-3 my-lg-0 me-auto" style="width: 100%; max-width: 380px;"
                     onsubmit="return false;">
-                    <div class="input-group">
-                        <span class="input-group-text bg-white border-end-0">
+                    <div class="input-group search-container rounded-pill bg-light border border-transparent overflow-hidden"
+                        style="transition: all 0.3s;">
+                        <span class="input-group-text bg-transparent border-0 ps-3 text-muted">
                             <i class="bi bi-search"></i>
                         </span>
-                        <input class="form-control border-start-0 ps-0" type="search" id="search-input"
-                            placeholder="Procurar eventos..." aria-label="Search" autocomplete="off">
+                        <input class="form-control border-0 bg-transparent ps-1 py-2 search-input-custom" type="search"
+                            id="search-input" placeholder="Procurar eventos, categorias..." aria-label="Search"
+                            autocomplete="off" style="font-size: 0.95rem;">
                     </div>
 
-                    <div id="search-results" class="list-group position-absolute w-100 shadow mt-1"
+                    {{-- Resultados da Pesquisa --}}
+                    <div id="search-results"
+                        class="list-group position-absolute w-100 shadow-lg rounded-4 mt-2 border-0 overflow-hidden"
                         style="top: 100%; z-index: 1050; display: none;">
                     </div>
                 </form>
 
-                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center" style="gap: 1rem;">
+                {{-- MENU DIREITO --}}
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0 d-flex align-items-center gap-3">
 
                     @guest
                         <li class="nav-item">
-                            <a class="btn btn-outline-primary" href="{{ route('login') }}">Login</a>
+                            <a class="nav-link fw-semibold text-secondary" href="{{ route('login') }}">Login</a>
                         </li>
                         <li class="nav-item">
-                            <a class="btn btn-primary" href="{{ route('register') }}">Register</a>
+                            <a class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm" href="{{ route('register') }}">
+                                Começar
+                            </a>
                         </li>
                     @endguest
 
                     @auth
-                        {{-- Botão Admin --}}
+                        {{-- Links de Navegação --}}
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold {{ request()->routeIs('events.index') ? 'text-primary' : 'text-secondary' }}"
+                                href="{{ route('events.index') }}">Explorar</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link fw-semibold {{ request()->routeIs('events.my') ? 'text-primary' : 'text-secondary' }}"
+                                href="{{ route('events.my') }}">Meus Eventos</a>
+                        </li>
+
+                        {{-- Botão Criar Evento--}}
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-primary rounded-pill px-3 fw-bold d-flex align-items-center gap-2 shadow-sm hover-scale"
+                                href="{{ route('events.create') }}">
+                                <i class="bi bi-plus-lg"></i>
+                                <span class="d-none d-xl-inline">Criar Evento</span>
+                            </a>
+                        </li>
+
+                        {{-- Notificações  --}}
+                        <li class="nav-item ms-lg-1">
+                            <a class="nav-link position-relative p-2 text-secondary hover-primary"
+                                href="{{ route('notifications.index') }}">
+                                <i class="bi bi-bell fs-5"></i>
+
+                                @if(Auth::user()->unread_notifications_count > 0)
+                                    <span
+                                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light shadow-sm"
+                                        style="font-size: 0.65rem; padding: 0.35em 0.5em;">
+                                        {{ Auth::user()->unread_notifications_count > 99 ? '99+' : Auth::user()->unread_notifications_count }}
+                                        <span class="visually-hidden">novas notificações</span>
+                                    </span>
+                                @endif
+                            </a>
+                        </li>
+
+                        {{-- DROPDOWN DE PERFIL--}}
                         @can('admin.view')
                             <li class="nav-item">
-                                <a class="btn btn-danger w-100" href="{{ route('admin.users') }}">
-                                    Painel Admin
+                                <a class="btn btn-outline-danger rounded-pill btn-sm fw-bold" href="{{ route('admin.users') }}">
+                                    Admin
                                 </a>
                             </li>
                         @endcan
 
-                        {{-- Criar Evento --}}
-                        <li class="nav-item">
-                            <a class="btn btn-success" href="{{ route('events.create') }}">+ Criar Evento</a>
-                        </li>
-
-                        {{-- Links de Navegação --}}
-                        <li class="nav-item">
-                            <a class="nav-link fw-bold" href="{{ route('events.index') }}">Eventos</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link fw-bold" href="{{ route('events.my') }}">Meus Eventos</a>
-                        </li>
-
-                        {{-- Notificações --}}
-                        <li class="nav-item">
-                            <a class="nav-link fw-bold position-relative d-inline-flex align-items-center"
-                                href="{{ route('notifications.index') }}">
-                                Notificações
-                                @auth
-                                    @if(Auth::user()->unread_notifications_count > 0)
-                                        <span class="badge bg-danger rounded-pill ms-2" id="navbar-badge"
-                                            style="font-size: 0.7rem;">
-                                            {{ Auth::user()->unread_notifications_count }}
-                                            <span class="visually-hidden">novas notificações</span>
-                                        </span>
-                                    @endif
-                                @endauth
-                            </a>
-                        </li>
-
-                        {{-- DROPDOWN DE PERFIL --}}
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" id="navbarDropdown"
+                        <li class="nav-item dropdown ms-lg-2">
+                            <a class="nav-link p-0 d-flex align-items-center gap-2" href="#" id="navbarDropdown"
                                 role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                {{-- Nome --}}
-                                <span class="fw-bold d-none d-md-block">{{ Auth::user()->name }}</span>
 
-                                {{-- Foto --}}
-                                <img class="rounded-circle border" src="{{ Auth::user()->getProfileImage() }}" alt="Avatar"
-                                    width="40" height="40" style="object-fit: cover;">
+                                <img class="rounded-circle shadow-sm object-fit-cover"
+                                    src="{{ Auth::user()->getProfileImage() }}" alt="Avatar" width="42" height="42">
+                                <i class="bi bi-chevron-down small text-muted" style="font-size: 0.7rem;"></i>
                             </a>
 
-                            <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="navbarDropdown">
-                                {{-- O meu Perfil --}}
+                            <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-4 mt-2 p-2"
+                                aria-labelledby="navbarDropdown" style="min-width: 200px;">
+                                <li class="px-3 py-2 border-bottom mb-2">
+                                    <span class="d-block fw-bold text-dark">{{ Auth::user()->name }}</span>
+                                    <span class="d-block small text-muted text-truncate">{{ Auth::user()->email }}</span>
+                                </li>
+
                                 <li>
-                                    <a class="dropdown-item d-flex align-items-center gap-2"
+                                    <a class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2"
                                         href="{{ route('profile.show') }}">
-                                        <i class="bi bi-person"></i> O meu Perfil
+                                        <i class="bi bi-person text-secondary"></i> O meu Perfil
                                     </a>
                                 </li>
-
                                 <li>
-                                    <hr class="dropdown-divider">
+                                    <hr class="dropdown-divider my-2 opacity-50">
                                 </li>
-
-                                {{-- Logout --}}
                                 <li>
                                     <form action="{{ route('logout') }}" method="POST">
                                         @csrf
                                         <button type="submit"
-                                            class="dropdown-item d-flex align-items-center gap-2 text-danger">
+                                            class="dropdown-item rounded-3 py-2 d-flex align-items-center gap-2 text-danger hover-bg-danger-light">
                                             <i class="bi bi-box-arrow-right"></i> Logout
                                         </button>
                                     </form>
@@ -153,6 +165,7 @@
         </div>
     </nav>
 
+    {{-- CONTEÚDO --}}
     <section id="content" class="container mt-4 mb-5 flex-grow-1">
         @yield('content')
     </section>
@@ -166,11 +179,12 @@
     <script src="{{ asset('js/search.js') }}" defer></script>
     @stack('scripts')
 
-    <footer class="mt-auto bg-light border-top pt-5 pb-4">
+    {{-- FOOTER --}}
+    <footer class="mt-auto bg-white border-top pt-5 pb-4">
         <div class="container">
             <div class="row gy-4 justify-content-between align-items-center">
 
-                {{-- Coluna 1: Marca e Slogan --}}
+                {{-- Coluna 1 --}}
                 <div class="col-md-5 text-center text-md-start">
                     <a href="{{ route('home') }}"
                         class="d-flex align-items-center justify-content-center justify-content-md-start mb-2 link-dark text-decoration-none">
@@ -180,38 +194,38 @@
                     </a>
                     <p class="text-muted small mb-0">
                         A plataforma simples e colaborativa para gerir os teus eventos.
-                        Junta-te, cria e partilha momentos inesquecíveis.
                     </p>
                 </div>
 
-                {{-- Coluna 2: Links Úteis (Sobre Nós & FAQ) --}}
+                {{-- Coluna 2 --}}
                 <div class="col-md-5 text-center text-md-end">
                     <ul class="list-inline mb-0">
                         <li class="list-inline-item mx-3">
                             <a href="{{ route('features') }}"
-                                class="text-decoration-none text-muted fw-semibold footer-link">Funcionalidades</a>
+                                class="text-decoration-none text-muted fw-semibold small footer-link">Funcionalidades</a>
                         </li>
                         <li class="list-inline-item mx-3">
                             <a href="{{ route('about') }}"
-                                class="text-decoration-none text-muted fw-semibold footer-link">Sobre Nós</a>
+                                class="text-decoration-none text-muted fw-semibold small footer-link">Sobre Nós</a>
                         </li>
                         <li class="list-inline-item mx-3">
-                            <a href="#" class="text-decoration-none text-muted fw-semibold footer-link">FAQ</a>
+                            <a href="#" class="text-decoration-none text-muted fw-semibold small footer-link">FAQ</a>
                         </li>
                     </ul>
                 </div>
 
             </div>
 
-            <hr class="my-4 text-muted opacity-25">
+            <hr class="my-4 text-muted opacity-10">
 
-            {{-- Copyright --}}
             <div class="row align-items-center">
                 <div class="col-md-6 text-center text-md-start">
-                    <span class="text-muted small">© {{ date('Y') }} Gatherly. Todos os direitos reservados.</span>
+                    <span class="text-muted small" style="font-size: 0.75rem;">© {{ date('Y') }} Gatherly. Todos os
+                        direitos reservados.</span>
                 </div>
                 <div class="col-md-6 text-center text-md-end mt-2 mt-md-0">
-                    <span class="text-muted small fst-italic">Feito por estudantes da FEUP (LBAW).</span>
+                    <span class="text-muted small fst-italic" style="font-size: 0.75rem;">Feito por estudantes da FEUP
+                        (LBAW).</span>
                 </div>
             </div>
         </div>

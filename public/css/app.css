@@ -32,15 +32,25 @@ a:hover {
 
 /* 2. BOOTSTRAP OVERRIDES  */
 
-/* Navbar */
-.navbar {
-    background-color: #ffffff !important;
-    border-bottom: 1px solid #e0e0e0;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+/* navbar */
+.navbar-nav .nav-link {
+    transition: color 0.2s ease;
 }
 
-.navbar.bg-light {
-    background-color: var(--bs-light) !important;
+.navbar-nav .nav-link:hover {
+    color: var(--bs-primary) !important;
+}
+
+/* Remove o outline azul feio do search ao focar */
+.search-input-custom:focus {
+    box-shadow: none;
+    background-color: #fff !important;
+}
+
+.search-container:focus-within {
+    background-color: #fff !important;
+    box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.25);
+    border: 1px solid #dee2e6;
 }
 
 /* Cards */

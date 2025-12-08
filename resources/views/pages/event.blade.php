@@ -190,7 +190,6 @@
                                                     @endforeach
                                                 </div>
 
-                                            {{-- [MUDANÇA 2] Transformar o antigo @if num @elseif para continuar a lógica --}}
                                             @elseif($poll->is_open && !$userVoted && Auth::check() && !Auth::user()->can('view', $poll))
                                                 <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
                                                     @csrf
@@ -352,7 +351,7 @@
                                                     </button>
 
                                                 </div>
-                                                
+
                                                 {{-- Form Edição --}}
                                                 <form id="edit-form-{{ $comment->id }}" class="d-none mt-2" method="POST" action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
                                                     @csrf @method('PUT')
@@ -364,38 +363,58 @@
                                                 </form>
                                             </div>
 
-                                            {{-- Menu --}}
-                                            @if(Auth::check() && (Auth::user()->can('update', $comment) || Auth::user()->can('delete', $comment)))
-                                                <div class="dropdown mt-2">
-                                                    <button class="btn btn-sm btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
-                                                        <i class="bi bi-three-dots-vertical"></i>
-                                                    </button>
-                                                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                                                        @can('update', $comment)
-                                                            <li><a class="dropdown-item" href="#" onclick="editComment({{ $comment->id }}); return false;"><i class="bi bi-pencil me-2"></i> Editar</a></li>
-                                                        @endcan
-                                                        @can('delete', $comment)
-                                                            <li>
-                                                                <form action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}" method="POST">
-                                                                    @csrf @method('DELETE')
-                                                                    <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Apagar este comentário?')">
-                                                                        <i class="bi bi-trash me-2"></i> Remover
-                                                                    </button>
-                                                                </form>
-                                                            </li>
-                                                        @endcan
-                                                        <li>
-                                                            <a class="dropdown-item text-warning" 
-                                                            href="#" 
-                                                            data-bs-toggle="modal" 
-                                                            data-bs-target="#reportCommentModal"
-                                                            onclick="prepareCommentReport({{ $comment->id }})">
-                                                                <i class="bi bi-flag me-2"></i> Reportar
-                                                            </a>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            @endif
+                                            {{-- Menu dropdown --}}
+                                            @auth
+                                                @if(Auth::user()->can('update', $comment) || Auth::user()->can('delete', $comment) || Auth::id() !== $comment->user_id)
+                                                    
+                                                    <div class="dropdown mt-2">
+                                                        <button class="btn btn-sm btn-link text-muted p-0" type="button" data-bs-toggle="dropdown">
+                                                            <i class="bi bi-three-dots-vertical"></i>
+                                                        </button>
+                                                        
+                                                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                                                            
+                                                            {{-- OPÇÃO EDITAR (Só Autor/Admin) --}}
+                                                            @can('update', $comment)
+                                                                <li>
+                                                                    <a class="dropdown-item" href="#" onclick="editComment({{ $comment->id }}); return false;">
+                                                                        <i class="bi bi-pencil me-2"></i> Editar
+                                                                    </a>
+                                                                </li>
+                                                            @endcan
+
+                                                            {{-- OPÇÃO REMOVER (Só Autor/Admin/Owner do Evento) --}}
+                                                            @can('delete', $comment)
+                                                                <li>
+                                                                    <form action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}" method="POST">
+                                                                        @csrf @method('DELETE')
+                                                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Apagar este comentário?')">
+                                                                            <i class="bi bi-trash me-2"></i> Remover
+                                                                        </button>
+                                                                    </form>
+                                                                </li>
+                                                            @endcan
+
+                                                            @if((Auth::user()->can('update', $comment) || Auth::user()->can('delete', $comment)) && Auth::id() !== $comment->user_id)
+                                                                <li><hr class="dropdown-divider"></li>
+                                                            @endif
+
+                                                            {{-- OPÇÃO REPORTAR --}}
+                                                            @if(Auth::id() !== $comment->user_id)
+                                                                <li>
+                                                                    <a class="dropdown-item text-warning" 
+                                                                    href="#" 
+                                                                    data-bs-toggle="modal" 
+                                                                    data-bs-target="#reportCommentModal"
+                                                                    onclick="prepareCommentReport({{ $comment->id }})">
+                                                                        <i class="bi bi-flag me-2"></i> Reportar
+                                                                    </a>
+                                                                </li>
+                                                            @endif
+                                                        </ul>
+                                                    </div>
+                                                @endif
+                                            @endauth
                                         </div>
                                     </div>
                                 @empty
@@ -439,7 +458,7 @@
                                     $isConfirmed = $status === 'confirmed';
                                 @endphp
 
-                                {{-- [US305] SE O EVENTO ESTIVER CANCELADO --}}
+                                {{-- SE O EVENTO ESTIVER CANCELADO --}}
                                 @if($event->status === 'cancelled')
                                     <div class="text-center py-3">
                                         <button class="btn btn-secondary w-100 disabled" disabled>
@@ -989,74 +1008,4 @@
     
     <script src="{{ asset('js/event_poll.js') }}"></script>
 
-    {{-- SCRIPT AJAX VOTOS --}}
-    <script>
-        async function voteComment(commentId, type) {
-            try {
-                const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
-                
-                const response = await fetch(`/comments/${commentId}/vote`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                        'Accept': 'application/json'
-                    },
-                    body: JSON.stringify({ type: type })
-                });
-
-                if (response.status === 401) {
-                    alert('Tens de fazer login para votar.');
-                    return;
-                }
-                
-                const data = await response.json();
-                
-                if (data.error) {
-                    alert(data.error);
-                    return;
-                }
-
-                if (data.success) {
-                    const countUp = document.querySelector(`.count-up-${commentId}`);
-                    const countDown = document.querySelector(`.count-down-${commentId}`);
-                    
-                    countUp.innerText = data.upvotes > 0 ? data.upvotes : '';
-                    countDown.innerText = data.downvotes > 0 ? data.downvotes : '';
-
-                    const btnUp = document.querySelector(`.vote-btn-up-${commentId}`);
-                    const iconUp = btnUp.querySelector('i');
-                    
-                    const btnDown = document.querySelector(`.vote-btn-down-${commentId}`);
-                    const iconDown = btnDown.querySelector('i');
-
-                    btnUp.classList.remove('text-primary', 'text-muted');
-                    btnDown.classList.remove('text-danger', 'text-muted');
-                    iconUp.classList.remove('bi-hand-thumbs-up-fill', 'bi-hand-thumbs-up');
-                    iconDown.classList.remove('bi-hand-thumbs-down-fill', 'bi-hand-thumbs-down');
-
-                    if (data.action === 'created' || data.action === 'changed') {
-                         if (type === 'up') {
-                            btnUp.classList.add('text-primary');
-                            iconUp.classList.add('bi-hand-thumbs-up-fill');
-                            btnDown.classList.add('text-muted');
-                            iconDown.classList.add('bi-hand-thumbs-down');
-                         } else {
-                            btnDown.classList.add('text-danger');
-                            iconDown.classList.add('bi-hand-thumbs-down-fill');
-                            btnUp.classList.add('text-muted');
-                            iconUp.classList.add('bi-hand-thumbs-up');
-                         }
-                    } else {
-                        btnUp.classList.add('text-muted');
-                        iconUp.classList.add('bi-hand-thumbs-up');
-                        btnDown.classList.add('text-muted');
-                        iconDown.classList.add('bi-hand-thumbs-down');
-                    }
-                }
-            } catch (error) {
-                console.error('Erro ao votar:', error);
-            }
-        }
-    </script>
 @endpush
