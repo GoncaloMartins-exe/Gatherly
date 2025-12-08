@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Event;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class EventPolicy
 {
@@ -60,5 +61,25 @@ class EventPolicy
     {
         return ($user->id === $event->creator_id || $user->isAdmin()) 
             && $event->status !== 'cancelled';
+    }
+
+    public function uploadFiles(User $user, Event $event): Response
+    {
+        if ($event->status === 'cancelled') {
+            return Response::deny('Não é possível adicionar ficheiros a um evento cancelado.');
+        }
+
+        if ($event->isOwner($user)) {
+            return Response::allow();
+        }
+
+        $isConfirmedAttendee = $event->attendees()
+            ->where('user_id', $user->id)
+            ->wherePivot('status', 'confirmed')
+            ->exists();
+
+        return $isConfirmedAttendee
+            ? Response::allow()
+            : Response::deny('Apenas participantes confirmados podem partilhar ficheiros.');
     }
 }

@@ -44,9 +44,17 @@
         </div>
         
         {{-- Botão de Ação --}}
-        <button type="button" class="btn btn-primary rounded-pill fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#uploadModal">
-            <i class="bi bi-cloud-upload me-1"></i> Partilhar Ficheiro
-        </button>
+        @can('uploadFiles', $event)
+            <button type="button" class="btn btn-primary rounded-pill fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#uploadModal">
+                <i class="bi bi-cloud-upload me-1"></i> Partilhar Ficheiro
+            </button>
+        @else
+            @if($event->status === 'cancelled')
+                <span class="badge bg-danger p-2">
+                    <i class="bi bi-x-circle me-1"></i> Evento Cancelado
+                </span>
+            @endif
+        @endcan
     </div>
 
     {{-- TABS DE NAVEGAÇÃO --}}

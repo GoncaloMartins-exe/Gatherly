@@ -37,26 +37,16 @@ class FileController extends Controller
     {
         $user = Auth::user();
 
-        // 1. Autorização
-        if (!$event->isOwner($user)) {
-            $isAttendee = $event->attendees()
-                ->where('user_id', $user->id)
-                ->wherePivot('status', 'confirmed') 
-                ->exists();
-
-            if (!$isAttendee) {
-                abort(403, 'Apenas o organizador ou participantes confirmados podem partilhar ficheiros.');
-            }
-        }
+        $this->authorize('uploadFiles', $event);
 
         // 2. Validação
         $request->validate([
-            'file' => 'required|file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx', 
+            'file' => 'required|file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,xls,xlsx',
             'name' => 'required|string|max:255',
         ], [
             'file.required' => 'É obrigatório escolher um ficheiro.',
             'file.max' => 'O ficheiro é demasiado grande (Máximo: 10MB).',
-            'file.mimes' => 'Formato não suportado. Aceitamos apenas: Imagens (JPG, PNG), PDF e Documentos.',
+            'file.mimes' => 'Formato não suportado.',
         ]);
 
         // 3. Upload
@@ -76,25 +66,24 @@ class FileController extends Controller
         $fileName = $request->input('name');
 
         if ($event->isOwner($user)) {
-            
+
             $attendees = $event->attendees()
                 ->wherePivot('status', 'confirmed')
                 ->get();
 
             foreach ($attendees as $attendee) {
-                if ($attendee->id === $user->id) continue;
+                if ($attendee->id === $user->id)
+                    continue;
 
                 NotificationService::send(
                     userId: $attendee->id,
-                    type: 'file_uploaded', 
+                    type: 'file_uploaded',
                     message: "O organizador partilhou o ficheiro '{$fileName}' no evento '{$event->title}'",
                     relatedEntityId: $event->id,
                     priority: 'medium'
                 );
             }
-        } 
-        
-        else {
+        } else {
             NotificationService::send(
                 userId: $event->creator_id,
                 type: 'file_uploaded',
