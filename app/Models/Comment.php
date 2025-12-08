@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Comment extends Model
 {
@@ -59,5 +60,38 @@ class Comment extends Model
     public function event(): BelongsTo
     {
         return $this->belongsTo(Event::class, 'event_id');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Votos nos comentários
+    |--------------------------------------------------------------------------
+    */
+
+    public function votes(): HasMany
+    {
+        return $this->hasMany(CommentVote::class, 'comment_id');
+    }
+
+    // Conta quantos likes tem
+    public function upvotesCount()
+    {
+        return $this->votes()->where('is_upvote', true)->count();
+    }
+
+    // Conta quantos dislikes tem
+    public function downvotesCount()
+    {
+        return $this->votes()->where('is_upvote', false)->count();
+    }
+
+    public function getUserVoteAttribute()
+    {
+        if (!auth()->check()) return null;
+        
+        $vote = $this->votes->where('user_id', auth()->id())->first();
+        
+        if (!$vote) return null;
+        return $vote->is_upvote ? 'up' : 'down';
     }
 }

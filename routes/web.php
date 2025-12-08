@@ -117,6 +117,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/events/{event}/comments', 'store')->name('events.comments.store');
         Route::put('/events/{event}/comments/{comment}', 'update')->name('events.comments.update');
         Route::delete('/events/{event}/comments/{comment}', 'destroy')->name('events.comments.destroy');
+        Route::post('/comments/{comment}/vote', 'vote')->name('comments.vote');
     });
 });
 
