@@ -3,79 +3,64 @@
 @section('title', 'Login - Gatherly')
 
 @section('content')
-<div class="row justify-content-center">
+<div class="row justify-content-center align-items-center min-vh-75">
     <div class="col-md-6 col-lg-4">
         
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
+        <div class="text-center mb-4">
+            <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Logo" width="60" class="mb-3">
+            <h3 class="fw-bold">Bem-vindo de volta!</h3>
+            <p class="text-muted">Inicia sessão para continuar.</p>
+        </div>
 
-                <h2 class="card-title text-center mb-4">Login</h2>
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-body p-4 p-md-5">
 
-                {{-- Mensagens de Sucesso --}}
                 @if (session('success'))
-                    <div class="alert alert-success" role="alert">
-                        {{ session('success') }}
+                    <div class="alert alert-success rounded-3 border-0 bg-success bg-opacity-10 text-success d-flex align-items-center mb-4">
+                        <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
                     </div>
                 @endif
                 @if (session('status'))
-                    <div class="alert alert-success" role="alert">
-                        {{ session('status') }}
+                    <div class="alert alert-info rounded-3 border-0 bg-info bg-opacity-10 text-info d-flex align-items-center mb-4">
+                        <i class="bi bi-info-circle-fill me-2"></i> {{ session('status') }}
                     </div>
                 @endif
 
                 <form method="POST" action="{{ route('login') }}">
                     @csrf
 
-                    {{-- Grupo: Email --}}
-                    <div class="mb-3">
-                        <label for="email" class="form-label">E-mail</label>
-                        <input
-                            id="email"
-                            name="email"
-                            type="email"
-                            class="form-control @error('email') is-invalid @enderror"
-                            value="{{ old('email') }}"
-                            required
-                            autofocus
-                            autocomplete="email"
-                        >
-                        @error('email')
-                            <div class="invalid-feedback" role="alert">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                    {{-- Email --}}
+                    <div class="form-floating mb-3">
+                        <input type="email" class="form-control rounded-3 bg-light border-0 @error('email') is-invalid @enderror" 
+                               id="email" name="email" placeholder="nome@exemplo.com" value="{{ old('email') }}" required autofocus>
+                        <label for="email" class="text-muted">Endereço de Email</label>
+                        @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
-                    {{-- Grupo: Password --}}
-                    <div class="mb-3">
-                        <label for="password" class="form-label">Password</label>
-                        <input
-                            id="password"
-                            name="password"
-                            type="password"
-                            class="form-control @error('password') is-invalid @enderror"
-                            required
-                            autocomplete="current-password"
-                        >
-                        @error('password')
-                            <div class="invalid-feedback" role="alert">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                    {{-- Password --}}
+                    <div class="form-floating mb-3">
+                        <input type="password" class="form-control rounded-3 bg-light border-0 @error('password') is-invalid @enderror" 
+                               id="password" name="password" placeholder="Password" required>
+                        <label for="password" class="text-muted">Password</label>
+                        @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
 
-                    <div class="mb-3 text-end">
-                        <a href="{{ route('password.request') }}">Esqueceste a password?</a>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        @if (Route::has('password.request'))
+                            <a class="text-decoration-none small text-primary fw-bold" href="{{ route('password.request') }}">
+                                Esqueceste a password?
+                            </a>
+                        @endif
                     </div>
 
-                    {{-- Botões --}}
-                    <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary btn-lg">Login</button>
-                        <a class="btn btn-outline-secondary" href="{{ route('register') }}">
-                            Ainda não tens conta? Regista-te
+                    <div class="d-grid gap-3">
+                        <button type="submit" class="btn btn-primary btn-lg rounded-pill fw-bold shadow-sm">
+                            Entrar
+                        </button>
+                        <a href="{{ route('register') }}" class="btn btn-light btn-lg rounded-pill fw-bold text-secondary">
+                            Criar Conta
                         </a>
                     </div>
-                    
                 </form>
             </div>
         </div>

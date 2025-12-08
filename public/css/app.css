@@ -496,3 +496,32 @@ a:hover {
     color: var(--bs-primary) !important;
     text-decoration: underline !important;
 }
+
+/*Categorias*/
+
+.category-btn {
+    transition: all 0.2s cubic-bezier(0.25, 0.8, 0.25, 1);
+    border: 2px solid #dee2e6;
+    color: #6c757d;
+    background-color: transparent;
+    font-weight: 600;
+}
+
+.category-btn:hover {
+    border-color: var(--bs-primary);
+    color: var(--bs-primary);
+    background-color: rgba(var(--bs-primary-rgb), 0.05);
+    transform: translateY(-2px);
+}
+
+.btn-check:checked+.category-btn {
+    background-color: #403d3d3a;
+    border-color: var(--bs-primary);
+    color: white;
+    box-shadow: 0 4px 10px rgba(#757474, 0.4);
+    transform: translateY(-2px);
+}
+
+.btn-check:focus+.category-btn {
+    box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), 0.25);
+}
