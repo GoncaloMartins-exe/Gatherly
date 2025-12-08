@@ -42,14 +42,14 @@ class NotificationService
                 'event_edited',         
                 'participant_added',    
                 'ticket_gift',
-                'file_uploaded'             
+                'file_uploaded',          
                 => $detailData['event_id'] = $relatedEntityId,
 
                 // Votações
                 'poll' => $detailData['poll_id'] = $relatedEntityId,
 
                 // Comentários
-                'comment' => $detailData['comment_id'] = $relatedEntityId,
+                'comment', 'comment_vote' => $detailData['comment_id'] = $relatedEntityId,
 
                 // Convites
                 'invitation' => $detailData['invitation_id'] = $relatedEntityId,

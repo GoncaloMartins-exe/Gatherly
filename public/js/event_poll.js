@@ -215,3 +215,118 @@ const checkGoogleMapsInterval = setInterval(() => {
         initEventMap(); 
     }
 }, 100);
+
+document.addEventListener('DOMContentLoaded', function () {
+    
+    // Selecionar todos os botões de voto
+    const voteButtons = document.querySelectorAll('.js-vote-btn');
+
+    voteButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            e.preventDefault();
+            const commentId = this.dataset.id;
+            const type = this.dataset.type;
+
+            handleVote(commentId, type);
+        });
+    });
+
+    // Função de lógica de voto 
+    async function handleVote(commentId, type) {
+        try {
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            if (!csrfMeta) {
+                console.error('CSRF token not found');
+                return;
+            }
+            const csrfToken = csrfMeta.content;
+            
+            const response = await fetch(`/comments/${commentId}/vote`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({ type: type })
+            });
+
+            if (response.status === 401) {
+                if(confirm('Tens de fazer login para votar. Queres ir para o login?')) {
+                    window.location.href = '/login';
+                }
+                return;
+            }
+            
+            const data = await response.json();
+            
+            if (data.error) {
+                alert(data.error); 
+                return;
+            }
+
+            if (data.success) {
+                updateVoteInterface(commentId, data, type);
+            }
+
+        } catch (error) {
+            console.error('Erro ao votar:', error);
+        }
+    }
+
+    // Função auxiliar para atualizar a UI
+    function updateVoteInterface(commentId, data, clickedType) {
+        const countUp = document.querySelector(`.count-up-${commentId}`);
+        const countDown = document.querySelector(`.count-down-${commentId}`);
+        
+        // Atualizar números
+        if(countUp) countUp.innerText = data.upvotes > 0 ? data.upvotes : '';
+        if(countDown) countDown.innerText = data.downvotes > 0 ? data.downvotes : '';
+
+        // Selecionar botões e ícones
+        const btnUp = document.querySelector(`.vote-btn-up-${commentId}`);
+        const iconUp = btnUp ? btnUp.querySelector('i') : null;
+        
+        const btnDown = document.querySelector(`.vote-btn-down-${commentId}`);
+        const iconDown = btnDown ? btnDown.querySelector('i') : null;
+
+        if (!btnUp || !btnDown) return;
+
+        // Limpar classes antigas
+        btnUp.classList.remove('text-primary', 'text-muted');
+        btnDown.classList.remove('text-danger', 'text-muted');
+        
+        if(iconUp) iconUp.classList.remove('bi-hand-thumbs-up-fill', 'bi-hand-thumbs-up');
+        if(iconDown) iconDown.classList.remove('bi-hand-thumbs-down-fill', 'bi-hand-thumbs-down');
+        
+        let isUp = false;
+        let isDown = false;
+
+        // Determinar o estado final visualmente
+        if (data.action === 'created' || data.action === 'changed') {
+            if (clickedType === 'up') isUp = true;
+            if (clickedType === 'down') isDown = true;
+        } 
+
+        // Aplicar classes finais
+        if (isUp) {
+            btnUp.classList.add('text-primary');
+            if(iconUp) iconUp.classList.add('bi-hand-thumbs-up-fill');
+            
+            btnDown.classList.add('text-muted');
+            if(iconDown) iconDown.classList.add('bi-hand-thumbs-down');
+        } else if (isDown) {
+            btnDown.classList.add('text-danger');
+            if(iconDown) iconDown.classList.add('bi-hand-thumbs-down-fill');
+
+            btnUp.classList.add('text-muted');
+            if(iconUp) iconUp.classList.add('bi-hand-thumbs-up');
+        } else {
+            btnUp.classList.add('text-muted');
+            if(iconUp) iconUp.classList.add('bi-hand-thumbs-up');
+            
+            btnDown.classList.add('text-muted');
+            if(iconDown) iconDown.classList.add('bi-hand-thumbs-down');
+        }
+    }
+});

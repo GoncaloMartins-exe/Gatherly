@@ -31,6 +31,7 @@ DROP TABLE IF EXISTS Ticket CASCADE;
 DROP TABLE IF EXISTS Transaction CASCADE;
 DROP TABLE IF EXISTS UpdateNotification CASCADE;
 DROP TABLE IF EXISTS Report CASCADE;
+DROP TABLE IF EXISTS comment_votes CASCADE;
 
 -- Drop Types
 DROP TYPE IF EXISTS Priority_message;
@@ -69,7 +70,8 @@ CREATE TYPE Notification_type AS ENUM (
     'event_edited',
     'ticket_gift',
     'file_uploaded',
-    'participant_added'
+    'participant_added',
+    'comment_vote'
 );
 
 --Users
@@ -255,7 +257,7 @@ CREATE TABLE UpdateNotification (
     )
     OR
     (
-        type = 'comment' 
+        type IN ('comment', 'comment_vote')
         AND comment_id IS NOT NULL 
         AND event_id IS NULL 
         AND poll_id IS NULL 

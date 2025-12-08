@@ -319,29 +319,40 @@
                                                 </div>
                                                 <p class="mb-0 text-secondary text-break" id="comment-content-{{ $comment->id }}">{{ $comment->content }}</p>
 
-
+                                                
                                                 {{-- VOTOS --}}
                                                 <div class="d-flex align-items-center gap-3">
-                                                    {{-- Upvote --}}
-                                                    <button onclick="voteComment({{ $comment->id }}, 'up')" 
-                                                            class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 vote-btn-up-{{ $comment->id }} {{ $comment->user_vote === 'up' ? 'text-primary' : 'text-muted' }}"
-                                                            {{ $event->status === 'cancelled' ? 'disabled' : '' }}
-                                                            title="Concordo">
-                                                        <i class="bi {{ $comment->user_vote === 'up' ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up' }} fs-5"></i>
-                                                        <span class="count-up-{{ $comment->id }} small fw-bold">{{ $comment->upvotesCount() > 0 ? $comment->upvotesCount() : '' }}</span>
-                                                    </button>
                                                     
-                                                    {{-- Downvote --}}
-                                                    <button onclick="voteComment({{ $comment->id }}, 'down')" 
-                                                            class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 vote-btn-down-{{ $comment->id }} {{ $comment->user_vote === 'down' ? 'text-danger' : 'text-muted' }}"
-                                                            {{ $event->status === 'cancelled' ? 'disabled' : '' }}
-                                                            title="Discordo">
-                                                        <i class="bi {{ $comment->user_vote === 'down' ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down' }} fs-5"></i>
-                                                        <span class="count-down-{{ $comment->id }} small fw-bold">{{ $comment->downvotesCount() > 0 ? $comment->downvotesCount() : '' }}</span>
+                                                    {{-- Upvote --}}
+                                                    <button type="button" 
+                                                        class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 js-vote-btn vote-btn-up-{{ $comment->id }} {{ $comment->user_vote === 'up' ? 'text-primary' : 'text-muted' }}"
+                                                        data-id="{{ $comment->id }}"
+                                                        data-type="up"
+                                                        {{ $event->status === 'cancelled' ? 'disabled' : '' }}
+                                                        title="Concordo">
+                                                        
+                                                        <i class="bi {{ $comment->user_vote === 'up' ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up' }} fs-5"></i>
+                                                        <span class="count-up-{{ $comment->id }} small fw-bold">
+                                                            {{ $comment->upvotesCount() > 0 ? $comment->upvotesCount() : '' }}
+                                                        </span>
                                                     </button>
+
+                                                    {{-- Downvote --}}
+                                                    <button type="button" 
+                                                        class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 js-vote-btn vote-btn-down-{{ $comment->id }} {{ $comment->user_vote === 'down' ? 'text-danger' : 'text-muted' }}"
+                                                        data-id="{{ $comment->id }}"
+                                                        data-type="down"
+                                                        {{ $event->status === 'cancelled' ? 'disabled' : '' }}
+                                                        title="Discordo">
+                                                        
+                                                        <i class="bi {{ $comment->user_vote === 'down' ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down' }} fs-5"></i>
+                                                        <span class="count-down-{{ $comment->id }} small fw-bold">
+                                                            {{ $comment->downvotesCount() > 0 ? $comment->downvotesCount() : '' }}
+                                                        </span>
+                                                    </button>
+
                                                 </div>
-
-
+                                                
                                                 {{-- Form Edição --}}
                                                 <form id="edit-form-{{ $comment->id }}" class="d-none mt-2" method="POST" action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
                                                     @csrf @method('PUT')

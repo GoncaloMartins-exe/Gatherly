@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use App\Services\NotificationService;
+use Illuminate\Support\Str;
 
 class CommentController extends Controller
 {
@@ -15,6 +16,7 @@ class CommentController extends Controller
 
     public function vote(Request $request, $commentId)
     {
+        // 1. Verificações Iniciais
         if (!Auth::check()) {
             return response()->json(['error' => 'Login necessário'], 401);
         }
@@ -27,6 +29,7 @@ class CommentController extends Controller
 
         $request->validate(['type' => 'required|in:up,down']);
 
+        // 2. Lógica de Voto
         $isUpvote = $request->input('type') === 'up';
         $user = Auth::user();
 
@@ -35,23 +38,47 @@ class CommentController extends Controller
 
         if ($existingVote) {
             if ($existingVote->is_upvote === $isUpvote) {
+                // Remover voto
                 $existingVote->delete();
                 $action = 'removed';
             } else {
-                $existingVote->update(['is_upvote' => $isUpvote]); // Muda (Switch)
+                // Mudar voto (ex: de like para dislike)
+                $existingVote->update(['is_upvote' => $isUpvote]);
                 $action = 'changed';
             }
         } else {
-            $comment->votes()->create([ // Cria
+            // Criar novo voto
+            $comment->votes()->create([
                 'user_id' => $user->id,
                 'is_upvote' => $isUpvote
             ]);
             $action = 'created';
         }
 
+        // 3. Notificação (NOVO BLOCO)
+        if (($action === 'created' || $action === 'changed') && $comment->user_id !== $user->id) {
+            
+            $verb = $isUpvote ? 'gostou do' : 'não gostou do';
+            $preview = Str::limit($comment->content, 20); 
+
+            try {
+                NotificationService::send(
+                    userId: $comment->user_id,
+                    type: 'comment_vote',
+                    message: "{$user->name} {$verb} teu comentário: \"{$preview}\"",
+                    relatedEntityId: $comment->id, 
+                    priority: 'low'
+                );
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::error('Erro ao enviar notificação de voto: ' . $e->getMessage());
+            }
+        }
+
+        // 4. Resposta JSON
         return response()->json([
             'success' => true,
             'action' => $action,
+            'type' => $isUpvote ? 'up' : 'down',
             'upvotes' => $comment->upvotesCount(),
             'downvotes' => $comment->downvotesCount(),
         ]);
@@ -75,7 +102,7 @@ class CommentController extends Controller
 
         // 1. Criar o comentário e guardar na variável
         $comment = Comment::create([
-            'content' => $request->content,
+            'content' => $request->input('content'),
             'user_id' => Auth::id(),
             'event_id' => $event->id,
         ]);
@@ -107,7 +134,7 @@ class CommentController extends Controller
         ]);
 
         $comment->update([
-            'content' => $request->content,
+            'content' => $request->input('content'),
         ]);
 
         return back()->with('success', 'Comentário atualizado com sucesso!');

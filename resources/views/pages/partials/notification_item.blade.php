@@ -55,6 +55,11 @@
             'color' => 'text-success',
             'bg' => 'bg-success-subtle'
         ],
+        'comment_vote' => [
+            'icon' => 'bi-hand-thumbs-up-fill',
+            'color' => 'text-info',
+            'bg' => 'bg-info-subtle'
+        ],
         'ticket_gift' => [
             'icon' => 'bi-gift-fill',
             'color' => 'text-primary',
@@ -85,7 +90,7 @@
             if ($eventId) {
                 $link = route('events.my', [
                     'tab' => 'created',
-                    'target' => $eventId 
+                    'target' => $eventId
                 ]);
             }
             break;
@@ -107,7 +112,13 @@
         case 'invitation':
             $link = route('events.my', ['tab' => 'invited']);
             break;
-
+        
+        // LIKES/DISLIKES
+        case 'comment_vote':
+            if ($details->comment) {
+                $link = route('events.show', $details->comment->event_id) . '#comment-' . $details->comment_id;
+            }
+            break;
         // GENÉRICOS
         default:
             if ($eventId) {
@@ -126,7 +137,7 @@
         'comment' => 'Novo Comentário',
         'poll' => 'Nova Sondagem',
         'invitation' => 'Convite Recebido',
-        'file_uploaded' => 'Novo Ficheiro', 
+        'file_uploaded' => 'Novo Ficheiro',
         'event_update_request' => 'Pedido de Entrada',
         'event_approval_request' => 'Aprovação Necessária',
         'event_update_accepted' => 'Candidatura Aceite!',
@@ -134,6 +145,7 @@
         'event_edited' => 'Evento Atualizado',
         'participant_added' => 'Novo Participante',
         'ticket_gift' => 'Bilhete Oferecido!',
+        'comment_vote' => 'Reação ao Comentário',
         default => 'Atualização'
     };
 @endphp

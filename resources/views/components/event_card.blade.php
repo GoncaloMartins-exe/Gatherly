@@ -111,11 +111,7 @@
 
         {{-- Footer do Card --}}
         <div class="mt-auto pt-3 border-top border-light">
-            @if($isCancelled)
-                <button class="btn btn-secondary btn-sm rounded-pill w-100 fw-semibold disabled" style="opacity: 0.7;">
-                    Evento Cancelado
-                </button>
-            @elseif($isAwaitingPayment)
+            @if($isAwaitingPayment)
                 <a href="{{ route('events.show', $event->id) }}" class="btn btn-info btn-sm rounded-pill w-100 fw-bold text-white stretched-link">
                     Pagar Bilhete
                 </a>
