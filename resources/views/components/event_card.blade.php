@@ -22,7 +22,7 @@
              alt="{{ $event->title }}" 
              class="w-100 h-100 object-fit-cover">
 
-        {{-- A. CANCELADO --}}
+        {{-- CANCELADO --}}
         @if($isCancelled)
             <div class="position-absolute top-50 start-50 translate-middle badge bg-danger bg-opacity-100 shadow px-3 py-2 fs-6 rounded-pill text-uppercase z-3">
                 CANCELADO
@@ -68,7 +68,7 @@
                     </span>
                 @endif
 
-                {{-- 2. Badge de Privacidade --}}
+                {{-- Badge de Privacidade --}}
                 @if($event->visibility === 'private')
                     <span class="badge bg-dark bg-opacity-75 rounded-pill backdrop-blur shadow-sm">
                         <i class="bi bi-lock-fill me-1"></i> Privado
@@ -78,7 +78,7 @@
         @endif
     </div>
 
-    {{-- 2. CORPO DO CARD --}}
+    {{-- CORPO DO CARD --}}
     <div class="card-body d-flex flex-column pt-4 position-relative">
         
         {{-- FOTO DO CRIADOR --}}
