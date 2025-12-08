@@ -288,6 +288,16 @@ CREATE TABLE Report (
     )
 );
 
+CREATE TABLE comment_votes (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    comment_id INTEGER NOT NULL REFERENCES comment(id) ON DELETE CASCADE,
+    is_upvote BOOLEAN NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT unique_user_comment_vote UNIQUE (user_id, comment_id)
+);
+
 CREATE UNIQUE INDEX idx_unique_comment_report
 ON Report (reporter_user_id, comment_id)
 WHERE comment_id IS NOT NULL;

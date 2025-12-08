@@ -190,6 +190,7 @@
                                                     @endforeach
                                                 </div>
 
+                                            {{-- [MUDANÇA 2] Transformar o antigo @if num @elseif para continuar a lógica --}}
                                             @elseif($poll->is_open && !$userVoted && Auth::check() && !Auth::user()->can('view', $poll))
                                                 <form action="{{ route('poll.vote', $poll->id) }}" method="POST">
                                                     @csrf
@@ -317,6 +318,29 @@
                                                     <small class="text-muted" style="font-size: 0.75rem;">{{ $comment->created_at->diffForHumans() }}</small>
                                                 </div>
                                                 <p class="mb-0 text-secondary text-break" id="comment-content-{{ $comment->id }}">{{ $comment->content }}</p>
+
+
+                                                {{-- VOTOS --}}
+                                                <div class="d-flex align-items-center gap-3">
+                                                    {{-- Upvote --}}
+                                                    <button onclick="voteComment({{ $comment->id }}, 'up')" 
+                                                            class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 vote-btn-up-{{ $comment->id }} {{ $comment->user_vote === 'up' ? 'text-primary' : 'text-muted' }}"
+                                                            {{ $event->status === 'cancelled' ? 'disabled' : '' }}
+                                                            title="Concordo">
+                                                        <i class="bi {{ $comment->user_vote === 'up' ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up' }} fs-5"></i>
+                                                        <span class="count-up-{{ $comment->id }} small fw-bold">{{ $comment->upvotesCount() > 0 ? $comment->upvotesCount() : '' }}</span>
+                                                    </button>
+                                                    
+                                                    {{-- Downvote --}}
+                                                    <button onclick="voteComment({{ $comment->id }}, 'down')" 
+                                                            class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 vote-btn-down-{{ $comment->id }} {{ $comment->user_vote === 'down' ? 'text-danger' : 'text-muted' }}"
+                                                            {{ $event->status === 'cancelled' ? 'disabled' : '' }}
+                                                            title="Discordo">
+                                                        <i class="bi {{ $comment->user_vote === 'down' ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down' }} fs-5"></i>
+                                                        <span class="count-down-{{ $comment->id }} small fw-bold">{{ $comment->downvotesCount() > 0 ? $comment->downvotesCount() : '' }}</span>
+                                                    </button>
+                                                </div>
+
 
                                                 {{-- Form Edição --}}
                                                 <form id="edit-form-{{ $comment->id }}" class="d-none mt-2" method="POST" action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
@@ -953,4 +977,75 @@
     </script>
     
     <script src="{{ asset('js/event_poll.js') }}"></script>
+
+    {{-- SCRIPT AJAX VOTOS --}}
+    <script>
+        async function voteComment(commentId, type) {
+            try {
+                const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
+                
+                const response = await fetch(`/comments/${commentId}/vote`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({ type: type })
+                });
+
+                if (response.status === 401) {
+                    alert('Tens de fazer login para votar.');
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                if (data.success) {
+                    const countUp = document.querySelector(`.count-up-${commentId}`);
+                    const countDown = document.querySelector(`.count-down-${commentId}`);
+                    
+                    countUp.innerText = data.upvotes > 0 ? data.upvotes : '';
+                    countDown.innerText = data.downvotes > 0 ? data.downvotes : '';
+
+                    const btnUp = document.querySelector(`.vote-btn-up-${commentId}`);
+                    const iconUp = btnUp.querySelector('i');
+                    
+                    const btnDown = document.querySelector(`.vote-btn-down-${commentId}`);
+                    const iconDown = btnDown.querySelector('i');
+
+                    btnUp.classList.remove('text-primary', 'text-muted');
+                    btnDown.classList.remove('text-danger', 'text-muted');
+                    iconUp.classList.remove('bi-hand-thumbs-up-fill', 'bi-hand-thumbs-up');
+                    iconDown.classList.remove('bi-hand-thumbs-down-fill', 'bi-hand-thumbs-down');
+
+                    if (data.action === 'created' || data.action === 'changed') {
+                         if (type === 'up') {
+                            btnUp.classList.add('text-primary');
+                            iconUp.classList.add('bi-hand-thumbs-up-fill');
+                            btnDown.classList.add('text-muted');
+                            iconDown.classList.add('bi-hand-thumbs-down');
+                         } else {
+                            btnDown.classList.add('text-danger');
+                            iconDown.classList.add('bi-hand-thumbs-down-fill');
+                            btnUp.classList.add('text-muted');
+                            iconUp.classList.add('bi-hand-thumbs-up');
+                         }
+                    } else {
+                        btnUp.classList.add('text-muted');
+                        iconUp.classList.add('bi-hand-thumbs-up');
+                        btnDown.classList.add('text-muted');
+                        iconDown.classList.add('bi-hand-thumbs-down');
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao votar:', error);
+            }
+        }
+    </script>
 @endpush
