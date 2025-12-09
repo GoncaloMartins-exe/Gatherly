@@ -265,18 +265,12 @@ class EventController extends Controller
 
         Gate::authorize('delete', $event);
 
-        // 1. REGRA FINANCEIRA: Se há bilhetes vendidos, PROIBIDO APAGAR.
+        // REGRA FINANCEIRA: Se há bilhetes vendidos, PROIBIDO APAGAR.
         if ($event->tickets()->exists()) {
             return back()->with('error', 'Não é possível eliminar um evento que já tem bilhetes vendidos. Por favor, cancela o evento.');
         }
 
-        // 2. REGRA DE COMUNIDADE: Se há participantes confirmados
-        $hasParticipants = $event->attendees()
-            ->where('user_id', '!=', $event->creator_id)
-            ->wherePivotIn('status', ['confirmed', 'awaiting_payment'])
-            ->exists();
-
-        // 3. Se estiver limpo pode apagar.
+        // Se estiver limpo pode apagar.
         // O CASCADE da base de dados para limpar convites, ficheiros e comentários.
         if ($event->image_path && Storage::disk('public')->exists($event->image_path)) {
             Storage::disk('public')->delete($event->image_path);
@@ -303,6 +297,10 @@ class EventController extends Controller
         if ($event->status === 'finished' || $event->status === 'cancelled') {
             return back()->with('error', 'Este evento já terminou ou foi cancelado. Não são permitidas novas inscrições.');
         }
+        
+        if ($user->isAdmin()) {
+        return back()->with('error', 'Administradores não podem inscrever-se em eventos.');
+    }
 
         // 2. Verificar Capacidade
         $confirmedCount = $event->attendees()->wherePivot('status', 'confirmed')->count();

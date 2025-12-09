@@ -3,6 +3,18 @@
 @section('title', 'Editar Perfil - Gatherly')
 
 @section('content')
+
+    {{-- Lógica para determinar se é Edição de Perfil Próprio ou Edição via Admin --}}
+    @php
+        $isAdminEditing = request()->routeIs('admin.users.edit');
+        
+        $formAction = $isAdminEditing ? route('admin.users.update', $user->id) : route('profile.update');
+        
+        $cancelLink = $isAdminEditing ? route('admin.users') : route('profile.show');
+
+        $pageTitle = $isAdminEditing ? "Editar Utilizador: {$user->name}" : "Editar o meu Perfil";
+    @endphp
+
     <div class="row justify-content-center py-4">
         <div class="col-md-8 col-lg-6">
 
@@ -10,7 +22,8 @@
                 <div class="card-body p-4 p-md-5">
 
                     <h3 class="fw-bold mb-4 d-flex align-items-center">
-                        <i class="bi bi-person-gear me-2 text-primary"></i> Editar Perfil
+                        <i class="bi {{ $isAdminEditing ? 'bi-shield-lock' : 'bi-person-gear' }} me-2 text-primary"></i> 
+                        {{ $pageTitle }}
                     </h3>
 
                     {{-- Mostrar Erros de Validação --}}
@@ -27,7 +40,7 @@
                         </div>
                     @endif
 
-                    <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data">
+                    <form method="POST" action="{{ $formAction }}" enctype="multipart/form-data">
                         @csrf
                         @method('PATCH')
 
@@ -81,7 +94,14 @@
                                        class="form-control form-control-lg bg-secondary bg-opacity-10 border-0 rounded-end-3 px-3 text-muted"
                                        value="{{ $user->email }}" disabled readonly>
                             </div>
-                            <div class="form-text small mt-2"><i class="bi bi-info-circle me-1"></i>Por motivos de segurança, o email não pode ser alterado aqui.</div>
+                            <div class="form-text small mt-2">
+                                <i class="bi bi-info-circle me-1"></i>
+                                @if($isAdminEditing)
+                                    O email não pode ser alterado nesta interface.
+                                @else
+                                    Por motivos de segurança, o email não pode ser alterado aqui.
+                                @endif
+                            </div>
                         </div>
 
                         {{-- Biografia --}}
@@ -89,7 +109,7 @@
                             <label for="bio" class="form-label fw-bold small text-uppercase text-muted">Biografia <span class="fw-normal text-lowercase">(Opcional)</span></label>
                             <textarea id="bio" name="bio" rows="5"
                                       class="form-control bg-light border-0 rounded-3 p-3 @error('bio') is-invalid @enderror"
-                                      placeholder="Conta-nos um pouco sobre ti...">{{ old('bio', $user->bio) }}</textarea>
+                                      placeholder="Sobre o utilizador...">{{ old('bio', $user->bio) }}</textarea>
                             @error('bio')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
                         </div>
 
@@ -97,7 +117,7 @@
 
                         {{-- Botões de Ação --}}
                         <div class="d-flex justify-content-end gap-2">
-                            <a href="{{ route('profile.show') }}" class="btn btn-light rounded-pill px-4 fw-bold text-secondary">
+                            <a href="{{ $cancelLink }}" class="btn btn-light rounded-pill px-4 fw-bold text-secondary">
                                 Cancelar
                             </a>
                             <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold shadow-sm hover-scale">

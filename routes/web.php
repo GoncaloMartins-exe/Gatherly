@@ -133,6 +133,8 @@ Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->
     Route::post('/users', 'store')->name('admin.users.store');
     Route::patch('/users/{user}/block', 'toggleBlock')->name('admin.users.block');
     Route::delete('/users/{user}', 'destroy')->name('admin.users.delete');
+    Route::get('/users/{user}/edit', 'edit')->name('admin.users.edit');
+    Route::patch('/users/{user}', 'update')->name('admin.users.update');
 
     // Atualizar status do report via modal
     Route::patch('/reports/{report}/status', 'updateReportStatus')->name('admin.reports.status');

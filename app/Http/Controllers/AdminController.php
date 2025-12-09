@@ -35,8 +35,8 @@ class AdminController extends Controller
 
         // Reports
         $reports = Report::with(['event', 'reporter'])
-                        ->orderByDesc('created_at')
-                        ->paginate(10, ['*'], 'reports_page');
+            ->orderByDesc('created_at')
+            ->paginate(10, ['*'], 'reports_page');
 
         return view('pages.admin.users', compact('users', 'query', 'reports'));
     }
@@ -94,8 +94,8 @@ class AdminController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email|max:150|unique:users',
-            'password' => 'required|string|min:8|confirmed', 
-            'is_admin' => 'nullable|boolean', 
+            'password' => 'required|string|min:8|confirmed',
+            'is_admin' => 'nullable|boolean',
         ]);
 
         // 2. Criar Utilizador
@@ -107,12 +107,12 @@ class AdminController extends Controller
         ]);
 
         // 3. Atribuir Role
-        $roleId = $request->has('is_admin') ? 2 : 1; 
-        
+        $roleId = $request->has('is_admin') ? 2 : 1;
+
         $user->roles()->attach($roleId);
 
         return redirect()->route('admin.users')
-                         ->with('success', 'Utilizador criado com sucesso.');
+            ->with('success', 'Utilizador criado com sucesso.');
     }
 
     public function updateReportStatus(Request $request, Report $report)
@@ -127,11 +127,45 @@ class AdminController extends Controller
 
             return response()->json(['success' => true, 'status' => $report->status]);
         } catch (\Exception $e) {
-            \Log::error('Erro ao atualizar status do report ID '.$report->id.': '.$e->getMessage());
+            \Log::error('Erro ao atualizar status do report ID ' . $report->id . ': ' . $e->getMessage());
             return response()->json([
                 'success' => false,
                 'message' => 'Erro interno do servidor. Veja logs.'
             ], 500);
         }
+    }
+
+    public function edit(User $user)
+    {
+        Gate::authorize('admin.update', $user);
+        return view('pages.profile_edit', compact('user'))->with('isAdmin', true);
+    }
+
+    public function update(Request $request, User $user)
+    {
+        Gate::authorize('admin.update', $user);
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:255',
+            'bio' => 'nullable|string|max:1000',
+            'profile_picture' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]);
+
+        // Atualizar dados básicos
+        $user->name = $validated['name'];
+        $user->bio = $validated['bio'];
+
+        // Upload de Imagem
+        if ($request->hasFile('profile_picture')) {
+            if ($user->profile_picture && \Storage::disk('public')->exists($user->profile_picture)) {
+                \Storage::disk('public')->delete($user->profile_picture);
+            }
+            $path = $request->file('profile_picture')->store('profile', 'public');
+            $user->profile_picture = $path;
+        }
+
+        $user->save();
+
+        return redirect()->route('admin.users')->with('success', 'Perfil do utilizador atualizado com sucesso.');
     }
 }

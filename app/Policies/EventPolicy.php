@@ -18,7 +18,9 @@ class EventPolicy
             $event->attendees->contains($user->id);
     }
 
-    public function create(User $user): bool { return true; }
+    public function create(User $user): bool { 
+        return !$user->isAdmin();
+     }
 
     public function update(User $user, Event $event): bool
     {
