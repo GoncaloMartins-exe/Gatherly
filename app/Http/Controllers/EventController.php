@@ -97,10 +97,10 @@ class EventController extends Controller
             'price' => $validated['price'],
             'creator_id' => Auth::id(),
             'status' => 'scheduled',
-            'latitude' => $validated['latitude'], 
+            'latitude' => $validated['latitude'],
             'longitude' => $validated['longitude'],
             'requires_approval' => $request->boolean('requires_approval'),
-            'image_path' => $imagePath, 
+            'image_path' => $imagePath,
         ]);
 
         // 2. Associar Categorias
@@ -125,16 +125,33 @@ class EventController extends Controller
 
         Gate::authorize('cancel', $event);
 
+        // 1. Notificar Participantes Confirmados ANTES de cancelar
+        $confirmedAttendees = $event->attendees()
+            ->wherePivot('status', 'confirmed')
+            ->get();
+
+        foreach ($confirmedAttendees as $attendee) {
+            // Não notificar o próprio dono 
+            if ($attendee->id !== Auth::id()) {
+                NotificationService::send(
+                    userId: $attendee->id,
+                    type: 'event_cancelled',
+                    message: "URGENTE: O evento '{$event->title}' foi cancelado pelo organizador.",
+                    relatedEntityId: $event->id,
+                    priority: 'high'
+                );
+            }
+        }
+
+        // 2. Atualizar Estado
         $event->update(['status' => 'cancelled']);
 
         $event->attendees()->wherePivot('status', 'pending')->detach();
-
         $event->invitations()->delete();
 
-        return back()->with('success', 'O evento foi cancelado. Candidaturas pendentes e convites foram removidos.');
+        return back()->with('success', 'Evento cancelado e participantes notificados.');
     }
 
-    
     public function myEvents(): View
     {
         $user = Auth::user();
@@ -174,7 +191,7 @@ class EventController extends Controller
      */
     public function index(Request $request): View
     {
-        // Inputs
+        // 1. Inputs
         $searchQuery = $request->input('query');
         $categoryFilter = $request->input('category');
         $locationQuery = $request->input('location');
@@ -184,12 +201,25 @@ class EventController extends Controller
         $dateFilter = $request->input('date');
         $sortOption = $request->input('sort', 'date_asc');
 
-        // Query Base
-        $query = Event::where('visibility', 'public')
-            ->whereIn('status', ['scheduled', 'ongoing', 'cancelled']);
+        // Input de Estado
+        $statusFilter = $request->input('status', 'all');
 
-        // 3. Aplicar Filtros (Usando Scopes)
-        
+        // 2. Query Base (Apenas visibilidade pública inicialmente)
+        $query = Event::where('visibility', 'public');
+
+        // Lógica do Filtro de Estado
+        if ($statusFilter === 'cancelled') {
+            // Apenas cancelados
+            $query->where('status', 'cancelled');
+        } elseif ($statusFilter === 'active') {
+            // Apenas ativos
+            $query->whereIn('status', ['scheduled', 'ongoing']);
+        } else {
+            $query->whereIn('status', ['scheduled', 'ongoing', 'cancelled']);
+        }
+
+        // 3. Aplicar Restantes Filtros
+
         // Pesquisa Full-Text
         if ($searchQuery) {
             $query->search($searchQuery);
@@ -223,7 +253,7 @@ class EventController extends Controller
 
         // 5. Paginação e Append dos Filtros
         $events = $query->paginate(9)->withQueryString();
-        
+
         $categories = Category::orderBy('name')->get();
 
         return view('pages.events_list', compact(
@@ -236,7 +266,8 @@ class EventController extends Controller
             'dateFilter',
             'minPrice',
             'maxPrice',
-            'sortOption'
+            'sortOption',
+            'statusFilter'
         ));
     }
     /**
@@ -245,12 +276,23 @@ class EventController extends Controller
     public function destroy($id): RedirectResponse
     {
         $event = Event::findOrFail($id);
-        // 1. Pede uma verificação para confirmar a ação (talvez mais tarde tem de se colocar a passe do user)
+
         Gate::authorize('delete', $event);
+
+        // REGRA FINANCEIRA: Se há bilhetes vendidos, PROIBIDO APAGAR.
+        if ($event->tickets()->exists()) {
+            return back()->with('error', 'Não é possível eliminar um evento que já tem bilhetes vendidos. Por favor, cancela o evento.');
+        }
+
+        // Se estiver limpo pode apagar.
+        // O CASCADE da base de dados para limpar convites, ficheiros e comentários.
+        if ($event->image_path && Storage::disk('public')->exists($event->image_path)) {
+            Storage::disk('public')->delete($event->image_path);
+        }
 
         $event->delete();
 
-        return redirect()->route('home')->with('success', 'Evento eliminado com sucesso!');
+        return redirect()->route('home')->with('success', 'Evento eliminado permanentemente.');
     }
 
     /**
@@ -264,6 +306,14 @@ class EventController extends Controller
         // 1. Verificar se já existe relação
         if ($event->attendees()->where('user_id', $user->id)->exists()) {
             return back()->with('info', 'Já tens uma candidatura ou inscrição neste evento.');
+        }
+
+        if ($event->status === 'finished' || $event->status === 'cancelled') {
+            return back()->with('error', 'Este evento já terminou ou foi cancelado. Não são permitidas novas inscrições.');
+        }
+
+        if ($user->isAdmin()) {
+            return back()->with('error', 'Administradores não podem inscrever-se em eventos.');
         }
 
         // 2. Verificar Capacidade
@@ -324,6 +374,9 @@ class EventController extends Controller
         $event = Event::findOrFail($id);
         $user = Auth::user();
 
+        if ($event->creator_id === $user->id) {
+            return back()->with('error', 'Como organizador, não podes sair do evento.');
+        }
         // Remove o utilizador da tabela 'userevent'
         $event->attendees()->detach($user->id);
 
@@ -380,7 +433,7 @@ class EventController extends Controller
 
     }
 
-   public function update(Request $request, $id): RedirectResponse
+    public function update(Request $request, $id): RedirectResponse
     {
         $event = Event::findOrFail($id);
 
@@ -391,18 +444,18 @@ class EventController extends Controller
         $validated = $request->validate([
             'title' => 'required|string|max:100',
             'description' => 'required|string|max:255',
-            'start_date' => 'required|date', 
+            'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'location' => 'required|string|max:100',
-            'latitude' => 'required|numeric', 
-            'longitude' => 'required|numeric', 
+            'latitude' => 'required|numeric',
+            'longitude' => 'required|numeric',
             'visibility' => 'required|in:public,private',
             'capacity' => 'required|integer|min:1',
             'price' => 'required|numeric|min:0',
             'categories' => 'required|array|min:1',
             'categories.*' => 'exists:category,id',
             'requires_approval' => 'sometimes|boolean',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120', 
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
         ]);
 
         // Verificação de Capacidade vs Inscritos Atuais
@@ -459,6 +512,11 @@ class EventController extends Controller
     public function addUser(Request $request, $eventId)
     {
         $event = Event::findOrFail($eventId);
+
+        if ($event->status === 'finished' || $event->status === 'cancelled') {
+            return back()->with('error', 'Não é possível adicionar participantes a um evento terminado ou cancelado.');
+        }
+
         Gate::authorize('update', $event);
 
         $request->validate([
@@ -655,6 +713,11 @@ class EventController extends Controller
     public function inviteUser(Request $request, $eventId)
     {
         $event = Event::findOrFail($eventId);
+
+        if ($event->status === 'finished' || $event->status === 'cancelled') {
+            return back()->with('error', 'Não é possível convidar pessoas para um evento terminado ou cancelado.');
+        }
+
         $sender = Auth::user();
 
         // Validações de permissão
@@ -692,7 +755,7 @@ class EventController extends Controller
             return back()->with('error', 'Esse utilizador já foi convidado.');
         }
 
-        // 1. Criar o convite e guardar na variável $invitation
+        // 1. Criar o convite
         $invitation = Invitation::create([
             'sender_id' => $sender->id,
             'receiver_id' => $receiver->id,

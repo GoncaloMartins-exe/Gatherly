@@ -60,6 +60,11 @@
             'color' => 'text-info',
             'bg' => 'bg-info-subtle'
         ],
+        'event_cancelled' => [
+            'icon' => 'bi-x-octagon-fill',
+            'color' => 'text-danger',
+            'bg' => 'bg-danger-subtle'
+        ],
         'ticket_gift' => [
             'icon' => 'bi-gift-fill',
             'color' => 'text-primary',
@@ -112,12 +117,15 @@
         case 'invitation':
             $link = route('events.my', ['tab' => 'invited']);
             break;
-        
+
         // LIKES/DISLIKES
         case 'comment_vote':
             if ($details->comment) {
                 $link = route('events.show', $details->comment->event_id) . '#comment-' . $details->comment_id;
             }
+            break;
+        case 'event_cancelled':
+            $link = route('events.show', $eventId);
             break;
         // GENÉRICOS
         default:
@@ -146,6 +154,7 @@
         'participant_added' => 'Novo Participante',
         'ticket_gift' => 'Bilhete Oferecido!',
         'comment_vote' => 'Reação ao Comentário',
+        'event_cancelled' => 'Evento Cancelado',
         default => 'Atualização'
     };
 @endphp

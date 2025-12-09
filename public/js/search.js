@@ -2,9 +2,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // =========================================================
     // 1. LÓGICA DA BARRA DE PESQUISA 
     // =========================================================
-    const input = document.getElementById('main-search-input') || document.getElementById('search-input'); 
+    const input = document.getElementById('main-search-input') || document.getElementById('search-input');
     const suggestionsBox = document.getElementById('main-search-suggestions') || document.getElementById('search-results');
-    
+
     let timeout = null;
 
     if (input && suggestionsBox) {
@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
 
         // --- B. Fechar ao clicar fora ---
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
             if (!input.contains(e.target) && !suggestionsBox.contains(e.target)) {
                 suggestionsBox.style.display = 'none';
             }
@@ -59,7 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const a = document.createElement('a');
             a.href = `/events/${event.id}`;
             a.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center px-3 py-2';
-            
+
             const date = new Date(event.start_date).toLocaleDateString('pt-PT');
 
             a.innerHTML = `
@@ -78,11 +78,11 @@ document.addEventListener('DOMContentLoaded', function () {
     // =========================================================
     // 2. FILTROS DA PÁGINA DE PESQUISA 
     // =========================================================
-    
+
     function handlePriceToggle() {
         const pricePaidCheckbox = document.getElementById('pricePaid');
         const rangeContainer = document.getElementById('price-range-inputs');
-        
+
         if (pricePaidCheckbox && rangeContainer) {
             if (pricePaidCheckbox.checked) {
                 rangeContainer.style.display = 'block';
@@ -95,15 +95,28 @@ document.addEventListener('DOMContentLoaded', function () {
     window.togglePriceInputs = handlePriceToggle;
 
     const pricePaidInput = document.getElementById('pricePaid');
-    const priceFreeInput = document.getElementById('priceFree'); 
+    const priceFreeInput = document.getElementById('priceFree');
 
     if (pricePaidInput) {
         pricePaidInput.addEventListener('change', handlePriceToggle);
     }
-    
+
     if (priceFreeInput) {
-        priceFreeInput.addEventListener('change', handlePriceToggle); 
+        priceFreeInput.addEventListener('change', handlePriceToggle);
     }
 
     handlePriceToggle();
 });
+
+// =========================================================
+// 3. ORDENAÇÃO 
+// =========================================================
+function updateSort(sortValue) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort', sortValue);
+    url.searchParams.set('page', 1); // Reset paginação
+    window.location.href = url.toString();
+}
+
+// Tornar explícito no window caso uses módulos
+window.updateSort = updateSort;

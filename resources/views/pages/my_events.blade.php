@@ -20,18 +20,20 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2>Meus Eventos</h2>
-        <a href="{{ route('events.create') }}" class="btn btn-success rounded-pill fw-bold shadow-sm">
-            <i class="bi bi-plus-lg me-1"></i> Novo Evento
-        </a>
+        @can('create', App\Models\Event::class)
+            <a href="{{ route('events.create') }}" class="btn btn-success rounded-pill fw-bold shadow-sm">
+                <i class="bi bi-plus-lg me-1"></i> Novo Evento
+            </a>
+        @endcan
     </div>
 
-    {{-- TABS DE NAVEGAÇÃO  --}}
+    {{-- TABS DE NAVEGAÇÃO --}}
     <ul class="nav nav-pills mb-4 gap-2" id="myEventsTab" role="tablist">
-        
+
         {{-- Aba 1 --}}
         <li class="nav-item" role="presentation">
-            <button class="nav-link active rounded-pill d-flex align-items-center" id="attending-tab" data-bs-toggle="pill" data-bs-target="#attending"
-                type="button" role="tab">
+            <button class="nav-link active rounded-pill d-flex align-items-center" id="attending-tab" data-bs-toggle="pill"
+                data-bs-target="#attending" type="button" role="tab">
                 <i class="bi bi-calendar-check me-2"></i>
                 Vou Participar
                 <span class="badge bg-secondary ms-2 rounded-pill">{{ $attendedEvents->count() }}</span>
@@ -40,8 +42,8 @@
 
         {{-- Tab 2 --}}
         <li class="nav-item" role="presentation">
-            <button class="nav-link rounded-pill d-flex align-items-center" id="created-tab" data-bs-toggle="pill" data-bs-target="#created" type="button"
-                role="tab">
+            <button class="nav-link rounded-pill d-flex align-items-center" id="created-tab" data-bs-toggle="pill"
+                data-bs-target="#created" type="button" role="tab">
                 <i class="bi bi-person-workspace me-2"></i>
                 Organizados
                 <span class="badge bg-secondary ms-2 rounded-pill">{{ $createdEvents->count() }}</span>
@@ -50,8 +52,8 @@
 
         {{-- Tab 3--}}
         <li class="nav-item" role="presentation">
-            <button class="nav-link rounded-pill d-flex align-items-center" id="invited-tab" data-bs-toggle="pill" data-bs-target="#invited" type="button"
-                role="tab">
+            <button class="nav-link rounded-pill d-flex align-items-center" id="invited-tab" data-bs-toggle="pill"
+                data-bs-target="#invited" type="button" role="tab">
                 <i class="bi bi-envelope me-2"></i>
                 Convites
                 @if($invitedEvents->count() > 0)
@@ -93,7 +95,8 @@
                         <div class="text-center py-5 border rounded-4 bg-light">
                             <i class="bi bi-calendar-x display-4 text-muted mb-3 opacity-50"></i>
                             <p class="text-muted">Ainda não te candidataste a nenhum evento.</p>
-                            <a href="{{ route('home') }}" class="btn btn-outline-primary rounded-pill btn-sm">Explorar Eventos</a>
+                            <a href="{{ route('home') }}" class="btn btn-outline-primary rounded-pill btn-sm">Explorar
+                                Eventos</a>
                         </div>
                     </div>
                 @endforelse
@@ -129,25 +132,29 @@
                                 @foreach($pendingUsers as $user)
                                     <li class="list-group-item d-flex justify-content-between align-items-center p-2 bg-white">
                                         <div class="d-flex align-items-center text-truncate" style="max-width: 60%;">
-                                            <img src="{{ $user->getProfileImage() }}"
-                                                class="rounded-circle me-2 border" width="24" height="24"
-                                                style="object-fit: cover;">
+                                            <img src="{{ $user->getProfileImage() }}" class="rounded-circle me-2 border" width="24"
+                                                height="24" style="object-fit: cover;">
                                             <span class="small fw-bold text-truncate"
                                                 title="{{ $user->name }}">{{ $user->name }}</span>
                                         </div>
                                         <div class="d-flex gap-1">
-                                            <form action="{{ route('events.attendee.accept', ['event' => $event->id, 'user' => $user->id]) }}"
+                                            <form
+                                                action="{{ route('events.attendee.accept', ['event' => $event->id, 'user' => $user->id]) }}"
                                                 method="POST" class="manage-request-form">
                                                 @csrf @method('PATCH')
-                                                <button type="submit" class="btn btn-sm btn-success py-0 px-2 rounded-circle shadow-sm" title="Aceitar">
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-success py-0 px-2 rounded-circle shadow-sm"
+                                                    title="Aceitar">
                                                     <i class="bi bi-check-lg"></i>
                                                 </button>
                                             </form>
 
-                                            <form action="{{ route('events.attendee.reject', ['event' => $event->id, 'user' => $user->id]) }}"
+                                            <form
+                                                action="{{ route('events.attendee.reject', ['event' => $event->id, 'user' => $user->id]) }}"
                                                 method="POST" class="manage-request-form">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2 rounded-circle" title="Rejeitar">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2 rounded-circle"
+                                                    title="Rejeitar">
                                                     <i class="bi bi-x-lg"></i>
                                                 </button>
                                             </form>
@@ -162,9 +169,11 @@
                         <div class="text-center py-5 border rounded-4 bg-light">
                             <i class="bi bi-person-workspace display-4 text-muted mb-3 opacity-50"></i>
                             <p class="text-muted mb-3">Ainda não criaste nenhum evento.</p>
-                            <a href="{{ route('events.create') }}" class="btn btn-dark rounded-pill">
-                                Criar o meu primeiro evento
-                            </a>
+                            @can('create', App\Models\Event::class)
+                                <a href="{{ route('events.create') }}" class="btn btn-dark rounded-pill">
+                                    Criar o meu primeiro evento
+                                </a>
+                            @endcan
                         </div>
                     </div>
                 @endforelse
@@ -182,17 +191,20 @@
                             <div class="card mt-2 border-primary shadow-sm rounded-4 overflow-hidden">
                                 <div class="card-header bg-primary text-white py-2">
                                     <div class="d-flex justify-content-between align-items-center">
-                                        <small class="fw-bold"><i class="bi bi-envelope-paper me-1"></i> Foste convidado!</small>
+                                        <small class="fw-bold"><i class="bi bi-envelope-paper me-1"></i> Foste
+                                            convidado!</small>
                                         <div class="d-flex gap-2">
                                             <form action="{{ route('invites.accept', $invite->id) }}" method="POST">
                                                 @csrf
-                                                <button type="submit" class="btn btn-sm btn-light text-success fw-bold py-0 px-2 rounded-pill shadow-sm">
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-light text-success fw-bold py-0 px-2 rounded-pill shadow-sm">
                                                     Aceitar
                                                 </button>
                                             </form>
                                             <form action="{{ route('invites.decline', $invite->id) }}" method="POST">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-sm btn-outline-light py-0 px-2 rounded-pill">
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-outline-light py-0 px-2 rounded-pill">
                                                     Recusar
                                                 </button>
                                             </form>
@@ -228,7 +240,8 @@
                             <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden ticket-card transition-hover">
                                 <div class="bg-dark p-3 text-white d-flex justify-content-between align-items-center">
                                     <span class="badge bg-warning text-dark border border-dark">BILHETE #{{ $ticket->id }}</span>
-                                    <small class="font-monospace">{{ \Carbon\Carbon::parse($ticket->purchase_date)->format('d/m/Y') }}</small>
+                                    <small
+                                        class="font-monospace">{{ \Carbon\Carbon::parse($ticket->purchase_date)->format('d/m/Y') }}</small>
                                 </div>
 
                                 <div class="card-body position-relative bg-white">
@@ -236,15 +249,19 @@
                                         style="top: 0; border-style: dashed !important; opacity: 0.2;"></div>
 
                                     <h5 class="card-title fw-bold mt-3 text-truncate">{{ $ticket->event->title }}</h5>
-                                    
+
                                     <div class="text-muted small mb-3">
-                                        <div class="mb-1"><i class="bi bi-geo-alt-fill me-2 text-danger"></i>{{ $ticket->event->location }}</div>
-                                        <div><i class="bi bi-calendar-event me-2 text-primary"></i>{{ $ticket->event->start_date->format('d M Y, H:i') }}</div>
+                                        <div class="mb-1"><i
+                                                class="bi bi-geo-alt-fill me-2 text-danger"></i>{{ $ticket->event->location }}</div>
+                                        <div><i
+                                                class="bi bi-calendar-event me-2 text-primary"></i>{{ $ticket->event->start_date->format('d M Y, H:i') }}
+                                        </div>
                                     </div>
-                                    
+
                                     <div class="d-flex justify-content-between align-items-end mt-4 pt-3 border-top">
                                         <div>
-                                            <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.65rem; letter-spacing: 1px;">Valor Pago</small>
+                                            <small class="text-muted d-block text-uppercase fw-bold"
+                                                style="font-size: 0.65rem; letter-spacing: 1px;">Valor Pago</small>
                                             <span class="fw-bold fs-4 text-dark">{{ $ticket->event->price }} €</span>
                                         </div>
                                         <div class="text-center opacity-75">

@@ -88,15 +88,17 @@
                         </li>
 
                         {{-- Botão Criar Evento--}}
-                        <li class="nav-item ms-lg-2">
-                            <a class="btn btn-primary rounded-pill px-3 fw-bold d-flex align-items-center gap-2 shadow-sm hover-scale"
-                                href="{{ route('events.create') }}">
-                                <i class="bi bi-plus-lg"></i>
-                                <span class="d-none d-xl-inline">Criar Evento</span>
-                            </a>
-                        </li>
+                        @can('create', App\Models\Event::class)
+                            <li class="nav-item ms-lg-2">
+                                <a class="btn btn-primary rounded-pill px-3 fw-bold d-flex align-items-center gap-2 shadow-sm hover-scale"
+                                    href="{{ route('events.create') }}">
+                                    <i class="bi bi-plus-lg"></i>
+                                    <span class="d-none d-xl-inline">Criar Evento</span>
+                                </a>
+                            </li>
+                        @endcan
 
-                        {{-- Notificações  --}}
+                        {{-- Notificações --}}
                         <li class="nav-item ms-lg-1">
                             <a class="nav-link position-relative p-2 text-secondary hover-primary"
                                 href="{{ route('notifications.index') }}">

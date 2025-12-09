@@ -40,22 +40,75 @@
             </div>
         </div>
 
+        {{-- SECÇÃO DE CONTACTOS --}}
+        <div class="bg-light rounded-4 p-5 mb-5 shadow-sm">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-4 mb-md-0">
+                    <h3 class="fw-bold mb-3">Fala Connosco</h3>
+                    <p class="text-secondary mb-4">
+                        Tens alguma dúvida, sugestão ou encontraste um erro? A nossa equipa está aqui para ajudar.
+                        Entra em contacto connosco através dos canais abaixo.
+                    </p>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-white p-3 rounded-circle shadow-sm me-3 text-primary">
+                            <i class="bi bi-envelope-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Email</small>
+                            <div class="fw-bold">help@gatherly.app</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-white p-3 rounded-circle shadow-sm me-3 text-primary">
+                            <i class="bi bi-telephone-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Telefone</small>
+                            <div class="fw-bold">+351 22 508 1400</div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        <div class="bg-white p-3 rounded-circle shadow-sm me-3 text-primary">
+                            <i class="bi bi-geo-alt-fill fs-5"></i>
+                        </div>
+                        <div>
+                            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Morada</small>
+                            <div class="fw-bold">Rua Dr. Roberto Frias, Porto (FEUP)</div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Logo  --}}
+                <div class="col-md-6 d-flex align-items-center justify-content-center mt-4 mt-md-0">
+                    <div class="bg-white p-5 rounded-4 shadow-sm">
+                        <img src="{{ asset('images/Logotipo Gatherly1.png') }}" 
+                             alt="Gatherly Logo" 
+                             class="img-fluid" 
+                             style="max-height: 150px; width: auto;">
+                    </div>
+                </div>
+            </div>
+        </div>
+
         {{-- Os Criadores --}}
         <div class="mb-5">
             <h3 class="fw-bold text-center mb-4">Quem Somos:</h3>
             <div class="row g-4 justify-content-center">
                 
                 {{-- João Pedro Sousa --}}
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="card border-0 shadow-sm h-100 text-center py-4 rounded-4 hover-shadow transition-all">
                         <div class="card-body">
                             <div class="mb-3">
                                 <img src="https://ui-avatars.com/api/?name=Joao+Pedro&background=random&size=128" 
                                      class="rounded-circle shadow-sm" width="80" height="80" alt="Pedro">
                             </div>
-                            <h5 class="fw-bold">João Pedro Sousa</h5>
-                            <p class="text-muted small mb-3">LBAW Student & Developer</p>
-                            <div class="d-flex justify-content-center gap-2">
+                            <h5 class="fw-bold fs-6">João Pedro Sousa</h5>
+                            <p class="text-muted small mb-3">Developer</p>
+                            <div class="d-flex justify-content-center gap-2 text-muted">
                                 <a href="#" class="text-dark"><i class="bi bi-github"></i></a>
                                 <a href="#" class="text-dark"><i class="bi bi-linkedin"></i></a>
                             </div>
@@ -64,15 +117,15 @@
                 </div>
 
                 {{-- Pedro Miguel Marques --}}
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <div class="card border-0 shadow-sm h-100 text-center py-4 rounded-4 hover-shadow transition-all">
                         <div class="card-body">
                             <div class="mb-3">
                                 <img src="https://ui-avatars.com/api/?name=Pedro+Marques&background=random&size=128" 
                                      class="rounded-circle shadow-sm" width="80" height="80" alt="Pedro">
                             </div>
-                            <h5 class="fw-bold">Pedro Miguel Marques</h5>
-                            <p class="text-muted small mb-3">LBAW Student & Developer</p>
+                            <h5 class="fw-bold fs-6">Pedro Marques</h5>
+                            <p class="text-muted small mb-3">Developer</p>
                             <div class="d-flex justify-content-center gap-2">
                                 <a href="#" class="text-dark"><i class="bi bi-github"></i></a>
                                 <a href="#" class="text-dark"><i class="bi bi-linkedin"></i></a>
@@ -81,16 +134,16 @@
                     </div>
                 </div>
 
-                {{-- Hnerique Vilarinho --}}
-                <div class="col-md-4">
+                {{-- Henrique Vilarinho --}}
+                <div class="col-md-3">
                     <div class="card border-0 shadow-sm h-100 text-center py-4 rounded-4 hover-shadow transition-all">
                         <div class="card-body">
                             <div class="mb-3">
                                 <img src="https://ui-avatars.com/api/?name=Henrique+Vilarinho&background=random&size=128" 
-                                     class="rounded-circle shadow-sm" width="80" height="80" alt="Pedro">
+                                     class="rounded-circle shadow-sm" width="80" height="80" alt="Henrique">
                             </div>
-                            <h5 class="fw-bold">Henrique Vilarinho</h5>
-                            <p class="text-muted small mb-3">LBAW Student & Developer</p>
+                            <h5 class="fw-bold fs-6">Henrique Vilarinho</h5>
+                            <p class="text-muted small mb-3">Developer</p>
                             <div class="d-flex justify-content-center gap-2">
                                 <a href="#" class="text-dark"><i class="bi bi-github"></i></a>
                                 <a href="#" class="text-dark"><i class="bi bi-linkedin"></i></a>
@@ -99,16 +152,16 @@
                     </div>
                 </div>
 
-                {{-- Goncçalo Martins --}}
-                <div class="col-md-4">
+                {{-- Gonçalo Martins --}}
+                <div class="col-md-3">
                     <div class="card border-0 shadow-sm h-100 text-center py-4 rounded-4 hover-shadow transition-all">
                         <div class="card-body">
                             <div class="mb-3">
                                 <img src="https://ui-avatars.com/api/?name=Goncalo+Martins&background=random&size=128"
-                                     class="rounded-circle shadow-sm" width="80" height="80" alt="Pedro">
+                                     class="rounded-circle shadow-sm" width="80" height="80" alt="Gonçalo">
                             </div>
-                            <h5 class="fw-bold">Gonçalo Martins</h5>
-                            <p class="text-muted small mb-3">LBAW Student & Developer</p>
+                            <h5 class="fw-bold fs-6">Gonçalo Martins</h5>
+                            <p class="text-muted small mb-3">Developer</p>
                             <div class="d-flex justify-content-center gap-2">
                                 <a href="#" class="text-dark"><i class="bi bi-github"></i></a>
                                 <a href="#" class="text-dark"><i class="bi bi-linkedin"></i></a>
