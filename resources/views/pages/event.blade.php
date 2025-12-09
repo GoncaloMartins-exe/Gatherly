@@ -434,7 +434,7 @@
             <div class="col-lg-4">
                 <div class="sticky-sidebar">
                     
-                    {{-- [US305] 1. AVISO DE CANCELAMENTO --}}
+                    {{-- AVISO DE CANCELAMENTO --}}
                     @if($event->status === 'cancelled')
                         <div class="alert alert-danger shadow-sm mb-4 border-danger animate__animated animate__fadeIn">
                             <div class="d-flex align-items-center">
@@ -458,7 +458,7 @@
                                     $isConfirmed = $status === 'confirmed';
                                 @endphp
 
-                                {{-- SE O EVENTO ESTIVER CANCELADO --}}
+                                {{-- 1. SE O EVENTO ESTIVER CANCELADO --}}
                                 @if($event->status === 'cancelled')
                                     <div class="text-center py-3">
                                         <button class="btn btn-secondary w-100 disabled" disabled>
@@ -466,44 +466,45 @@
                                         </button>
                                         @if($status)
                                             <div class="mt-3 text-muted small">
-                                                A tua inscrição: 
-                                                <span class="badge bg-light text-dark border">{{ ucfirst($status) }}</span>
+                                                A tua inscrição: <span class="badge bg-light text-dark border">{{ ucfirst($status) }}</span>
                                             </div>
                                         @endif
                                     </div>
 
-                                {{-- LÓGICA NORMAL (SE NÃO CANCELADO) --}}
+                                {{-- 2. SE O EVENTO NÃO ESTIVER CANCELADO --}}
                                 @else
-                                    {{-- 1. AÇÕES DE CONVITE E ADIÇÃO --}}
-                                    @if($isOwner || $isConfirmed)
-                                        <div class="d-grid gap-2 mb-3">
-                                            {{-- CONVIDAR: Dono e Participantes Confirmados --}}
-                                            <button class="btn btn-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#inviteParticipantModal">
-                                                <i class="bi bi-envelope-plus me-2"></i>Convidar
-                                            </button>
 
-                                            {{-- ADICIONAR: Apenas Dono --}}
-                                            @if($isOwner)
-                                                <button class="btn btn-outline-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#addParticipantModal">
-                                                    <i class="bi bi-person-plus me-2"></i>Adicionar
+                                    {{-- Ações de Gestão (Convidar/Adicionar) --}}
+                                    @if($isOwner || $isConfirmed)
+                                        @if($event->status === 'scheduled' || $event->status === 'ongoing')
+                                            <div class="d-grid gap-2 mb-3">
+                                                {{-- CONVIDAR --}}
+                                                <button class="btn btn-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#inviteParticipantModal">
+                                                    <i class="bi bi-envelope-plus me-2"></i>Convidar
                                                 </button>
-                                            @endif
-                                        </div>
+
+                                                {{-- ADICIONAR (Só Owner) --}}
+                                                @if($isOwner)
+                                                    <button class="btn btn-outline-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#addParticipantModal">
+                                                        <i class="bi bi-person-plus me-2"></i>Adicionar
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        @endif
+
                                     @endif
 
-                                    {{-- 2. UTILIZADOR JÁ INSCRITO/CANDIDATO --}}
+                                    {{-- CENÁRIO A: UTILIZADOR JÁ TEM STATUS (Inscrito/Pendente/Pagamento) --}}
                                     @if($status)
-                                        
                                         @if($status === 'confirmed')
                                             <div class="alert alert-success text-center mb-3 border-0 bg-success bg-opacity-10 text-success fw-bold">
                                                 <i class="bi bi-check-circle-fill me-1"></i> Confirmado
                                             </div>
                                             <form action="{{ route('events.leave', $event->id) }}" method="POST">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-link text-danger text-decoration-none w-100 small" 
-                                                        onclick="return confirm('Sair do evento?')">Sair do Evento</button>
+                                                <button type="submit" class="btn btn-link text-danger text-decoration-none w-100 small" onclick="return confirm('Sair do evento?')">Sair do Evento</button>
                                             </form>
-
+                                        
                                         @elseif($status === 'pending')
                                             <div class="alert alert-warning text-center mb-3 border-0 bg-warning bg-opacity-10 text-warning fw-bold">
                                                 <i class="bi bi-hourglass-split me-1"></i> Aguarda Aprovação
@@ -512,66 +513,77 @@
                                                 @csrf @method('DELETE')
                                                 <button type="submit" class="btn btn-outline-secondary w-100 rounded-pill btn-sm">Cancelar Pedido</button>
                                             </form>
-                                        
+
                                         @elseif($status === 'awaiting_payment')
                                             <div class="alert alert-info text-center mb-2 border-0 bg-info bg-opacity-10 text-info fw-bold">
                                                 <i class="bi bi-check-circle me-1"></i> Candidatura Aceite!
                                             </div>
                                             @can('purchaseTicket', $event)
-                                                <a href="{{ route('events.checkout', $event->id) }}" 
-                                                class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale mb-2">
+                                                <a href="{{ route('events.checkout', $event->id) }}" class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale mb-2">
                                                     <i class="bi bi-credit-card me-2"></i>Pagar ({{ $event->price }} €)
                                                 </a>
                                             @endcan
                                         @endif
 
-                                    {{-- 3. UTILIZADOR NÃO INSCRITO --}}
+                                    {{-- CENÁRIO B: UTILIZADOR NÃO INSCRITO (Novo) --}}
                                     @else
                                         
-                                        {{-- CASO A: REQUER APROVAÇÃO --}}
-                                        @if($event->requires_approval)
-                                            <form action="{{ route('events.join', $event->id) }}" method="POST">
-                                                @csrf
-                                                <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
-                                                    {{ $event->hasValidTicket(Auth::id()) ? 'Re-candidatar (Tenho Bilhete)' : 'Candidatar-me' }}
-                                                    @if($event->price > 0 && !$event->hasValidTicket(Auth::id())) 
-                                                        <span class="fw-normal opacity-75">({{ $event->price }} €)</span> 
-                                                    @endif
+                                        {{-- B1. Evento Terminado (Bloqueia novos inscritos) --}}
+                                        @if($event->status === 'finished')
+                                            <div class="text-center py-3">
+                                                <button class="btn btn-secondary w-100 disabled" disabled>
+                                                    <i class="bi bi-flag-fill me-2"></i> Evento Terminado
                                                 </button>
-                                            </form>
-                                            <div class="text-center mt-2">
-                                                <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Requer aprovação do organizador</small>
+                                                <small class="text-muted mt-2 d-block">O evento já ocorreu.</small>
                                             </div>
-
-                                        {{-- CASO B: NÃO REQUER APROVAÇÃO --}}
+                                        
+                                        {{-- B2. Evento Ativo (Mostra botões de Join) --}}
                                         @else
-                                            @if($event->price > 0 && !$event->hasValidTicket(Auth::id()) && Auth::user()->can('purchaseTicket', $event))
-                                                <a href="{{ route('events.checkout', $event->id) }}" 
-                                                class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
-                                                    <i class="bi bi-ticket-perforated-fill me-2"></i>Comprar Bilhete ({{ $event->price }} €)
-                                                </a>
-                                            @else
+                                            @if($event->requires_approval)
                                                 <form action="{{ route('events.join', $event->id) }}" method="POST">
                                                     @csrf
                                                     <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
-                                                        @if($event->hasValidTicket(Auth::id()) && $event->price > 0)
-                                                            <i class="bi bi-ticket-fill me-2"></i>Entrar (Bilhete Existente)
-                                                        @else
-                                                            Juntar-me ao Evento
+                                                        {{ $event->hasValidTicket(Auth::id()) ? 'Re-candidatar (Tenho Bilhete)' : 'Candidatar-me' }}
+                                                        @if($event->price > 0 && !$event->hasValidTicket(Auth::id())) 
+                                                            <span class="fw-normal opacity-75">({{ $event->price }} €)</span> 
                                                         @endif
                                                     </button>
                                                 </form>
+                                                <div class="text-center mt-2">
+                                                    <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Requer aprovação</small>
+                                                </div>
+                                            @else
+                                                {{-- Entrada Direta ou Compra --}}
+                                                @if($event->price > 0 && !$event->hasValidTicket(Auth::id()) && Auth::user()->can('purchaseTicket', $event))
+                                                    <a href="{{ route('events.checkout', $event->id) }}" class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                                        <i class="bi bi-ticket-perforated-fill me-2"></i>Comprar Bilhete ({{ $event->price }} €)
+                                                    </a>
+                                                @else
+                                                    <form action="{{ route('events.join', $event->id) }}" method="POST">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                                            @if($event->hasValidTicket(Auth::id()) && $event->price > 0)
+                                                                <i class="bi bi-ticket-fill me-2"></i>Entrar (Bilhete Existente)
+                                                            @else
+                                                                Juntar-me ao Evento
+                                                            @endif
+                                                        </button>
+                                                    </form>
+                                                @endif
                                             @endif
                                         @endif
-
                                     @endif
-                                @endif
 
-                            {{-- GUEST  --}}
+                                @endif {{-- Fim do check Cancelado --}}
+
                             @else
+                                {{-- GUEST --}}
                                 <div class="text-center">
                                     @if($event->status === 'cancelled')
                                         <p class="mb-3 text-danger fw-bold">Evento Cancelado</p>
+                                        <button class="btn btn-secondary w-100 rounded-pill" disabled>Inscrições Fechadas</button>
+                                    @elseif($event->status === 'finished')
+                                        <p class="mb-3 text-muted fw-bold">Evento Terminado</p>
                                         <button class="btn btn-secondary w-100 rounded-pill" disabled>Inscrições Fechadas</button>
                                     @else
                                         <p class="mb-3 text-muted">Queres participar?</p>
