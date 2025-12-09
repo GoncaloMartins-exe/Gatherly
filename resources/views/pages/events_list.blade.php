@@ -63,6 +63,33 @@
                             @if($locationQuery) <input type="hidden" name="location" value="{{ $locationQuery }}"> @endif
                             @if($sortOption) <input type="hidden" name="sort" value="{{ $sortOption }}"> @endif
 
+                            {{-- 0. Estado do Evento --}}
+                            <div class="mb-4">
+                                <label class="form-label fw-bold small text-uppercase text-secondary ls-1">Estado</label>
+                                <div class="d-flex flex-column gap-2">
+                                    <label class="form-check-label d-flex align-items-center p-2 rounded-3 hover-bg-light cursor-pointer">
+                                        <input class="form-check-input me-2" type="radio" name="status" value="all" 
+                                            {{ $statusFilter === 'all' ? 'checked' : '' }} 
+                                            onchange="this.form.submit()">
+                                        <span class="small">Todos</span>
+                                    </label>
+
+                                    <label class="form-check-label d-flex align-items-center p-2 rounded-3 hover-bg-light cursor-pointer">
+                                        <input class="form-check-input me-2" type="radio" name="status" value="active" 
+                                            {{ $statusFilter === 'active' ? 'checked' : '' }} 
+                                            onchange="this.form.submit()">
+                                        <span class="small"><i class="bi bi-calendar-check text-success me-1"></i> Ativos</span>
+                                    </label>
+
+                                    <label class="form-check-label d-flex align-items-center p-2 rounded-3 hover-bg-light cursor-pointer">
+                                        <input class="form-check-input me-2" type="radio" name="status" value="cancelled" 
+                                            {{ $statusFilter === 'cancelled' ? 'checked' : '' }} 
+                                            onchange="this.form.submit()">
+                                        <span class="small"><i class="bi bi-x-circle text-danger me-1"></i> Cancelados</span>
+                                    </label>
+                                </div>
+                            </div>
+
                             {{-- 1. Categoria --}}
                             <div class="mb-4">
                                 <label class="form-label fw-bold small text-uppercase text-secondary ls-1">Categoria</label>

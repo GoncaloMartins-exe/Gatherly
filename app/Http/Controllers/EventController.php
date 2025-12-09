@@ -191,7 +191,7 @@ class EventController extends Controller
      */
     public function index(Request $request): View
     {
-        // Inputs
+        // 1. Inputs
         $searchQuery = $request->input('query');
         $categoryFilter = $request->input('category');
         $locationQuery = $request->input('location');
@@ -200,13 +200,26 @@ class EventController extends Controller
         $maxPrice = $request->input('max_price');
         $dateFilter = $request->input('date');
         $sortOption = $request->input('sort', 'date_asc');
+        
+        // Input de Estado
+        $statusFilter = $request->input('status', 'all'); 
 
-        // Query Base
-        $query = Event::where('visibility', 'public')
-            ->whereIn('status', ['scheduled', 'ongoing', 'cancelled']);
+        // 2. Query Base (Apenas visibilidade pública inicialmente)
+        $query = Event::where('visibility', 'public');
 
-        // 3. Aplicar Filtros (Usando Scopes)
+        // Lógica do Filtro de Estado
+        if ($statusFilter === 'cancelled') {
+            // Apenas cancelados
+            $query->where('status', 'cancelled');
+        } elseif ($statusFilter === 'active') {
+            // Apenas ativos
+            $query->whereIn('status', ['scheduled', 'ongoing']);
+        } else {
+            $query->whereIn('status', ['scheduled', 'ongoing', 'cancelled']);
+        }
 
+        // 3. Aplicar Restantes Filtros
+        
         // Pesquisa Full-Text
         if ($searchQuery) {
             $query->search($searchQuery);
@@ -240,7 +253,7 @@ class EventController extends Controller
 
         // 5. Paginação e Append dos Filtros
         $events = $query->paginate(9)->withQueryString();
-
+        
         $categories = Category::orderBy('name')->get();
 
         return view('pages.events_list', compact(
@@ -253,7 +266,8 @@ class EventController extends Controller
             'dateFilter',
             'minPrice',
             'maxPrice',
-            'sortOption'
+            'sortOption',
+            'statusFilter'
         ));
     }
     /**
@@ -297,7 +311,7 @@ class EventController extends Controller
         if ($event->status === 'finished' || $event->status === 'cancelled') {
             return back()->with('error', 'Este evento já terminou ou foi cancelado. Não são permitidas novas inscrições.');
         }
-        
+
         if ($user->isAdmin()) {
         return back()->with('error', 'Administradores não podem inscrever-se em eventos.');
     }
