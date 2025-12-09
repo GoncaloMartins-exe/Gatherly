@@ -3,8 +3,14 @@
 @section('title', 'FAQ - Gatherly')
 
 @section('content')
-<div class="container py-4">
+<style>
+    /* Ajusta o scroll para os títulos das categorias */
+    h3[id^="accordion-"] {
+        scroll-margin-top: 150px; /* Ajusta conforme a altura do teu navbar fixo */
+    }
+</style>
 
+<div class="container py-4">
     <!-- Caixa principal -->
     <div class="card shadow-sm p-4 mb-4">
         <div class="row">
