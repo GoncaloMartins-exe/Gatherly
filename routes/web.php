@@ -183,3 +183,6 @@ Route::post('/reset-password', [NewPasswordController::class, 'store'])->middlew
 // Upload Event Files
 Route::get('/events/{event}/files', [FileController::class, 'index'])->name('events.files');
 Route::post('/events/{event}/files', [FileController::class, 'store'])->name('events.files.store');
+
+// Página de FAQ
+Route::get('/faq', [FAQController::class, 'index'])->name('faq');
