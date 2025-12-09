@@ -9,7 +9,7 @@ class FAQController extends Controller
     public function index()
     {
         $categories = [
-            ['name' => '<i class="bi bi-calendar-x"></i> Gestão de Eventos',
+            ['name' => '<i class="bi bi-calendar-check"></i> Gestão de Eventos',
                 'faqs' => [
                     [
                         'question' => 'Como crio um novo evento?',
@@ -85,23 +85,41 @@ class FAQController extends Controller
             ['name' => '<i class="bi bi-ticket-detailed"></i> Tickets e Inscrições',
                 'faqs' => [
                     [
-                        'question' => 'Pergunta exemplo',
-                        'answer' => '<p>Resposta exemplo</p>'
+                        'question' => 'Posso limitar o número de participantes num evento?',
+                        'answer' => 
+                        '<p>Sim! Durante a criação do evento, pode definir o número máximo de participantes permitido. 
+                            Além disso, poderá alterar este valor a qualquer momento utilizando a funcionalidade <b>“Editar Evento”</b>. 
+                            Esta opção permite-lhe gerir a lotação do evento de forma flexível, garantindo que não exceda a capacidade disponível.</p>'
                     ],
                     [
-                        'question' => 'Pergunta Exemplo2',
-                        'answer' => '<p>Resposta Exemplo2</p>'
+                        'question' => 'Como posso oferecer bilhetes gratuitos?',
+                        'answer' => 
+                        '<p>Sendo o(a) organizador(a) de um evento, pode adicionar diretamente um utilizador ao seu evento utilizando o email deste. Ao fazê-lo, estará a oferecer um bilhete ao utilizador e a adicioná-lo ao evento sem qualquer custo adicional. O utilizador receberá uma notificação a informar que foi adicionado ao evento, sem necessidade de aceitar convite.</p>'
+                    ],
+                    [
+                        'question' => 'É possível restringir bilhetes a convidados específicos?',
+                        'answer' => 
+                        '<p>Sim, é possível restringir os bilhetes a convidados específicos.</p>
+                         
+                        <p>Para isso, deverá:
+                            <ol>
+                                <li>Definir o evento como privado durante a sua criação, ou alterar a visibilidade de um evento existente através da funcionalidade <b>“Editar Evento”</b>.</li>
+                                <li>Distribuir convites apenas para os utilizadores que pretende que participem.</li>
+                            </ol>
+                        </p>
+                         
+                        <p>Desta forma, apenas os utilizadores convidados poderão aceder ao evento. Se o evento for pago, os convidados terão de adquirir um bilhete, a menos que o organizador lhes ofereça um bilhete gratuito.</p>'
                     ],
                 ],
             ],
-            ['name' => '<i class="bi bi-tag"></i> Pagamentos e Faturação',
+            ['name' => '<i class="bi bi-tag"></i> Pagamentos',
                 'faqs' => [
                     [
-                        'question' => 'Pergunta exemplo',
+                        'question' => 'Que métodos de pagamento são suportados?',
                         'answer' => '<p>Resposta exemplo</p>'
                     ],
                     [
-                        'question' => 'Pergunta Exemplo2',
+                        'question' => 'Posso solicitar um reembolso?',
                         'answer' => '<p>Resposta Exemplo2</p>'
                     ],
                 ],
@@ -113,7 +131,15 @@ class FAQController extends Controller
                         'answer' => '<p>Resposta exemplo</p>'
                     ],
                     [
-                        'question' => 'Pergunta Exemplo2',
+                        'question' => 'Como posso entrar num evento?',
+                        'answer' => '<p>Resposta Exemplo2</p>'
+                    ],
+                    [
+                        'question' => 'Como removo um participante de um evento?',
+                        'answer' => '<p>Resposta Exemplo2</p>'
+                    ],
+                    [
+                        'question' => 'Como configuro a capacidade máxima de um evento?',
                         'answer' => '<p>Resposta Exemplo2</p>'
                     ],
                 ],
