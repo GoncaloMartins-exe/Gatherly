@@ -10,7 +10,7 @@
     </div>
 
     @foreach ($categories as $categoryIndex => $category)
-        <h3 class="mt-4">{{ $category['name'] }}</h3>
+        <h3 class="mt-4">{!! $category['name'] !!}</h3>
 
         <div class="accordion mb-3" id="accordion-{{ $categoryIndex }}">
             @foreach ($category['faqs'] as $faqIndex => $faq)
