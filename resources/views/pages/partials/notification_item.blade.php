@@ -77,19 +77,31 @@
         ]
     };
 
-    // --- 2. LÓGICA DE REDIRECIONAMENTO ---
+    // --- 2. CONFIGURAÇÃO DA BADGE DE PRIORIDADE ---
+    $priorityBadge = match ($notification->priority) {
+        'high' => [
+            'show' => true,
+            'text' => 'Prioridade Alta',
+            'class' => 'bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25'
+        ],
+        'medium' => [
+            'show' => true,
+            'text' => 'Importante',
+            'class' => 'bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25'
+        ],
+        default => ['show' => false]
+    };
+
+    // --- 3. LÓGICA DE REDIRECIONAMENTO ---
     $link = '#';
 
     switch ($type) {
-
-        // FICHEIROS
         case 'file_uploaded':
             if ($eventId) {
                 $link = route('events.files', $eventId);
             }
             break;
 
-        // GESTÃO DE CANDIDATOS
         case 'event_update_request':
         case 'event_approval_request':
             if ($eventId) {
@@ -100,7 +112,6 @@
             }
             break;
 
-        // SUCESSO
         case 'event_update_accepted':
         case 'participant_added':
             if ($eventId) {
@@ -108,26 +119,24 @@
             }
             break;
 
-        // REJEIÇÃO
         case 'event_update_rejected':
             $link = route('events.index');
             break;
 
-        // CONVITES
         case 'invitation':
             $link = route('events.my', ['tab' => 'invited']);
             break;
 
-        // LIKES/DISLIKES
         case 'comment_vote':
             if ($details->comment) {
                 $link = route('events.show', $details->comment->event_id) . '#comment-' . $details->comment_id;
             }
             break;
+
         case 'event_cancelled':
             $link = route('events.show', $eventId);
             break;
-        // GENÉRICOS
+
         default:
             if ($eventId) {
                 $link = route('events.show', $eventId);
@@ -159,43 +168,55 @@
     };
 @endphp
 
+{{-- ITEM DA NOTIFICAÇÃO  --}}
 <div id="notification-{{ $notification->id }}"
-    class="list-group-item list-group-item-action p-3 border-0 border-bottom position-relative notification-item {{ !$notification->is_read ? 'unread' : '' }}">
+    class="list-group-item list-group-item-action p-3 border-0 border-bottom position-relative notification-item {{ !$notification->is_read ? 'bg-light' : '' }}"
+    style="transition: background-color 0.2s;">
 
-    <div class="d-flex align-items-center gap-3">
+    <div class="d-flex align-items-start gap-3">
 
         {{-- Ícone --}}
-        <div class="flex-shrink-0">
+        <div class="flex-shrink-0 mt-1">
             <div class="rounded-circle d-flex align-items-center justify-content-center {{ $config['bg'] }}"
-                style="width: 48px; height: 48px;">
+                style="width: 42px; height: 42px;">
                 <i class="bi {{ $config['icon'] }} {{ $config['color'] }} fs-5"></i>
             </div>
         </div>
 
-        {{-- Texto --}}
+        {{-- Conteúdo --}}
         <div class="flex-grow-1 min-w-0">
-            <div class="d-flex justify-content-between align-items-baseline">
-                <h6 class="mb-1 fw-bold text-dark text-truncate" style="font-size: 0.95rem;">
-                    {{ $title }}
-                </h6>
-                <small class="text-muted ms-2" style="font-size: 0.75rem;">
-                    {{ $notification->created_at->diffForHumans() }}
-                </small>
+            <div class="d-flex justify-content-between align-items-start">
+
+                {{-- Área de Texto + Badge --}}
+                <div class="pe-4">
+                    {{-- Badge de Prioridade --}}
+                    @if($priorityBadge['show'])
+                        <span class="badge rounded-pill border {{ $priorityBadge['class'] }} mb-1 fw-bold"
+                            style="font-size: 0.65rem; letter-spacing: 0.5px;">
+                            {{ strtoupper($priorityBadge['text']) }}
+                        </span>
+                    @endif
+
+                    {{-- Mensagem --}}
+                    <p class="mb-0 text-dark {{ !$notification->is_read ? 'fw-bold' : '' }} text-break"
+                        style="font-size: 0.95rem; line-height: 1.4;">
+                        {{ $message }}
+                    </p>
+
+                    {{-- Data --}}
+                    <small class="text-muted mt-1 d-block" style="font-size: 0.75rem;">
+                        {{ $notification->created_at->diffForHumans() }}
+                    </small>
+                </div>
+
+                {{-- Botão Marcar como Lida--}}
+                @if(!$notification->is_read)
+                    <button class="btn btn-link text-muted p-0 mark-read-single position-relative" title="Marcar como lida"
+                        data-id="{{ $notification->id }}" style="z-index: 10; text-decoration: none;">
+                        <i class="bi bi-check2-circle fs-5 hover-primary"></i>
+                    </button>
+                @endif
             </div>
-
-            <p class="mb-0 text-secondary small text-truncate" style="max-width: 90%;">
-                {{ $message }}
-            </p>
-        </div>
-
-        {{-- BOTÃO MARCAR COMO LIDA --}}
-        <div class="flex-shrink-0 ms-2 d-flex flex-column align-items-end gap-1">
-            @if(!$notification->is_read)
-                <button class="btn btn-link text-muted p-0 mark-read-single position-relative" title="Marcar como lida"
-                    data-id="{{ $notification->id }}" style="z-index: 10; text-decoration: none;">
-                    <i class="bi bi-check2-circle fs-5 hover-primary"></i>
-                </button>
-            @endif
         </div>
     </div>
 

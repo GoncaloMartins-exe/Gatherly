@@ -6,9 +6,31 @@
         <div class="col-lg-8">
             
             <div class="d-flex align-items-center justify-content-between mb-4">
-                <h2 class="fw-bold text-dark m-0">Notificações</h2>
+                <div class="d-flex align-items-center gap-3">
+                    <h2 class="fw-bold text-dark m-0">Notificações</h2>
+                    
+                    {{-- DROPDOWN DE ORDENAÇÃO--}}
+                    <div class="dropdown">
+                        <button class="btn btn-light border-0 shadow-sm rounded-pill btn-sm dropdown-toggle fw-semibold" type="button" data-bs-toggle="dropdown">
+                            <i class="bi bi-sort-down me-1"></i> 
+                            {{ $sort === 'priority' ? 'Por Prioridade' : 'Mais Recentes' }}
+                        </button>
+                        <ul class="dropdown-menu shadow border-0 rounded-4">
+                            <li>
+                                <a class="dropdown-item {{ $sort !== 'priority' ? 'active' : '' }}" href="{{ route('notifications.index', ['sort' => 'date']) }}">
+                                    <i class="bi bi-clock me-2"></i> Mais Recentes
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item {{ $sort === 'priority' ? 'active' : '' }}" href="{{ route('notifications.index', ['sort' => 'priority']) }}">
+                                    <i class="bi bi-exclamation-circle me-2"></i> Por Prioridade
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
                 
-                {{-- Botão "Marcar todas" --}}
+                {{-- Botão "Marcar todas"--}}
                 @if(!$attendeeNotifications->isEmpty() || !$ownerNotifications->isEmpty())
                     <button id="mark-all-btn" class="btn btn-light text-primary border-0 shadow-sm rounded-pill px-3 fw-semibold small hover-scale">
                         <i class="bi bi-check2-all me-1"></i> Marcar todas como lidas
