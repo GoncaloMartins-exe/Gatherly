@@ -200,9 +200,9 @@ class EventController extends Controller
         $maxPrice = $request->input('max_price');
         $dateFilter = $request->input('date');
         $sortOption = $request->input('sort', 'date_asc');
-        
+
         // Input de Estado
-        $statusFilter = $request->input('status', 'all'); 
+        $statusFilter = $request->input('status', 'all');
 
         // 2. Query Base (Apenas visibilidade pública inicialmente)
         $query = Event::where('visibility', 'public');
@@ -219,7 +219,7 @@ class EventController extends Controller
         }
 
         // 3. Aplicar Restantes Filtros
-        
+
         // Pesquisa Full-Text
         if ($searchQuery) {
             $query->search($searchQuery);
@@ -253,7 +253,7 @@ class EventController extends Controller
 
         // 5. Paginação e Append dos Filtros
         $events = $query->paginate(9)->withQueryString();
-        
+
         $categories = Category::orderBy('name')->get();
 
         return view('pages.events_list', compact(
@@ -313,8 +313,8 @@ class EventController extends Controller
         }
 
         if ($user->isAdmin()) {
-        return back()->with('error', 'Administradores não podem inscrever-se em eventos.');
-    }
+            return back()->with('error', 'Administradores não podem inscrever-se em eventos.');
+        }
 
         // 2. Verificar Capacidade
         $confirmedCount = $event->attendees()->wherePivot('status', 'confirmed')->count();
@@ -374,6 +374,9 @@ class EventController extends Controller
         $event = Event::findOrFail($id);
         $user = Auth::user();
 
+        if ($event->creator_id === $user->id) {
+            return back()->with('error', 'Como organizador, não podes sair do evento.');
+        }
         // Remove o utilizador da tabela 'userevent'
         $event->attendees()->detach($user->id);
 
