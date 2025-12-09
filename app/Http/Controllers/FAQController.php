@@ -130,8 +130,7 @@ class FAQController extends Controller
                         'question' => 'Posso oferecer um bilhete a outra pessoa?',
                         'answer' => 
                         '<p>Os bilhetes na Gatherly estão <b>associados à sua conta pessoal e ao email</b> que utilizou para os adquirir.  
-                            Por consequência, cada bilhete é <b>pessoal e intransmissível</b>, permitindo apenas a participação do titular no evento.
-                        </p>
+                            Por consequência, cada bilhete é <b>pessoal e intransmissível</b>, permitindo apenas a participação do titular no evento.</p>
                         
                         <p>Em casos excepcionais, os participantes podem combinar entre si a transferência de bilhetes fora da aplicação.</p>
                         <p><b class="text-danger">Atenção:</b> A Gatherly <b>não se responsabiliza por qualquer transação realizada fora da plataforma</b> e recomenda que todos os bilhetes sejam utilizados através da aplicação para garantir segurança.</p>'
@@ -156,14 +155,6 @@ class FAQController extends Controller
                         'question' => 'Como posso entrar num evento?',
                         'answer' => 
                         '<p>Pode encontrar eventos públicos na Gatherly através da área “Explorar” ou pesquisando pelo nome do evento. Além disso, poderá participar em eventos para os quais tenha sido convidado por outro utilizador.</p>'
-                    ],
-                    [
-                        'question' => 'Como removo um participante de um evento?',
-                        'answer' => '<p>Resposta Exemplo2</p>'
-                    ],
-                    [
-                        'question' => 'Como configuro a capacidade máxima de um evento?',
-                        'answer' => '<p>Resposta Exemplo2</p>'
                     ],
                 ],
             ],
