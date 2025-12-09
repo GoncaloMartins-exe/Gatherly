@@ -116,11 +116,25 @@ class FAQController extends Controller
                 'faqs' => [
                     [
                         'question' => 'Que métodos de pagamento são suportados?',
-                        'answer' => '<p>Resposta exemplo</p>'
+                        'answer' => 
+                        '<p>O pagamento de eventos na Gatherly aceita <b>cartões de crédito e débito</b> (Visa, Mastercard, American Express) e também através do <b>MB WAY</b>. Todos os pagamentos são processados de forma segura e os teus dados financeiros estão protegidos.</p>'
                     ],
                     [
-                        'question' => 'Posso solicitar um reembolso?',
-                        'answer' => '<p>Resposta Exemplo2</p>'
+                        'question' => 'Posso pagar parte do bilhete e depois completar o pagamento mais tarde?',
+                        'answer' => 
+                        '<p>Não, o pagamento de eventos na Gatherly só pode ser efectuado <b>num único pagamento</b>.</p>
+                        <p>Em casos excepcionais, participantes ou organizadores podem acordar entre si formas alternativas de pagamento.</p>
+                        <p><b class="text-danger">Atenção:</b> A Gatherly <b>não se responsabiliza por quaisquer transações realizadas fora da aplicação</b> e recomenda fortemente que <b>não efetue pagamentos fora da plataforma</b>, garantindo maior segurança para todos os envolvidos.</p>'
+                    ],
+                    [
+                        'question' => 'Posso oferecer um bilhete a outra pessoa?',
+                        'answer' => 
+                        '<p>Os bilhetes na Gatherly estão <b>associados à sua conta pessoal e ao email</b> que utilizou para os adquirir.  
+                            Por consequência, cada bilhete é <b>pessoal e intransmissível</b>, permitindo apenas a participação do titular no evento.
+                        </p>
+                        
+                        <p>Em casos excepcionais, os participantes podem combinar entre si a transferência de bilhetes fora da aplicação.</p>
+                        <p><b class="text-danger">Atenção:</b> A Gatherly <b>não se responsabiliza por qualquer transação realizada fora da plataforma</b> e recomenda que todos os bilhetes sejam utilizados através da aplicação para garantir segurança.</p>'
                     ],
                 ],
             ],
@@ -128,11 +142,20 @@ class FAQController extends Controller
                 'faqs' => [
                     [
                         'question' => 'O que os participantes podem fazer na página do evento?',
-                        'answer' => '<p>Resposta exemplo</p>'
+                        'answer' => 
+                        '<p>Os participantes de um evento podem realizar as seguintes ações na página do evento:
+                            <ul>
+                                <li>Comentar na área de comentários.</li>
+                                <li>Votar nas sondagens ou votações criadas pelo organizador.</li>
+                                <li>Dar “like” ou “dislike” nos comentários de outros utilizadores.</li>
+                                <li>Convidar outros utilizadores para o evento.</li>
+                            </ul>
+                        </p>'
                     ],
                     [
                         'question' => 'Como posso entrar num evento?',
-                        'answer' => '<p>Resposta Exemplo2</p>'
+                        'answer' => 
+                        '<p>Pode encontrar eventos públicos na Gatherly através da área “Explorar” ou pesquisando pelo nome do evento. Além disso, poderá participar em eventos para os quais tenha sido convidado por outro utilizador.</p>'
                     ],
                     [
                         'question' => 'Como removo um participante de um evento?',
