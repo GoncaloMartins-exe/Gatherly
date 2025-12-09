@@ -209,7 +209,7 @@
                                 class="text-decoration-none text-muted fw-semibold small footer-link">Sobre Nós</a>
                         </li>
                         <li class="list-inline-item mx-3">
-                            <a href="#" class="text-decoration-none text-muted fw-semibold small footer-link">FAQ</a>
+                            <a href="{{ route('faq') }}" class="text-decoration-none text-muted fw-semibold small footer-link">FAQ</a>
                         </li>
                     </ul>
                 </div>
