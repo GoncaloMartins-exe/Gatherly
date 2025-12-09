@@ -262,12 +262,29 @@ class EventController extends Controller
     public function destroy($id): RedirectResponse
     {
         $event = Event::findOrFail($id);
-        // 1. Pede uma verificação para confirmar a ação (talvez mais tarde tem de se colocar a passe do user)
+
         Gate::authorize('delete', $event);
+
+        // 1. REGRA FINANCEIRA: Se há bilhetes vendidos, PROIBIDO APAGAR.
+        if ($event->tickets()->exists()) {
+            return back()->with('error', 'Não é possível eliminar um evento que já tem bilhetes vendidos. Por favor, cancela o evento.');
+        }
+
+        // 2. REGRA DE COMUNIDADE: Se há participantes confirmados
+        $hasParticipants = $event->attendees()
+            ->where('user_id', '!=', $event->creator_id)
+            ->wherePivotIn('status', ['confirmed', 'awaiting_payment'])
+            ->exists();
+
+        // 3. Se estiver limpo pode apagar.
+        // O CASCADE da base de dados para limpar convites, ficheiros e comentários.
+        if ($event->image_path && Storage::disk('public')->exists($event->image_path)) {
+            Storage::disk('public')->delete($event->image_path);
+        }
 
         $event->delete();
 
-        return redirect()->route('home')->with('success', 'Evento eliminado com sucesso!');
+        return redirect()->route('home')->with('success', 'Evento eliminado permanentemente.');
     }
 
     /**
