@@ -7,7 +7,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const userId = userIdMeta.content;
     console.log('🔌 Listener ativo para User:', userId);
 
-    // 2. Estilos das Animações (Mantive as que gostaste)
+    // 2. Estilos das Animações
     const style = document.createElement('style');
     style.innerHTML = `
         @keyframes slideInRight {
@@ -70,7 +70,7 @@ function showNativeNotification(message) {
     toast.style.minWidth = "320px";
     toast.style.cursor = "pointer";
 
-    // Estrutura intern
+    // Estrutura interna
     toast.innerHTML = `
         <div class="d-flex p-3 align-items-start">
             
