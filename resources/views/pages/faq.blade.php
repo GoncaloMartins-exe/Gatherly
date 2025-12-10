@@ -4,9 +4,8 @@
 
 @section('content')
 <style>
-    /* Ajusta o scroll para os títulos das categorias */
     h3[id^="accordion-"] {
-        scroll-margin-top: 150px; /* Ajusta conforme a altura do teu navbar fixo */
+        scroll-margin-top: 150px;
     }
 </style>
 

@@ -21,6 +21,7 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\StaticPageController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\FAQController;
+use App\Http\Controllers\EventMessageController;
 
 /*
 |--------------------
@@ -189,3 +190,7 @@ Route::post('/events/{event}/files', [FileController::class, 'store'])->name('ev
 
 // Página de FAQ
 Route::get('/faq', [FAQController::class, 'index'])->name('faq');
+
+// Mensagens fixadas
+Route::post('/events/{id}/message', [EventMessageController::class, 'store'])->name('events.message.store')->middleware('auth');
+Route::delete('/events/message/{id}', [EventMessageController::class, 'destroy'])->name('events.message.destroy')->middleware('auth');

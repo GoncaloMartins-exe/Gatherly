@@ -61,7 +61,9 @@
                                             <div class="d-flex align-items-center">
                                                 <img src="{{ $user->getProfileImage() }}" class="rounded-circle me-2" width="32"
                                                     height="32">
-                                                <span>{{ $user->name }}</span>
+                                                <a href="{{ url('/users/' . $user->id) }}" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-underline">
+                                                    {{ $user->name }}
+                                                </a>
                                                 @if($user->roles->contains('name', 'admin'))
                                                     <span class="badge bg-warning text-dark ms-2">Admin</span>
                                                 @endif
@@ -69,7 +71,6 @@
                                         </td>
                                         <td>{{ $user->email }}</td>
                                         <td>{{ $user->created_at ? $user->created_at->format('d/m/Y') : '-' }}</td>
-                                        <td class="text-end">
                                         <td class="text-end">
                                             @if(Auth::id() !== $user->id)
                                                 {{-- Botão Editar --}}
