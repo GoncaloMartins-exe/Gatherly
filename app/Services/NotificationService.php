@@ -5,7 +5,9 @@ namespace App\Services;
 use App\Models\Notification;
 use App\Models\UpdateNotification;
 use Illuminate\Support\Facades\DB;
+use App\Events\NewNotification;
 use Exception;
+use Illuminate\Support\Facades\Log;
 
 class NotificationService
 {
@@ -33,7 +35,6 @@ class NotificationService
 
             // 3. Mapeamento 
             match ($type) {
-                // Todos os tipos relacionados com Eventos
                 'eventupdate',
                 'event_update_request',  
                 'event_approval_request',
@@ -46,13 +47,10 @@ class NotificationService
                 'event_cancelled'          
                 => $detailData['event_id'] = $relatedEntityId,
 
-                // Votações
                 'poll' => $detailData['poll_id'] = $relatedEntityId,
 
-                // Comentários
                 'comment', 'comment_vote' => $detailData['comment_id'] = $relatedEntityId,
 
-                // Convites
                 'invitation' => $detailData['invitation_id'] = $relatedEntityId,
 
                 default => throw new Exception("Tipo de notificação inválido: $type"),
@@ -60,6 +58,16 @@ class NotificationService
 
             // 4. Inserir na tabela filha
             UpdateNotification::create($detailData);
+
+            // =====================================================
+            // 5. DISPARAR O EVENTO PARA O PUSHER
+            // =====================================================
+            try {
+                event(new NewNotification($userId, $message));
+            } catch (Exception $e) {
+
+                Log::error('Erro ao enviar notificação Pusher: ' . $e->getMessage());
+            }
 
             return $notification;
         });

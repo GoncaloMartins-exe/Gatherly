@@ -4,7 +4,14 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    
+    {{-- Meta Tags para AJAX e Pusher --}}
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    {{-- ID do Utilizador para o canal privado do Pusher --}}
+    @auth
+        <meta name="user-id" content="{{ Auth::id() }}">
+    @endauth
 
     <title>@yield('title', config('app.name', 'Gatherly'))</title>
     <link rel="icon" type="image/png" href="{{ asset('images/Logotipo Gatherly1.png') }}">
@@ -15,13 +22,18 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+    {{-- Estilos Extra para a Navbar --}}
+
     @stack('styles')
 
-    <script src="{{ asset('js/app.js') }}" defer></script>
+    {{-- Script Principal --}}
+    @vite(['resources/js/app.js']) 
     @stack('scripts')
 </head>
 
 <body class="d-flex flex-column min-vh-100 bg-light">
+
+    {{-- NAVBAR --}}
     <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top shadow-sm py-3">
         <div class="container">
 
@@ -54,7 +66,6 @@
                             autocomplete="off" style="font-size: 0.95rem;">
                     </div>
 
-                    {{-- Resultados da Pesquisa --}}
                     <div id="search-results"
                         class="list-group position-absolute w-100 shadow-lg rounded-4 mt-2 border-0 overflow-hidden"
                         style="top: 100%; z-index: 1050; display: none;">
@@ -87,7 +98,7 @@
                                 href="{{ route('events.my') }}">Meus Eventos</a>
                         </li>
 
-                        {{-- Botão Criar Evento--}}
+                        {{-- Botão Criar Evento --}}
                         @can('create', App\Models\Event::class)
                             <li class="nav-item ms-lg-2">
                                 <a class="btn btn-primary rounded-pill px-3 fw-bold d-flex align-items-center gap-2 shadow-sm hover-scale"
@@ -98,24 +109,29 @@
                             </li>
                         @endcan
 
-                        {{-- Notificações --}}
+                        {{-- Notificações (COM IDS PARA PUSHER) --}}
                         <li class="nav-item ms-lg-1">
                             <a class="nav-link position-relative p-2 text-secondary hover-primary"
                                 href="{{ route('notifications.index') }}">
                                 <i class="bi bi-bell fs-5"></i>
 
-                                @if(Auth::user()->unread_notifications_count > 0)
-                                    <span
-                                        class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger border border-light shadow-sm"
-                                        style="font-size: 0.65rem; padding: 0.35em 0.5em;">
+                                {{-- Container do Badge --}}
+                                <span id="notification-badge-container" 
+                                      class="position-absolute top-0 start-100 translate-middle" 
+                                      style="{{ Auth::user()->unread_notifications_count > 0 ? '' : 'display: none;' }}">
+                                    
+                                    <span id="notification-badge-count" 
+                                          class="badge rounded-pill bg-danger border border-light shadow-sm"
+                                          style="font-size: 0.65rem; padding: 0.35em 0.5em;">
                                         {{ Auth::user()->unread_notifications_count > 99 ? '99+' : Auth::user()->unread_notifications_count }}
-                                        <span class="visually-hidden">novas notificações</span>
                                     </span>
-                                @endif
+                                    
+                                    <span class="visually-hidden">novas notificações</span>
+                                </span>
                             </a>
                         </li>
 
-                        {{-- DROPDOWN DE PERFIL--}}
+                        {{-- DROPDOWN DE PERFIL --}}
                         @can('admin.view')
                             <li class="nav-item">
                                 <a class="btn btn-outline-danger rounded-pill btn-sm fw-bold" href="{{ route('admin.users') }}">
@@ -177,16 +193,21 @@
         integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz"
         crossorigin="anonymous"></script>
 
-    <script src="{{ asset('js/app.js') }}" defer></script>
+    {{-- Scripts Antigos --}}
     <script src="{{ asset('js/search.js') }}" defer></script>
+    
+    {{-- Scripts Específicos das Páginas --}}
     @stack('scripts')
+    
+    {{-- Script de Notificações em Tempo Real --}}
+    @auth
+        @vite('resources/js/notifications.js')
+    @endauth
 
     {{-- FOOTER --}}
     <footer class="mt-auto bg-white border-top pt-5 pb-4">
         <div class="container">
             <div class="row gy-4 justify-content-between align-items-center">
-
-                {{-- Coluna 1 --}}
                 <div class="col-md-5 text-center text-md-start">
                     <a href="{{ route('home') }}"
                         class="d-flex align-items-center justify-content-center justify-content-md-start mb-2 link-dark text-decoration-none">
@@ -198,8 +219,6 @@
                         A plataforma simples e colaborativa para gerir os teus eventos.
                     </p>
                 </div>
-
-                {{-- Coluna 2 --}}
                 <div class="col-md-5 text-center text-md-end">
                     <ul class="list-inline mb-0">
                         <li class="list-inline-item mx-3">
@@ -215,11 +234,8 @@
                         </li>
                     </ul>
                 </div>
-
             </div>
-
             <hr class="my-4 text-muted opacity-10">
-
             <div class="row align-items-center">
                 <div class="col-md-6 text-center text-md-start">
                     <span class="text-muted small" style="font-size: 0.75rem;">© {{ date('Y') }} Gatherly. Todos os
