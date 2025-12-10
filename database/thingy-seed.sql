@@ -32,6 +32,7 @@ DROP TABLE IF EXISTS Transaction CASCADE;
 DROP TABLE IF EXISTS UpdateNotification CASCADE;
 DROP TABLE IF EXISTS Report CASCADE;
 DROP TABLE IF EXISTS comment_votes CASCADE;
+DROP TABLE IF EXISTS event_messages;
 
 -- Drop Types
 DROP TYPE IF EXISTS Priority_message;
@@ -299,6 +300,15 @@ CREATE TABLE comment_votes (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT unique_user_comment_vote UNIQUE (user_id, comment_id)
+);
+
+CREATE TABLE event_messages (
+    id BIGSERIAL PRIMARY KEY,
+    event_id BIGINT NOT NULL REFERENCES Event(id) ON DELETE CASCADE,
+    subject VARCHAR(255),
+    content TEXT NOT NULL,
+    created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
 );
 
 CREATE UNIQUE INDEX idx_unique_comment_report

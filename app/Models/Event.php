@@ -166,4 +166,8 @@ class Event extends Model
         return 'https://placehold.co/1200x500/e9ecef/495057?text=Sem+Imagem';
     }
 
+    public function messages()
+    {
+        return $this->hasMany(EventMessage::class)->orderBy('created_at', 'desc');
+    }
 }

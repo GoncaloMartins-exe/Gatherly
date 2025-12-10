@@ -95,6 +95,66 @@
                     $user = Auth::user();
                     $canDeletePoll = $user && ($user->id === $event->creator_id || $user->roles->contains('name', 'admin'));
                 @endphp
+                
+                {{-- MENSAGENS DO ORGANIZADOR (Event Messages) --}}
+                @php
+                    $isOwner = Auth::check() && $event->creator_id === Auth::id(); 
+                    $hasMessages = $event->messages && $event->messages->isNotEmpty();
+                @endphp
+
+                @if($hasMessages || $isOwner)
+                    <div class="mb-5">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h4 class="fw-bold text-dark mb-0">
+                                <i class="bi bi-megaphone-fill me-2 text-warning"></i>Comunicados
+                            </h4>
+                            
+                            @if($isOwner)
+                                <button class="btn btn-sm btn-outline-dark rounded-pill" data-bs-toggle="modal" data-bs-target="#createMessageModal">
+                                    <i class="bi bi-plus-lg me-1"></i> Novo Aviso
+                                </button>
+                            @endif
+                        </div>
+
+                        {{-- Lista de Mensagens --}}
+                        @if($hasMessages)
+                            <div class="d-flex flex-column gap-3">
+                                @foreach($event->messages as $message)
+                                    <div class="card border-0 shadow-sm rounded-4 border-start border-4 border-warning">
+                                        <div class="card-body p-4">
+                                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                                <h6 class="fw-bold text-dark mb-0">
+                                                    {{ $message->subject ?? 'Aviso Importante' }}
+                                                </h6>
+                                                <small class="text-muted">
+                                                    {{ $message->created_at->format('d M • H:i') }}
+                                                </small>
+                                            </div>
+                                            <p class="mb-0 text-secondary" style="white-space: pre-wrap;">{{ $message->content }}</p>
+                                            
+                                            {{-- Opção de Apagar (Só Owner) --}}
+                                            @if($isOwner)
+                                                <div class="mt-2 text-end">
+                                                    <form action="{{ route('events.message.destroy', $message->id) }}" method="POST" class="d-inline">
+                                                        @csrf @method('DELETE')
+                                                        <button type="submit" class="btn btn-link text-danger p-0 small text-decoration-none" onclick="return confirm('Apagar este comunicado?')">
+                                                            <small>Remover</small>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="alert alert-light border border-warning border-dashed text-center text-muted rounded-4">
+                                <i class="bi bi-megaphone fs-4 d-block mb-2 opacity-50"></i>
+                                Ainda não publicaste nenhum comunicado oficial.
+                            </div>
+                        @endif
+                    </div>
+                @endif
 
                 {{-- VOTAÇÕES --}}
                 @if($event->polls->isNotEmpty())
@@ -1094,6 +1154,36 @@
             </div>
         </div>
     </div>
+
+    {{-- 6. MODAL PARA CRIAR MENSAGEM (OWNER) --}}
+    @if(Auth::check() && $event->creator_id === Auth::id())
+        <div class="modal fade" id="createMessageModal" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow rounded-4">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold">Novo Comunicado</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form action="{{ route('events.message.store', $event->id) }}" method="POST">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Título (Opcional)</label>
+                                <input type="text" name="subject" class="form-control bg-light" placeholder="Ex: Alteração de Horário">
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-bold text-uppercase text-muted">Mensagem</label>
+                                <textarea name="content" class="form-control bg-light" rows="4" required placeholder="Escreve aqui o aviso para todos os participantes..."></textarea>
+                            </div>
+                            <div class="d-grid">
+                                <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill">Publicar Aviso</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endif
 
 @endsection
 
