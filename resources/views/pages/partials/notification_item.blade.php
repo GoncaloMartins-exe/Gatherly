@@ -70,6 +70,11 @@
             'color' => 'text-primary',
             'bg' => 'bg-primary-subtle'
         ],
+        'event_message' => [
+            'icon' => 'bi-megaphone-fill',
+            'color' => 'text-warning',
+            'bg' => 'bg-warning-subtle'
+        ],
         default => [
             'icon' => 'bi-bell-fill',
             'color' => 'text-secondary',
@@ -137,6 +142,12 @@
             $link = route('events.show', $eventId);
             break;
 
+        case 'event_message':
+            if ($eventId) {
+                $link = route('events.show', $eventId);
+            }
+            break;
+
         default:
             if ($eventId) {
                 $link = route('events.show', $eventId);
@@ -164,11 +175,12 @@
         'ticket_gift' => 'Bilhete Oferecido!',
         'comment_vote' => 'Reação ao Comentário',
         'event_cancelled' => 'Evento Cancelado',
+        'event_message' => 'Novo Aviso',
         default => 'Atualização'
     };
 @endphp
 
-{{-- ITEM DA NOTIFICAÇÃO  --}}
+{{-- ITEM DA NOTIFICAÇÃO --}}
 <div id="notification-{{ $notification->id }}"
     class="list-group-item list-group-item-action p-3 border-0 border-bottom position-relative notification-item {{ !$notification->is_read ? 'bg-light' : '' }}"
     style="transition: background-color 0.2s;">

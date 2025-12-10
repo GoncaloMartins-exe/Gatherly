@@ -13,10 +13,11 @@ class NotificationService
 {
     public static function send($userId, $type, $message, $relatedEntityId = null, $priority = 'medium')
     {
-        return DB::transaction(function () use ($userId, $type, $message, $relatedEntityId, $priority) {
+        // PASSO 1: Operações de Base de Dados
+        $notification = DB::transaction(function () use ($userId, $type, $message, $relatedEntityId, $priority) {
 
             // 1. Inserir na tabela Notification
-            $notification = Notification::create([
+            $newNotification = Notification::create([
                 'user_id' => $userId,
                 'is_read' => false,
                 'priority' => strtolower($priority),
@@ -24,7 +25,7 @@ class NotificationService
 
             // 2. Preparar dados da tabela UpdateNotification
             $detailData = [
-                'notification_id' => $notification->id,
+                'notification_id' => $newNotification->id,
                 'type' => $type,
                 'message' => $message,
                 'event_id' => null,
@@ -33,18 +34,19 @@ class NotificationService
                 'invitation_id' => null,
             ];
 
-            // 3. Mapeamento 
+            // 3. Mapeamento
             match ($type) {
                 'eventupdate',
-                'event_update_request',  
+                'event_update_request',
                 'event_approval_request',
-                'event_update_accepted',  
-                'event_update_rejected', 
-                'event_edited',         
-                'participant_added',    
+                'event_update_accepted',
+                'event_update_rejected',
+                'event_edited',
+                'participant_added',
                 'ticket_gift',
                 'file_uploaded',
-                'event_cancelled'          
+                'event_cancelled',
+                'event_message'
                 => $detailData['event_id'] = $relatedEntityId,
 
                 'poll' => $detailData['poll_id'] = $relatedEntityId,
@@ -59,17 +61,16 @@ class NotificationService
             // 4. Inserir na tabela filha
             UpdateNotification::create($detailData);
 
-            // =====================================================
-            // 5. DISPARAR O EVENTO PARA O PUSHER
-            // =====================================================
-            try {
-                event(new NewNotification($userId, $message));
-            } catch (Exception $e) {
-
-                Log::error('Erro ao enviar notificação Pusher: ' . $e->getMessage());
-            }
-
-            return $notification;
+            return $newNotification;
         });
+
+        // PASSO 2: Operações Externas / Rede
+        try {
+            event(new NewNotification($userId, $message));
+        } catch (Exception $e) {
+            Log::error('Erro ao enviar notificação Pusher: ' . $e->getMessage());
+        }
+
+        return $notification;
     }
 }
