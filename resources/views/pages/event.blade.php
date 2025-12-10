@@ -86,8 +86,9 @@
                 <div class="mb-5">
                     <h4 class="fw-bold text-dark mb-3"><i class="bi bi-file-text me-2 text-primary"></i>Sobre o Evento</h4>
                     <div class="card border-0 shadow-sm rounded-4">
-                        <div class="card-body p-4 text-secondary" style="white-space: pre-wrap; line-height: 1.6;">
-                            {{ $event->description }}</div>
+                        <div class="card-body p-4 text-secondary" style="line-height: 1.6;">
+                            {!! nl2br(e($event->description)) !!}
+                        </div>
                     </div>
                 </div>
 
@@ -95,10 +96,10 @@
                     $user = Auth::user();
                     $canDeletePoll = $user && ($user->id === $event->creator_id || $user->roles->contains('name', 'admin'));
                 @endphp
-                
-                {{-- MENSAGENS DO ORGANIZADOR (Event Messages) --}}
+
+                {{-- MENSAGENS DO ORGANIZADOR --}}
                 @php
-                    $isOwner = Auth::check() && $event->creator_id === Auth::id(); 
+                    $isOwner = Auth::check() && $event->creator_id === Auth::id();
                     $hasMessages = $event->messages && $event->messages->isNotEmpty();
                 @endphp
 
@@ -108,9 +109,10 @@
                             <h4 class="fw-bold text-dark mb-0">
                                 <i class="bi bi-megaphone-fill me-2 text-warning"></i>Comunicados
                             </h4>
-                            
+
                             @if($isOwner)
-                                <button class="btn btn-sm btn-outline-dark rounded-pill" data-bs-toggle="modal" data-bs-target="#createMessageModal">
+                                <button class="btn btn-sm btn-outline-dark rounded-pill" data-bs-toggle="modal"
+                                    data-bs-target="#createMessageModal">
                                     <i class="bi bi-plus-lg me-1"></i> Novo Aviso
                                 </button>
                             @endif
@@ -131,13 +133,16 @@
                                                 </small>
                                             </div>
                                             <p class="mb-0 text-secondary" style="white-space: pre-wrap;">{{ $message->content }}</p>
-                                            
+
                                             {{-- Opção de Apagar (Só Owner) --}}
                                             @if($isOwner)
                                                 <div class="mt-2 text-end">
-                                                    <form action="{{ route('events.message.destroy', $message->id) }}" method="POST" class="d-inline">
+                                                    <form action="{{ route('events.message.destroy', $message->id) }}" method="POST"
+                                                        class="d-inline">
                                                         @csrf @method('DELETE')
-                                                        <button type="submit" class="btn btn-link text-danger p-0 small text-decoration-none" onclick="return confirm('Apagar este comunicado?')">
+                                                        <button type="submit"
+                                                            class="btn btn-link text-danger p-0 small text-decoration-none"
+                                                            onclick="return confirm('Apagar este comunicado?')">
                                                             <small>Remover</small>
                                                         </button>
                                                     </form>
@@ -1169,14 +1174,17 @@
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label small fw-bold text-uppercase text-muted">Título (Opcional)</label>
-                                <input type="text" name="subject" class="form-control bg-light" placeholder="Ex: Alteração de Horário">
+                                <input type="text" name="subject" class="form-control bg-light"
+                                    placeholder="Ex: Alteração de Horário">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small fw-bold text-uppercase text-muted">Mensagem</label>
-                                <textarea name="content" class="form-control bg-light" rows="4" required placeholder="Escreve aqui o aviso para todos os participantes..."></textarea>
+                                <textarea name="content" class="form-control bg-light" rows="4" required
+                                    placeholder="Escreve aqui o aviso para todos os participantes..."></textarea>
                             </div>
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill">Publicar Aviso</button>
+                                <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill">Publicar
+                                    Aviso</button>
                             </div>
                         </form>
                     </div>
