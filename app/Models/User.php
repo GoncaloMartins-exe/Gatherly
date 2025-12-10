@@ -50,6 +50,19 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::deleting(function ($user) {
+            
+            // 1. Aceder aos eventos criados por este user
+            $user->createdEvents()
+                // 2. Filtrar apenas os que ainda não estão cancelados
+                ->where('status', '!=', 'cancelled') 
+                // 3. Atualizar o estado para 'cancelled'
+                ->update(['status' => 'cancelled']);
+        });
+    }
+
     public function getAuthPassword(): string
     {
         return $this->password;
