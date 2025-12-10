@@ -332,7 +332,7 @@
                             @endauth
 
                             {{-- Lista --}}
-                            <div id="commentsList">
+                            <div id="commentsList" class="overflow-auto pe-2" style="max-height: 500px;">
                                 @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
                                     <div class="d-flex mb-4">
                                         <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=?' }}"
