@@ -24,7 +24,9 @@ class EventController extends Controller
      */
     public function show($id): View
     {
-        $event = Event::with(['attendees', 'categories', 'creator'])->findOrFail($id);
+        $event = Event::with(['attendees', 'categories', 'creator', 'invitations'])->findOrFail($id);
+
+        Gate::authorize('view', $event);
 
         $user = auth()->user();
 

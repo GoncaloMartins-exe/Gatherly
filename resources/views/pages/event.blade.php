@@ -1160,7 +1160,7 @@
         </div>
     </div>
 
-    {{-- 6. MODAL PARA CRIAR MENSAGEM (OWNER) --}}
+    {{-- 6. POP-UP PARA CRIAR MENSAGEM --}}
     @if(Auth::check() && $event->creator_id === Auth::id())
         <div class="modal fade" id="createMessageModal" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">

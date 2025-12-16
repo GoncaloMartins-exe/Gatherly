@@ -9,15 +9,17 @@
 # ------------------------------------------------------------------------------
 
 services:
-
   postgres:
     image: postgres:16
     restart: always
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
+      POSTGRES_DB: lbaw25101 
     ports:
       - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data # Persistência de dados 
 
   pgadmin:
     image: dpage/pgadmin4:9
@@ -25,11 +27,29 @@ services:
     environment:
       PGADMIN_DEFAULT_EMAIL: lbaw@example.org
       PGADMIN_DEFAULT_PASSWORD: password
-
-      # Disable user passwords. Only to be used in local single-user model.
       PGADMIN_CONFIG_SERVER_MODE: "False"
       PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
     ports:
       - "4321:80"
     depends_on:
       - postgres
+
+  # --- NOVO SERVIÇO ---
+  laravel:
+    build: .
+    container_name: lbaw_app
+    restart: always
+    ports:
+      - "8000:80"
+    env_file:
+      - .env 
+    environment:
+      DB_HOST: postgres
+    depends_on:
+      - postgres
+    volumes:
+      - ./:/var/www
+      - /var/www/vendor
+
+volumes:
+  pgdata:

@@ -10,12 +10,23 @@ class EventPolicy
 {
     public function viewAny(User $user): bool { return false; }
 
-    public function view(User $user, Event $event): bool
+    public function view(?User $user, Event $event): bool
     {
-        return $event->visibility === 'public' ||
-            $user->id === $event->creator_id ||
-            $user->isAdmin() ||
-            $event->attendees->contains($user->id);
+        // 1. Se for público, qualquer pessoa vê.
+        if ($event->visibility === 'public') {
+            return true;
+        }
+
+        // 2. Se for privado, obrigatoriamente tem de estar logado.
+        if (!$user) {
+            return false;
+        }
+
+        // 3. Regras para eventos privados:
+        return $user->isAdmin() ||                           // Admin vê tudo
+               $user->id === $event->creator_id ||           // Dono vê
+               $event->attendees->contains($user->id) ||     // Participante vê
+               $event->invitations()->where('receiver_id', $user->id)->exists();
     }
 
     public function create(User $user): bool { 

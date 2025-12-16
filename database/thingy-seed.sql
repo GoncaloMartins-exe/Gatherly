@@ -849,6 +849,18 @@ INSERT INTO File (name, path, event_id, user_id, mime_type) VALUES
 -- ================================================================================================
 INSERT INTO Comment (content, user_id, event_id, created_at) VALUES
 ('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+('Ansioso pelo workshop de Laravel! Alguém sabe se precisamos de levar portátil?', 5, 1, NOW() - INTERVAL '2 days'),
+
 ('Sim, o Bob disse que era "hands-on", por isso leva.', 6, 1, NOW() - INTERVAL '1 day'),
 ('Exato! Tragam portáteis carregados. Vai haver tomadas mas nunca se sabe.', 2, 1, NOW() - INTERVAL '20 hours'),
 ('Alguém vai de comboio desde Lisboa? Podíamos combinar.', 9, 1, NOW() - INTERVAL '5 hours'),

@@ -13,6 +13,8 @@ cd /var/www
 mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
 
+php artisan storage:link || true
+
 # Clear and cache Laravel configuration for faster boot
 php artisan config:clear
 php artisan route:clear
@@ -23,6 +25,20 @@ php artisan cache:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+
+# -------------------------------------------------------------------
+# Configuração do CRON 
+# -------------------------------------------------------------------
+
+# 1. TRUQUE IMPORTANTE: Copiar as variáveis de ambiente do Docker para onde o Cron as consiga ler.
+printenv >> /etc/environment
+
+# 2. Configurar o Cron Job
+echo "* * * * * cd /var/www && /usr/local/bin/php artisan schedule:run >> /var/www/storage/logs/cron.log 2>&1" > cronfile
+
+crontab cronfile
+rm cronfile
+cron
 
 # Start PHP-FPM in background
 php-fpm -D
