@@ -7,7 +7,7 @@
     <div class="col-md-6 col-lg-4">
         
         <div class="text-center mb-4">
-            <img src="{{ asset('images/Logotipo Gatherly1.png') }}" alt="Logo" width="60" class="mb-3">
+            <img src="{{ asset('images/Logotipo_Gatherly1.png') }}" alt="Logo" width="60" class="mb-3">
             <h3 class="fw-bold">Bem-vindo de volta!</h3>
             <p class="text-muted">Inicia sessão para continuar.</p>
         </div>

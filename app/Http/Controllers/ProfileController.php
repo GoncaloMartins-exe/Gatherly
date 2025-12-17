@@ -17,27 +17,15 @@ class ProfileController extends Controller
      */
     public function show(Request $request): View
     {
-        $user = $request->user();
-        // $user = Auth::user();
-
-        // Devolver a View
-        return view('pages.profile', [
-            'user' => $user
-        ]);
+        return view('pages.profile', ['user' => $request->user()]);
     }
 
     public function edit(Request $request): View
     {
-        // 1. Buscar o utilizador autenticado
         $user = $request->user();
-
-        // 2. Verificar se o utilizador PODE editar este perfil
         Gate::authorize('update', $user);
 
-        // 3. Devolver a View de edição
-        return view('pages.profile_edit', [
-            'user' => $user
-        ]);
+        return view('pages.profile_edit', ['user' => $user]);
     }
 
     public function update(Request $request): RedirectResponse
@@ -45,28 +33,18 @@ class ProfileController extends Controller
         $user = $request->user();
         Gate::authorize('update', $user);
 
-        // 1. Validar
+        // 1. Validar Inputs
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'bio' => 'nullable|string|max:255',
             'profile_picture' => 'nullable|image|max:2048',
         ]);
 
-        // 2. Dados base
-        $dataToUpdate = [
-            'name' => $validated['name'],
-            'bio' => $validated['bio'],
-        ];
-
-        // 3. UPLOAD
-        if ($request->hasFile('profile_picture')) {
-            $path = $request->file('profile_picture')->store('profile_pictures', 'public');
-
-            $dataToUpdate['profile_picture'] = $path;
-        }
-
-        // 4. Atualizar na BD
-        $user->update($dataToUpdate);
+        // 2. Chamar lógica do Model
+        $user->updateProfile(
+            ['name' => $validated['name'], 'bio' => $validated['bio']], 
+            $request->file('profile_picture')
+        );
 
         return redirect()->route('profile.show')
             ->with('success', 'Perfil atualizado com sucesso!');
@@ -81,24 +59,24 @@ class ProfileController extends Controller
     {
         $user = $request->user();
 
+        // Validação de Segurança
         $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
 
-        $email = trim($request->email);
-        $password = trim($request->password);
-
-        if ($email !== $user->email) {
+        if (trim($request->email) !== $user->email) {
             return back()->withErrors(['email' => 'O email introduzido não corresponde ao da conta.']);
         }
 
-        if (!Hash::check($password, $user->password)) {
+        if (!Hash::check(trim($request->password), $user->password)) {
             return back()->withErrors(['password' => 'Password incorreta.']);
         }
 
+        // Logout e Limpeza de Sessão
         Auth::logout();
-
+        
+        // Apagar Utilizador
         $user->delete();
 
         $request->session()->invalidate();
@@ -112,17 +90,12 @@ class ProfileController extends Controller
      */
     public function showPublic($id): View|RedirectResponse 
     {
-        // 1. Tenta encontrar o utilizador pelo ID
         $user = User::findOrFail($id);
 
-        // 2. Verifica se o utilizador autenticado é o dono do perfil
         if (Auth::check() && Auth::id() == $user->id) {
             return redirect()->route('profile.show');
         }
 
-        // 3. Retorna a View pública
-        return view('pages.profile', [
-            'user' => $user
-        ]);
+        return view('pages.profile', ['user' => $user]);
     }
 }

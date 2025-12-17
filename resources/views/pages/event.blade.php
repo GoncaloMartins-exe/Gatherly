@@ -19,15 +19,22 @@
                 <div>{{ session('error') }}</div>
             </div>
         @endif
+
+        @if (session('info'))
+            <div class="alert alert-info border-0 shadow-sm rounded-3 d-flex align-items-center" role="alert">
+                <i class="bi bi-info-circle-fill me-2 fs-5"></i>
+                <div>{{ session('info') }}</div>
+            </div>
+        @endif
     </div>
 
     {{-- 1. HERO SECTION --}}
     <div class="container mb-5">
 
-        {{-- Imagem--}}
+        {{-- Imagem --}}
         <div class="event-cover rounded-4 shadow-sm position-relative mb-4">
-            <img src="{{ $event->image_path ? asset('storage/' . $event->image_path) : 'https://placehold.co/1200x500/e9ecef/495057?text=Imagem+do+Evento' }}"
-                alt="{{ $event->title }}" class="w-100 h-100 object-fit-cover">
+            <img src="{{ $event->getEventImage() }}"
+                alt="{{ $event->title }}" class="w-100 h-100 object-fit-cover rounded-4">
 
             {{-- Categoria --}}
             @if($event->categories->isNotEmpty())
@@ -92,14 +99,9 @@
                     </div>
                 </div>
 
-                @php
-                    $user = Auth::user();
-                    $canDeletePoll = $user && ($user->id === $event->creator_id || $user->roles->contains('name', 'admin'));
-                @endphp
-
                 {{-- MENSAGENS DO ORGANIZADOR --}}
                 @php
-                    $isOwner = Auth::check() && $event->creator_id === Auth::id();
+                    $isOwner = Auth::check() && $event->isOwner(Auth::user());
                     $hasMessages = $event->messages && $event->messages->isNotEmpty();
                 @endphp
 
@@ -118,7 +120,6 @@
                             @endif
                         </div>
 
-                        {{-- Lista de Mensagens --}}
                         @if($hasMessages)
                             <div class="d-flex flex-column gap-3">
                                 @foreach($event->messages as $message)
@@ -134,7 +135,6 @@
                                             </div>
                                             <p class="mb-0 text-secondary" style="white-space: pre-wrap;">{{ $message->content }}</p>
 
-                                            {{-- Opção de Apagar (Só Owner) --}}
                                             @if($isOwner)
                                                 <div class="mt-2 text-end">
                                                     <form action="{{ route('events.message.destroy', $message->id) }}" method="POST"
@@ -188,11 +188,11 @@
                                                 <small class="text-muted ms-2">{{ $totalVotes }} votos</small>
                                             </div>
 
-                                            {{-- Dropdown de Ações --}}
-                                            @if(Auth::user()->can('view', $poll) || Auth::user()->can('update', $poll) || Auth::user()->can('delete', $poll)))
+                                            {{-- Dropdown de Ações--}}
+                                            @if(Auth::check() && (Auth::user()->can('view', $poll) || Auth::user()->can('update', $poll) || Auth::user()->can('delete', $poll)))
                                                 <div class="dropdown">
                                                     <button class="btn btn-sm btn-light rounded-circle" type="button"
-                                                        data-bs-toggle="dropdown">
+                                                        data-bs-toggle="dropdown" aria-label="Opções da sondagem">
                                                         <i class="bi bi-three-dots-vertical"></i>
                                                     </button>
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
@@ -239,8 +239,7 @@
                                         {{-- Poll --}}
                                         <div>
                                             @if($event->status === 'cancelled')
-                                                <div
-                                                    class="alert alert-secondary py-2 small d-flex align-items-center mb-3 bg-light border-0 text-muted">
+                                                <div class="alert alert-secondary py-2 small d-flex align-items-center mb-3 bg-light border-0 text-muted">
                                                     <i class="bi bi-lock-fill me-2"></i> Votação indisponível (Evento Cancelado)
                                                 </div>
 
@@ -283,7 +282,7 @@
                                                     <button type="submit" class="btn btn-dark btn-sm px-4 rounded-pill">Votar</button>
                                                 </form>
 
-                                                {{-- Ver Resultados --}}
+                                            {{-- Ver Resultados --}}
                                             @elseif($userVoted || !$poll->is_open || (Auth::check() && Auth::user()->can('view', $poll)))
                                                 <div class="d-flex flex-column gap-3">
                                                     @foreach($poll->options as $option)
@@ -314,7 +313,8 @@
                                                         votaste nesta sondagem.</div>
                                                 @endif
                                             @else
-                                                <div class="alert alert-light border mb-0 text-center small">Faz login para participar.
+                                                <div class="alert alert-light border mb-0 text-center small">
+                                                    <a href="{{ route('login') }}" class="fw-bold">Faz login</a> para participar.
                                                 </div>
                                             @endif
                                         </div>
@@ -366,8 +366,10 @@
                                         class="mb-4">
                                         @csrf
                                         <div class="d-flex align-items-start">
-                                            <img src="{{ Auth::user()->getProfileImage() }}" alt="Foto" width="40" height="40"
-                                                class="rounded-circle me-3 shadow-sm object-fit-cover">
+                                            <img src="{{ Auth::user()->getProfileImage() }}" 
+                                                 alt="Foto de {{ Auth::user()->name }}" 
+                                                 width="40" height="40"
+                                                 class="rounded-circle me-3 shadow-sm object-fit-cover">
                                             <div class="flex-grow-1">
                                                 <textarea id="commentBox" name="content"
                                                     class="form-control bg-light border-0 rounded-3 p-3"
@@ -399,9 +401,8 @@
                             {{-- Lista --}}
                             <div id="commentsList" class="overflow-auto pe-2" style="max-height: 500px;">
                                 @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
-                                    <div class="d-flex mb-4">
                                         <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=?' }}"
-                                            alt="Foto" width="40" height="40"
+                                            alt="Foto de {{ $comment->user->name ?? 'Utilizador' }}" width="40" height="40"
                                             class="rounded-circle me-3 shadow-sm object-fit-cover">
 
                                         <div class="flex-grow-1 d-flex align-items-start group-hover-actions"
@@ -466,7 +467,7 @@
 
                                                     <div class="dropdown mt-2">
                                                         <button class="btn btn-sm btn-link text-muted p-0" type="button"
-                                                            data-bs-toggle="dropdown">
+                                                            data-bs-toggle="dropdown" aria-label="Opções do comentário">
                                                             <i class="bi bi-three-dots-vertical"></i>
                                                         </button>
 
@@ -644,10 +645,10 @@
                                             @endcan
                                         @endif
 
-                                        {{-- CENÁRIO B: UTILIZADOR NÃO INSCRITO (Novo) --}}
+                                        {{-- CENÁRIO B: UTILIZADOR NÃO INSCRITO --}}
                                     @else
 
-                                        {{-- B1. Evento Terminado (Bloqueia novos inscritos) --}}
+                                        {{-- B1. Evento Terminado --}}
                                         @if($event->status === 'finished')
                                             <div class="text-center py-3">
                                                 <button class="btn btn-secondary w-100 disabled" disabled>
@@ -656,7 +657,7 @@
                                                 <small class="text-muted mt-2 d-block">O evento já ocorreu.</small>
                                             </div>
 
-                                            {{-- B2. Evento Ativo (Mostra botões de Join) --}}
+                                            {{-- B2. Evento Ativo --}}
                                         @else
                                             @if($event->requires_approval)
                                                 <form action="{{ route('events.join', $event->id) }}" method="POST">
@@ -876,7 +877,7 @@
                                     @foreach($confirmedAttendees->take(10) as $attendee)
                                         <a href="{{ route('users.show', $attendee->id) }}" data-bs-toggle="tooltip"
                                             title="{{ $attendee->name }}">
-                                            <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
+                                            <img src="{{ $attendee->getProfileImage() }}" alt="Foto de {{ $attendee->name }}"
                                                 class="rounded-circle border border-2 border-white shadow-sm attendee-avatar object-fit-cover"
                                                 width="40" height="40">
                                         </a>
@@ -1007,7 +1008,8 @@
                         @forelse($event->attendees->where('pivot.status', 'confirmed') as $attendee)
                             <div id="attendee-row-{{ $attendee->id }}"
                                 class="d-flex align-items-center p-2 rounded-3 hover-bg-light">
-                                <img src="{{ $attendee->getProfileImage() }}" class="rounded-circle me-3 object-fit-cover"
+                                {{-- Refatoração Imagem --}}
+                                <img src="{{ $attendee->getProfileImage() }}" alt="Foto de {{ $attendee->name }}" class="rounded-circle me-3 object-fit-cover"
                                     width="45" height="45">
                                 <div class="flex-grow-1">
                                     <a href="{{ route('users.show', $attendee->id) }}"
@@ -1040,7 +1042,7 @@
         </div>
     </div>
 
-    {{-- 3. REPORT POP UP --}}
+    {{-- 3. REPORT EVENT POP UP --}}
     @auth
         <div class="modal fade" id="reportEventModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
@@ -1072,6 +1074,7 @@
             </div>
         </div>
 
+        {{-- 4. REPORT COMMENT POP UP --}}
         <div class="modal fade" id="reportCommentModal" tabindex="-1" aria-hidden="true">
             <div class="modal-dialog">
                 <div class="modal-content shadow">
@@ -1079,13 +1082,12 @@
                         <h5 class="modal-title">Reportar Comentário</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
-
-                    <form id="reportCommentForm" method="POST" action="">
+                    <form id="reportCommentForm" method="POST" action="#">
                         @csrf
                         <div class="modal-body">
                             <div class="alert alert-light border mb-3">
                                 <small class="text-muted"><i class="bi bi-info-circle"></i> Estás a reportar um comentário
-                                    específico deste evento.</small>
+                                    específico.</small>
                             </div>
 
                             <label class="form-label fw-bold">Qual é o problema?</label>
@@ -1113,7 +1115,7 @@
         </div>
     @endauth
 
-    {{-- 4. INVITE POP UP --}}
+    {{-- 5. INVITE POP UP --}}
     <div class="modal fade" id="inviteParticipantModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow rounded-4">
@@ -1136,7 +1138,7 @@
         </div>
     </div>
 
-    {{-- 5. ADDUSER POP UP --}}
+    {{-- 6. ADDUSER POP UP --}}
     <div class="modal fade" id="addParticipantModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow rounded-4">
@@ -1160,7 +1162,7 @@
         </div>
     </div>
 
-    {{-- 6. POP-UP PARA CRIAR MENSAGEM --}}
+    {{-- 7. MESSAGE POP UP --}}
     @if(Auth::check() && $event->creator_id === Auth::id())
         <div class="modal fade" id="createMessageModal" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">

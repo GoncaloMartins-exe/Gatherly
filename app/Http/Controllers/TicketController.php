@@ -57,6 +57,15 @@ class TicketController extends Controller
         $event = Event::findOrFail($id);
         $user = Auth::user();
 
+        // 1. Verificação de Capacidade
+        $confirmedCount = $event->attendees()->wherePivot('status', 'confirmed')->count();
+        
+        if ($confirmedCount >= $event->capacity) {
+            return redirect()->route('events.show', $id)
+                ->with('error', 'Lamentamos, mas o evento esgotou enquanto tentavas aceder.');
+        }
+
+        // 2. Verificação de Policy
         if ($user->cannot('purchaseTicket', $event)) {
             return redirect()->route('events.show', $id)
                 ->with('error', 'Não tens permissão para aceder ao pagamento deste evento neste momento.');

@@ -25,21 +25,14 @@ class EventController extends Controller
     public function show($id): View
     {
         $event = Event::with(['attendees', 'categories', 'creator', 'invitations'])->findOrFail($id);
-
         Gate::authorize('view', $event);
 
         $user = auth()->user();
-
-        $isOwner = $user && $event->creator_id === $user->id;
-
-        $isParticipant = $user
-            ? $event->attendees->contains($user->id)
-            : false;
+        $isOwner = $event->isOwner($user); 
+        $isParticipant = $user ? $event->attendees->contains($user->id) : false;
 
         $openPolls = $event->polls()->where('is_open', true)->with('options')->get();
-
         $closedPolls = $event->polls()->where('is_open', false)->with('options.votes')->get();
-
 
         return view('pages.event', compact('event', 'isOwner', 'isParticipant', 'openPolls', 'closedPolls'));
     }
@@ -50,11 +43,7 @@ class EventController extends Controller
     public function create(): View
     {
         Gate::authorize('create', Event::class);
-
-        // Categorias
         $categories = Category::orderBy('name')->get();
-
-        // Enviar para a View 
         return view('pages.event_create', compact('categories'));
     }
 
@@ -65,6 +54,7 @@ class EventController extends Controller
     {
         Gate::authorize('create', Event::class);
 
+        // validação
         $validated = $request->validate([
             'title' => 'required|string|max:100',
             'description' => 'required|string|max:255',
@@ -82,110 +72,39 @@ class EventController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
         ]);
 
-        $imagePath = null;
-        if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('events', 'public');
-        }
-
-        // 1. Criar o Evento
-        $event = Event::create([
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'start_date' => $validated['start_date'],
-            'end_date' => $validated['end_date'],
-            'location' => $validated['location'],
-            'visibility' => $validated['visibility'],
-            'capacity' => $validated['capacity'],
-            'price' => $validated['price'],
-            'creator_id' => Auth::id(),
-            'status' => 'scheduled',
-            'latitude' => $validated['latitude'],
-            'longitude' => $validated['longitude'],
-            'requires_approval' => $request->boolean('requires_approval'),
-            'image_path' => $imagePath,
-        ]);
-
-        // 2. Associar Categorias
-        $event->categories()->attach($validated['categories']);
-
-        // 3. Adicionar o owner como participante automaticamente
-        $event->attendees()->attach(Auth::id(), [
-            'status' => 'confirmed',
-            'joined_at' => now(),
-        ]);
+        $event = Event::createEvent(
+            collect($validated)->except(['image', 'categories'])->toArray(),
+            Auth::id(),
+            $validated['categories'],
+            $request->file('image')
+        );
 
         return redirect()->route('events.show', ['id' => $event->id])
             ->with('success', 'Evento criado com sucesso!');
     }
 
-
-
     //Cancela um evento 
     public function cancel($id): RedirectResponse
     {
         $event = Event::findOrFail($id);
-
         Gate::authorize('cancel', $event);
 
-        // 1. Notificar Participantes Confirmados ANTES de cancelar
-        $confirmedAttendees = $event->attendees()
-            ->wherePivot('status', 'confirmed')
-            ->get();
-
-        foreach ($confirmedAttendees as $attendee) {
-            // Não notificar o próprio dono 
-            if ($attendee->id !== Auth::id()) {
-                NotificationService::send(
-                    userId: $attendee->id,
-                    type: 'event_cancelled',
-                    message: "URGENTE: O evento '{$event->title}' foi cancelado pelo organizador.",
-                    relatedEntityId: $event->id,
-                    priority: 'high'
-                );
-            }
-        }
-
-        // 2. Atualizar Estado
-        $event->update(['status' => 'cancelled']);
-
-        $event->attendees()->wherePivot('status', 'pending')->detach();
-        $event->invitations()->delete();
+        $event->cancelEvent();
 
         return back()->with('success', 'Evento cancelado e participantes notificados.');
     }
 
+    //Eventos para a página meus eventos
     public function myEvents(): View
     {
         $user = Auth::user();
-        $userId = $user->id;
+        
+        $createdEvents = $user->createdEvents()->orderBy('start_date', 'asc')->get();
+        $attendedEvents = $user->attendedEvents()->orderBy('start_date', 'asc')->get();
+        $invitedEvents = Invitation::where('receiver_id', Auth::id())->where('status', 'pending')->with('event')->get();
+        $tickets = Ticket::with(['event', 'transaction'])->where('user_id', $user->id)->orderBy('purchase_date', 'desc')->get();
 
-        // 1. Eventos criados
-        $createdEvents = $user->createdEvents()
-            ->orderBy('start_date', 'asc')
-            ->get();
-
-        // 2. Eventos participados
-        $attendedEvents = $user->attendedEvents()
-            ->orderBy('start_date', 'asc')
-            ->get();
-
-        // 3. Convites pendentes
-        $invitedEvents = Invitation::where('receiver_id', Auth::id())->where('status', 'pending')
-            ->with('event')
-            ->get();
-
-        // 4. Tickets
-        $tickets = Ticket::with(['event', 'transaction'])
-            ->where('user_id', $userId)
-            ->orderBy('purchase_date', 'desc')
-            ->get();
-
-        return view('pages.my_events', [
-            'createdEvents' => $createdEvents,
-            'attendedEvents' => $attendedEvents,
-            'invitedEvents' => $invitedEvents,
-            'tickets' => $tickets
-        ]);
+        return view('pages.my_events', compact('createdEvents', 'attendedEvents', 'invitedEvents', 'tickets'));
     }
 
     /**
@@ -193,7 +112,7 @@ class EventController extends Controller
      */
     public function index(Request $request): View
     {
-        // 1. Inputs
+        // 1. Capturar Inputs
         $searchQuery = $request->input('query');
         $categoryFilter = $request->input('category');
         $locationQuery = $request->input('location');
@@ -202,62 +121,40 @@ class EventController extends Controller
         $maxPrice = $request->input('max_price');
         $dateFilter = $request->input('date');
         $sortOption = $request->input('sort', 'date_asc');
-
-        // Input de Estado
         $statusFilter = $request->input('status', 'all');
 
         // 2. Query Base
         $query = Event::where('visibility', 'public');
 
-        // Lógica do Filtro de Estado
         if ($statusFilter === 'cancelled') {
-            // Apenas cancelados
             $query->where('status', 'cancelled');
         } elseif ($statusFilter === 'active') {
-            // Apenas ativos
             $query->whereIn('status', ['scheduled', 'ongoing']);
         } else {
             $query->whereIn('status', ['scheduled', 'ongoing', 'cancelled']);
         }
 
-        // 3. Aplicar Restantes Filtros
-
-        // Pesquisa Full-Text
-        if ($searchQuery) {
-            $query->search($searchQuery);
-        }
-
-        // Filtro de Localização
+        // 3. Aplicar Scopes
+        if ($searchQuery) $query->search($searchQuery);
         $query->filterByLocation($locationQuery);
-
-        // Filtro de Preço
         $query->filterByPrice($priceFilter, $minPrice, $maxPrice);
 
-        // Filtro de Categoria
         if ($categoryFilter) {
-            $query->whereHas('categories', function ($q) use ($categoryFilter) {
-                $q->where('id', $categoryFilter);
-            });
+            $query->whereHas('categories', fn($q) => $q->where('id', $categoryFilter));
         }
 
-        // Filtro de Data Específica
         if ($dateFilter) {
-            try {
-                $query->whereDate('start_date', $dateFilter);
-            } catch (\Exception $e) {
-            }
+            try { $query->whereDate('start_date', $dateFilter); } catch (\Exception $e) {}
         }
 
-        // 4. Aplicar Ordenação
         if (!$searchQuery || $request->has('sort')) {
             $query->sortBy($sortOption);
         }
 
-        // 5. Paginação e Append dos Filtros
         $events = $query->paginate(9)->withQueryString();
-
         $categories = Category::orderBy('name')->get();
 
+        // 4. Retornar View 
         return view('pages.events_list', compact(
             'events',
             'categories',
@@ -265,9 +162,9 @@ class EventController extends Controller
             'locationQuery',
             'categoryFilter',
             'priceFilter',
-            'dateFilter',
             'minPrice',
             'maxPrice',
+            'dateFilter',
             'sortOption',
             'statusFilter'
         ));
@@ -278,22 +175,17 @@ class EventController extends Controller
     public function destroy($id): RedirectResponse
     {
         $event = Event::findOrFail($id);
-
         Gate::authorize('delete', $event);
 
-        // Se há bilhetes vendidos, PROIBIDO APAGAR.
         if ($event->tickets()->exists()) {
             return back()->with('error', 'Não é possível eliminar um evento que já tem bilhetes vendidos. Por favor, cancela o evento.');
         }
 
-        // Se estiver limpo pode apagar.
-        // O CASCADE da base de dados para limpar convites, ficheiros e comentários.
         if ($event->image_path && Storage::disk('public')->exists($event->image_path)) {
             Storage::disk('public')->delete($event->image_path);
         }
 
         $event->delete();
-
         return redirect()->route('home')->with('success', 'Evento eliminado permanentemente.');
     }
 
@@ -303,70 +195,15 @@ class EventController extends Controller
     public function join($id): RedirectResponse
     {
         $event = Event::findOrFail($id);
-        $user = Auth::user();
+        
+        $result = $event->attemptJoin(Auth::user());
 
-        // 1. Verificar se já existe relação
-        if ($event->attendees()->where('user_id', $user->id)->exists()) {
-            return back()->with('info', 'Já tens uma candidatura ou inscrição neste evento.');
-        }
-
-        if ($event->status === 'finished' || $event->status === 'cancelled') {
-            return back()->with('error', 'Este evento já terminou ou foi cancelado. Não são permitidas novas inscrições.');
-        }
-
-        if ($user->isAdmin()) {
-            return back()->with('error', 'Administradores não podem inscrever-se em eventos.');
-        }
-
-        // 2. Verificar Capacidade
-        $confirmedCount = $event->attendees()->wherePivot('status', 'confirmed')->count();
-        if (!$event->requires_approval && $confirmedCount >= $event->capacity) {
-            return back()->with('error', 'O evento está esgotado.');
-        }
-
-        $hasValidTicket = $event->hasValidTicket($user->id);
-
-        // CASO 1: REQUER APROVAÇÃO
-        if ($event->requires_approval) {
-            $event->attendees()->attach($user->id, [
-                'status' => 'pending',
-                'joined_at' => now()
-            ]);
-
-            NotificationService::send(
-                userId: $event->creator_id,
-                type: 'event_update_request',
-                message: $user->name . " candidatou-se ao evento '{$event->title}'" . ($hasValidTicket ? " (Já possui bilhete)" : ""),
-                relatedEntityId: $event->id,
-                priority: 'medium'
-            );
-
-            return back()->with('success', 'Candidatura enviada! Aguarda aprovação do organizador.');
-        }
-
-        // CASO 2: PAGO E SEM BILHETE 
-        if ($event->price > 0 && !$hasValidTicket) {
+        if ($result['status'] === 'redirect_checkout') {
             return redirect()->route('events.checkout', $id);
         }
 
-        // CASO 3: ENTRADA DIRETA
-        $event->attendees()->attach($user->id, [
-            'status' => 'confirmed',
-            'joined_at' => now()
-        ]);
-
-        // Notificar Owner
-        if ($event->creator_id !== $user->id) {
-            NotificationService::send(
-                userId: $event->creator_id,
-                type: 'participant_added',
-                message: "O utilizador {$user->name} inscreveu-se no teu evento '{$event->title}'" . ($hasValidTicket ? " (Reentrada com bilhete)" : ""),
-                relatedEntityId: $event->id,
-                priority: 'medium'
-            );
-        }
-
-        return back()->with('success', 'Inscrição confirmada! Bem-vindo ao evento.');
+        $type = ($result['status'] === 'success') ? 'success' : (($result['status'] === 'info') ? 'info' : 'error');
+        return back()->with($type, $result['msg']);
     }
     /**
      * Permite a um utilizador sair de um evento.
@@ -376,12 +213,10 @@ class EventController extends Controller
         $event = Event::findOrFail($id);
         $user = Auth::user();
 
-        if ($event->creator_id === $user->id) {
+        if ($event->isOwner($user)) {
             return back()->with('error', 'Como organizador, não podes sair do evento.');
         }
-        // Remove o utilizador da tabela 'userevent'
         $event->attendees()->detach($user->id);
-
         return back()->with('success', 'Saíste do evento.');
     }
 
@@ -390,9 +225,7 @@ class EventController extends Controller
      */
     public function storeComment(Request $request, $id): RedirectResponse
     {
-        if (!Auth::check()) {
-            return redirect()->route('login')->with('error', 'Precisa estar autenticado.');
-        }
+        if (!Auth::check()) return redirect()->route('login')->with('error', 'Precisa estar autenticado.');
 
         $event = Event::findOrFail($id);
 
@@ -400,16 +233,9 @@ class EventController extends Controller
             return back()->with('error', 'Não é possível comentar num evento cancelado.');
         }
 
-        $isConfirmedAttendee = $event->attendees()
-            ->where('user_id', Auth::id())
-            ->wherePivot('status', 'confirmed')
-            ->exists();
-
-        $canComment = $isConfirmedAttendee || $event->isOwner(Auth::user()) || Auth::user()->isAdmin();
-
-        if (!$canComment) {
-            return redirect()->route('events.show', ['id' => $event->id])
-                ->with('error', 'Apenas participantes confirmados podem comentar.');
+        $isConfirmed = $event->attendees()->where('user_id', Auth::id())->wherePivot('status', 'confirmed')->exists();
+        if (!$isConfirmed && !$event->isOwner(Auth::user()) && !Auth::user()->isAdmin()) {
+            return redirect()->route('events.show', ['id' => $event->id])->with('error', 'Apenas participantes confirmados podem comentar.');
         }
 
         $validated = $request->validate(['content' => 'required|string|max:1000']);
@@ -426,23 +252,16 @@ class EventController extends Controller
     public function edit($id): View
     {
         $event = Event::findOrFail($id);
-
         Gate::authorize('update', $event);
-
         $categories = Category::orderBy('name')->get();
-
         return view('pages.edit_event', compact('event', 'categories'));
-
     }
 
     public function update(Request $request, $id): RedirectResponse
     {
         $event = Event::findOrFail($id);
-
-        // Autorização
         Gate::authorize('update', $event);
 
-        // Validação 
         $validated = $request->validate([
             'title' => 'required|string|max:100',
             'description' => 'required|string|max:255',
@@ -460,154 +279,60 @@ class EventController extends Controller
             'image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:5120',
         ]);
 
-        // Verificação de Capacidade vs Inscritos Atuais
-        $currentConfirmed = $event->attendees()
-            ->wherePivot('status', 'confirmed')
-            ->count();
-
+        // Validação de Capacidade
+        $currentConfirmed = $event->attendees()->wherePivot('status', 'confirmed')->count();
         if ($validated['capacity'] < $currentConfirmed) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'capacity' => "A capacidade não pode ser inferior ao número atual de participantes confirmados ($currentConfirmed)."
-                ]);
+            return back()->withInput()->withErrors([
+                'capacity' => "A capacidade não pode ser inferior ao número atual de participantes confirmados ($currentConfirmed)."
+            ]);
         }
 
-        // --- TRATAMENTO DA IMAGEM ---
-        $dataToUpdate = collect($validated)->except(['image', 'categories'])->toArray();
+        $event->updateEvent(
+            collect($validated)->except(['image', 'categories'])->toArray(),
+            $validated['categories'],
+            $request->file('image')
+        );
 
-        if ($request->hasFile('image')) {
-            // 1. Apagar imagem antiga se existir
-            if ($event->image_path && Storage::disk('public')->exists($event->image_path)) {
-                Storage::disk('public')->delete($event->image_path);
-            }
-            $dataToUpdate['image_path'] = $request->file('image')->store('events', 'public');
-        }
-
-        // Atualizar campos do evento
-        $event->update($dataToUpdate);
-
-        // Atualizar Categorias
-        $event->categories()->sync($validated['categories']);
-
-        // --- NOTIFICAÇÃO ---
-        $attendees = $event->attendees()
-            ->wherePivot('status', 'confirmed')
-            ->get();
-
-        foreach ($attendees as $attendee) {
-            if ($attendee->id !== Auth::id()) {
-                NotificationService::send(
-                    userId: $attendee->id,
-                    type: 'event_edited',
-                    message: "O evento '{$event->title}' sofreu alterações.",
-                    relatedEntityId: $event->id,
-                    priority: 'medium'
-                );
-            }
-        }
-
-        return redirect()->route('events.show', $event->id)
-            ->with('success', 'Evento atualizado com sucesso!');
+        return redirect()->route('events.show', $event->id)->with('success', 'Evento atualizado com sucesso!');
     }
 
     public function addUser(Request $request, $eventId)
     {
         $event = Event::findOrFail($eventId);
 
-        if ($event->status === 'finished' || $event->status === 'cancelled') {
+        if (in_array($event->status, ['finished', 'cancelled'])) {
             return back()->with('error', 'Não é possível adicionar participantes a um evento terminado ou cancelado.');
         }
 
         Gate::authorize('update', $event);
+        $request->validate(['email' => 'required|email']);
 
-        $request->validate([
-            'email' => 'required|email'
-        ]);
+        $user = User::where('email', $request->input('email'))->first();
+        if (!$user) return back()->with('error', 'O utilizador com este email não existe.');
 
-        // 1. Verificações de Capacidade e Existência
-        $currentConfirmed = $event->attendees()
-            ->wherePivot('status', 'confirmed')
-            ->count();
+        $result = $event->manualAddUser($user);
 
-        if ($currentConfirmed >= $event->capacity) {
-            return back()->with('error', 'Não é possível adicionar: O evento já atingiu a capacidade máxima!');
-        }
-
-        $email = $request->input('email');
-        $user = User::where('email', $email)->first();
-
-        if (!$user) {
-            return back()->with('error', 'O utilizador com este email não existe.');
-        }
-
-        if ($event->attendees()->where('user_id', $user->id)->exists()) {
-            return back()->with('error', 'O utilizador já pertence a este evento.');
-        }
-
-        // 2. Adicionar à lista de Participantes
-        $event->attendees()->attach($user->id, [
-            'status' => 'confirmed',
-            'joined_at' => now(),
-        ]);
-
-        // 3. Gerar Bilhete 
-        $messageSuffix = "";
-
-        if ($event->price > 0) {
-            Ticket::create([
-                'user_id' => $user->id,
-                'event_id' => $event->id,
-                'status' => 'valid',
-                'purchase_date' => now(),
-            ]);
-
-            $messageSuffix = " Foi-te oferecido um bilhete para o evento.";
-        }
-
-        // 4. Notificação
-        $notifType = ($event->price > 0) ? 'ticket_gift' : 'participant_added';
-
-        NotificationService::send(
-            userId: $user->id,
-            type: $notifType,
-            message: "Foste adicionado ao evento '{$event->title}' pelo organizador.{$messageSuffix}",
-            relatedEntityId: $event->id,
-            priority: 'medium'
-        );
-
-        return back()->with('success', 'Utilizador adicionado com sucesso!');
+        $type = ($result['status'] === 'success') ? 'success' : 'error';
+        return back()->with($type, $result['msg']);
     }
-
     /**
      * Remove um participante do evento
      */
     public function removeAttendee(Request $request, $eventId, $userId)
     {
         $event = Event::findOrFail($eventId);
-
-        // Autorização
         Gate::authorize('removeAttendee', $event);
 
         if ($userId == $event->creator_id) {
-            // Resposta JSON para erro
-            if ($request->wantsJson()) {
-                return response()->json(['message' => 'Não te podes remover a ti próprio.'], 422);
-            }
+            if ($request->wantsJson()) return response()->json(['message' => 'Não te podes remover a ti próprio.'], 422);
             return back()->with('error', 'Não te podes remover a ti próprio.');
         }
 
         $event->attendees()->detach($userId);
 
-        // Resposta JSON para sucesso (AJAX)
         if ($request->wantsJson()) {
-            return response()->json([
-                'success' => true,
-                'message' => 'Participante removido.',
-                'new_count' => $event->attendees()->count()
-            ]);
+            return response()->json(['success' => true, 'message' => 'Participante removido.', 'new_count' => $event->attendees()->count()]);
         }
-
         return back()->with('success', 'Participante removido com sucesso.');
     }
 
