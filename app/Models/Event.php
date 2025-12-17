@@ -258,6 +258,10 @@ class Event extends Model
      */
     public function manualAddUser(User $user)
     {
+        if ($user->isAdmin()) {
+            return ['status' => 'error', 'msg' => 'Não é possível adicionar administradores a eventos.'];
+        }
+        
         if ($this->attendees()->where('user_id', $user->id)->exists()) {
             return ['status' => 'error', 'msg' => 'O utilizador já pertence a este evento.'];
         }

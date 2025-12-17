@@ -54,6 +54,10 @@ class EventPolicy
      */
     public function purchaseTicket(User $user, Event $event)
     {
+        if ($user->isAdmin()) {
+            return false;
+        }
+        
         // 1. Procura o utilizador na lista de attendees deste evento.
         $attendance = $event->attendees()->find($user->id);
 

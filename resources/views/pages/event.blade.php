@@ -188,7 +188,7 @@
                                                 <small class="text-muted ms-2">{{ $totalVotes }} votos</small>
                                             </div>
 
-                                            {{-- Dropdown de Ações--}}
+                                            {{-- Dropdown de Ações (CORRIGIDO ERRO DE SINTAXE AQUI) --}}
                                             @if(Auth::check() && (Auth::user()->can('view', $poll) || Auth::user()->can('update', $poll) || Auth::user()->can('delete', $poll)))
                                                 <div class="dropdown">
                                                     <button class="btn btn-sm btn-light rounded-circle" type="button"
@@ -217,9 +217,7 @@
                                                                 </li>
                                                             @endcan
                                                         @endif
-                                                        <li>
-                                                            <hr class="dropdown-divider">
-                                                        </li>
+                                                        <li><hr class="dropdown-divider"></li>
                                                         @can('delete', $poll)
                                                             <li>
                                                                 <form action="{{ route('poll.destroy', $poll->id) }}" method="POST">
@@ -242,7 +240,7 @@
                                                 <div class="alert alert-secondary py-2 small d-flex align-items-center mb-3 bg-light border-0 text-muted">
                                                     <i class="bi bi-lock-fill me-2"></i> Votação indisponível (Evento Cancelado)
                                                 </div>
-
+                                                {{-- Resultados Desativados --}}
                                                 <div class="d-flex flex-column gap-3 opacity-50">
                                                     @foreach($poll->options as $option)
                                                         @php
@@ -255,8 +253,7 @@
                                                                 <span>{{ $percentage }}%</span>
                                                             </div>
                                                             <div class="progress" style="height: 8px;">
-                                                                <div class="progress-bar bg-secondary" role="progressbar"
-                                                                    style="width: {{ $percentage }}%;"></div>
+                                                                <div class="progress-bar bg-secondary" role="progressbar" style="width: {{ $percentage }}%;"></div>
                                                             </div>
                                                         </div>
                                                     @endforeach
@@ -270,8 +267,7 @@
                                                             <div class="position-relative">
                                                                 <input type="radio" class="poll-radio-input" name="option_id"
                                                                     id="opt-{{ $option->id }}" value="{{ $option->id }}" required>
-                                                                <label
-                                                                    class="poll-option-label w-100 p-3 rounded-3 d-flex align-items-center justify-content-between"
+                                                                <label class="poll-option-label w-100 p-3 rounded-3 d-flex align-items-center justify-content-between"
                                                                     for="opt-{{ $option->id }}">
                                                                     <span class="fw-medium">{{ $option->option_text }}</span>
                                                                     <i class="bi bi-check-circle-fill fs-5 poll-check-icon"></i>
@@ -282,8 +278,8 @@
                                                     <button type="submit" class="btn btn-dark btn-sm px-4 rounded-pill">Votar</button>
                                                 </form>
 
-                                            {{-- Ver Resultados --}}
                                             @elseif($userVoted || !$poll->is_open || (Auth::check() && Auth::user()->can('view', $poll)))
+                                                {{-- Ver Resultados --}}
                                                 <div class="d-flex flex-column gap-3">
                                                     @foreach($poll->options as $option)
                                                         @php
@@ -309,8 +305,7 @@
                                                     @endforeach
                                                 </div>
                                                 @if($userVoted)
-                                                    <div class="mt-3 text-muted small fst-italic"><i class="bi bi-info-circle"></i> Já
-                                                        votaste nesta sondagem.</div>
+                                                    <div class="mt-3 text-muted small fst-italic"><i class="bi bi-info-circle"></i> Já votaste nesta sondagem.</div>
                                                 @endif
                                             @else
                                                 <div class="alert alert-light border mb-0 text-center small">
@@ -333,12 +328,9 @@
                                                         <p class="text-muted small mb-3">"{{ $poll->content }}"</p>
                                                         <ul class="list-group list-group-flush">
                                                             @foreach($poll->options as $option)
-                                                                <li
-                                                                    class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                                                <li class="list-group-item d-flex justify-content-between align-items-center px-0">
                                                                     {{ $option->option_text }}
-                                                                    <span
-                                                                        class="badge bg-light text-dark rounded-pill border">{{ $option->votes->count() }}
-                                                                        votos</span>
+                                                                    <span class="badge bg-light text-dark rounded-pill border">{{ $option->votes->count() }} votos</span>
                                                                 </li>
                                                             @endforeach
                                                         </ul>
@@ -362,8 +354,7 @@
                             {{-- Form --}}
                             @auth
                                 @can('create', [App\Models\Comment::class, $event])
-                                    <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST"
-                                        class="mb-4">
+                                    <form id="commentForm" action="{{ route('events.comments.store', $event->id) }}" method="POST" class="mb-4">
                                         @csrf
                                         <div class="d-flex align-items-start">
                                             <img src="{{ Auth::user()->getProfileImage() }}" 
@@ -374,8 +365,7 @@
                                                 <textarea id="commentBox" name="content"
                                                     class="form-control bg-light border-0 rounded-3 p-3"
                                                     placeholder="Partilha a tua opinião..." rows="2" required></textarea>
-                                                <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2"
-                                                    style="display: none;">
+                                                <div id="commentButtons" class="mt-2 d-flex justify-content-end gap-2" style="display: none;">
                                                     <button type="button" id="cancelarBtn"
                                                         class="btn btn-sm btn-link text-decoration-none text-secondary">Cancelar</button>
                                                     <button type="submit" id="comentarBtn"
@@ -387,47 +377,39 @@
                                 @else
                                     <div class="alert alert-info py-2 small d-flex align-items-center rounded-3 mb-4">
                                         <i class="bi bi-info-circle-fill me-2 fs-5"></i>
-                                        <div>Apenas participantes confirmados podem comentar. <strong>Junta-te ao evento!</strong>
-                                        </div>
+                                        <div>Apenas participantes confirmados podem comentar. <strong>Junta-te ao evento!</strong></div>
                                     </div>
                                 @endcan
                             @else
                                 <div class="alert alert-light border text-center rounded-3 mb-4">
-                                    <a href="{{ route('login') }}" class="fw-bold text-primary text-decoration-none">Inicia
-                                        sessão</a> para participar na conversa.
+                                    <a href="{{ route('login') }}" class="fw-bold text-primary text-decoration-none">Inicia sessão</a> para participar na conversa.
                                 </div>
                             @endauth
 
-                            {{-- Lista --}}
+                            {{-- Lista de Comentários --}}
                             <div id="commentsList" class="overflow-auto pe-2" style="max-height: 500px;">
                                 @forelse($event->comments()->with('user')->orderBy('created_at', 'desc')->get() as $comment)
+                                    <div class="d-flex mb-4">
+                                        {{-- Imagem do Comentador (Protegido contra user apagado) --}}
                                         <img src="{{ $comment->user ? $comment->user->getProfileImage() : 'https://placehold.co/40x40?text=?' }}"
-                                            alt="Foto de {{ $comment->user->name ?? 'Utilizador' }}" width="40" height="40"
+                                            alt="Foto de {{ $comment->user?->name ?? 'Utilizador' }}" width="40" height="40"
                                             class="rounded-circle me-3 shadow-sm object-fit-cover">
 
-                                        <div class="flex-grow-1 d-flex align-items-start group-hover-actions"
-                                            id="comment-{{ $comment->id }}">
+                                        <div class="flex-grow-1 d-flex align-items-start group-hover-actions" id="comment-{{ $comment->id }}">
                                             <div class="flex-grow-1 me-3 p-3 bg-light rounded-4">
                                                 <div class="d-flex align-items-center justify-content-between mb-1">
-                                                    <strong
-                                                        class="text-dark">{{ $comment->user->name ?? 'Utilizador removido' }}</strong>
-                                                    <small class="text-muted"
-                                                        style="font-size: 0.75rem;">{{ $comment->created_at->diffForHumans() }}</small>
+                                                    <strong class="text-dark">{{ $comment->user?->name ?? 'Utilizador removido' }}</strong>
+                                                    <small class="text-muted" style="font-size: 0.75rem;">{{ $comment->created_at->diffForHumans() }}</small>
                                                 </div>
-                                                <p class="mb-0 text-secondary text-break"
-                                                    id="comment-content-{{ $comment->id }}">{{ $comment->content }}</p>
-
+                                                <p class="mb-0 text-secondary text-break" id="comment-content-{{ $comment->id }}">{{ $comment->content }}</p>
 
                                                 {{-- VOTOS --}}
-                                                <div class="d-flex align-items-center gap-3">
-
+                                                <div class="d-flex align-items-center gap-3 mt-2">
                                                     {{-- Upvote --}}
                                                     <button type="button"
                                                         class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 js-vote-btn vote-btn-up-{{ $comment->id }} {{ $comment->user_vote === 'up' ? 'text-primary' : 'text-muted' }}"
                                                         data-id="{{ $comment->id }}" data-type="up" {{ $event->status === 'cancelled' ? 'disabled' : '' }} title="Concordo">
-
-                                                        <i
-                                                            class="bi {{ $comment->user_vote === 'up' ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up' }} fs-5"></i>
+                                                        <i class="bi {{ $comment->user_vote === 'up' ? 'bi-hand-thumbs-up-fill' : 'bi-hand-thumbs-up' }} fs-5"></i>
                                                         <span class="count-up-{{ $comment->id }} small fw-bold">
                                                             {{ $comment->upvotesCount() > 0 ? $comment->upvotesCount() : '' }}
                                                         </span>
@@ -437,26 +419,21 @@
                                                     <button type="button"
                                                         class="btn btn-sm p-0 border-0 d-flex align-items-center gap-1 js-vote-btn vote-btn-down-{{ $comment->id }} {{ $comment->user_vote === 'down' ? 'text-danger' : 'text-muted' }}"
                                                         data-id="{{ $comment->id }}" data-type="down" {{ $event->status === 'cancelled' ? 'disabled' : '' }} title="Discordo">
-
-                                                        <i
-                                                            class="bi {{ $comment->user_vote === 'down' ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down' }} fs-5"></i>
+                                                        <i class="bi {{ $comment->user_vote === 'down' ? 'bi-hand-thumbs-down-fill' : 'bi-hand-thumbs-down' }} fs-5"></i>
                                                         <span class="count-down-{{ $comment->id }} small fw-bold">
                                                             {{ $comment->downvotesCount() > 0 ? $comment->downvotesCount() : '' }}
                                                         </span>
                                                     </button>
-
                                                 </div>
 
                                                 {{-- Form Edição --}}
                                                 <form id="edit-form-{{ $comment->id }}" class="d-none mt-2" method="POST"
                                                     action="{{ route('events.comments.update', [$event->id, $comment->id]) }}">
                                                     @csrf @method('PUT')
-                                                    <textarea name="content"
-                                                        class="form-control mb-2 bg-white">{{ $comment->content }}</textarea>
+                                                    <textarea name="content" class="form-control mb-2 bg-white">{{ $comment->content }}</textarea>
                                                     <div class="d-flex gap-2">
                                                         <button type="submit" class="btn btn-sm btn-primary">Salvar</button>
-                                                        <button type="button" class="btn btn-sm btn-light border"
-                                                            onclick="cancelEdit({{ $comment->id }})">Cancelar</button>
+                                                        <button type="button" class="btn btn-sm btn-light border" onclick="cancelEdit({{ $comment->id }})">Cancelar</button>
                                                     </div>
                                                 </form>
                                             </div>
@@ -464,52 +441,34 @@
                                             {{-- Menu dropdown --}}
                                             @auth
                                                 @if(Auth::user()->can('update', $comment) || Auth::user()->can('delete', $comment) || Auth::id() !== $comment->user_id)
-
                                                     <div class="dropdown mt-2">
-                                                        <button class="btn btn-sm btn-link text-muted p-0" type="button"
-                                                            data-bs-toggle="dropdown" aria-label="Opções do comentário">
+                                                        <button class="btn btn-sm btn-link text-muted p-0" type="button" data-bs-toggle="dropdown" aria-label="Opções do comentário">
                                                             <i class="bi bi-three-dots-vertical"></i>
                                                         </button>
-
                                                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-
-                                                            {{-- OPÇÃO EDITAR (Só Autor/Admin) --}}
                                                             @can('update', $comment)
                                                                 <li>
-                                                                    <a class="dropdown-item" href="#"
-                                                                        onclick="editComment({{ $comment->id }}); return false;">
+                                                                    <a class="dropdown-item" href="#" onclick="editComment({{ $comment->id }}); return false;">
                                                                         <i class="bi bi-pencil me-2"></i> Editar
                                                                     </a>
                                                                 </li>
                                                             @endcan
-
-                                                            {{-- OPÇÃO REMOVER (Só Autor/Admin/Owner do Evento) --}}
                                                             @can('delete', $comment)
                                                                 <li>
-                                                                    <form
-                                                                        action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}"
-                                                                        method="POST">
+                                                                    <form action="{{ route('events.comments.destroy', [$event->id, $comment->id]) }}" method="POST">
                                                                         @csrf @method('DELETE')
-                                                                        <button type="submit" class="dropdown-item text-danger"
-                                                                            onclick="return confirm('Apagar este comentário?')">
+                                                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Apagar este comentário?')">
                                                                             <i class="bi bi-trash me-2"></i> Remover
                                                                         </button>
                                                                     </form>
                                                                 </li>
                                                             @endcan
-
                                                             @if((Auth::user()->can('update', $comment) || Auth::user()->can('delete', $comment)) && Auth::id() !== $comment->user_id)
-                                                                <li>
-                                                                    <hr class="dropdown-divider">
-                                                                </li>
+                                                                <li><hr class="dropdown-divider"></li>
                                                             @endif
-
-                                                            {{-- OPÇÃO REPORTAR --}}
                                                             @if(Auth::id() !== $comment->user_id)
                                                                 <li>
-                                                                    <a class="dropdown-item text-warning" href="#" data-bs-toggle="modal"
-                                                                        data-bs-target="#reportCommentModal"
-                                                                        onclick="prepareCommentReport({{ $comment->id }})">
+                                                                    <a class="dropdown-item text-warning" href="#" data-bs-toggle="modal" data-bs-target="#reportCommentModal" onclick="prepareCommentReport({{ $comment->id }})">
                                                                         <i class="bi bi-flag me-2"></i> Reportar
                                                                     </a>
                                                                 </li>
@@ -544,8 +503,7 @@
                                 <i class="bi bi-x-octagon-fill fs-1 me-3"></i>
                                 <div>
                                     <h5 class="alert-heading fw-bold mb-1">Evento Cancelado</h5>
-                                    <p class="mb-0 small">Este evento foi cancelado pelo organizador. As inscrições estão
-                                        encerradas.</p>
+                                    <p class="mb-0 small">Este evento foi cancelado pelo organizador.</p>
                                 </div>
                             </div>
                         </div>
@@ -562,7 +520,6 @@
                                     $isConfirmed = $status === 'confirmed';
                                 @endphp
 
-                                {{-- 1. SE O EVENTO ESTIVER CANCELADO --}}
                                 @if($event->status === 'cancelled')
                                     <div class="text-center py-3">
                                         <button class="btn btn-secondary w-100 disabled" disabled>
@@ -570,148 +527,106 @@
                                         </button>
                                         @if($status)
                                             <div class="mt-3 text-muted small">
-                                                A tua inscrição: <span
-                                                    class="badge bg-light text-dark border">{{ ucfirst($status) }}</span>
+                                                A tua inscrição: <span class="badge bg-light text-dark border">{{ ucfirst($status) }}</span>
                                             </div>
                                         @endif
                                     </div>
-
-                                    {{-- 2. SE O EVENTO NÃO ESTIVER CANCELADO --}}
+                                @elseif($event->status === 'finished')
+                                     <div class="text-center py-3">
+                                        <button class="btn btn-secondary w-100 disabled" disabled>
+                                            <i class="bi bi-flag-fill me-2"></i> Evento Terminado
+                                        </button>
+                                        <small class="text-muted mt-2 d-block">O evento já ocorreu.</small>
+                                    </div>
                                 @else
-
-                                    {{-- Ações de Gestão (Convidar/Adicionar) --}}
+                                    {{-- EVENTO ATIVO --}}
                                     @if($isOwner || $isConfirmed)
-                                        @if($event->status === 'scheduled' || $event->status === 'ongoing')
-                                            <div class="d-grid gap-2 mb-3">
-                                                {{-- CONVIDAR --}}
-                                                <button class="btn btn-primary fw-bold py-2" data-bs-toggle="modal"
-                                                    data-bs-target="#inviteParticipantModal">
-                                                    <i class="bi bi-envelope-plus me-2"></i>Convidar
+                                        <div class="d-grid gap-2 mb-3">
+                                            <button class="btn btn-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#inviteParticipantModal">
+                                                <i class="bi bi-envelope-plus me-2"></i>Convidar
+                                            </button>
+                                            @if($isOwner)
+                                                <button class="btn btn-outline-primary fw-bold py-2" data-bs-toggle="modal" data-bs-target="#addParticipantModal">
+                                                    <i class="bi bi-person-plus me-2"></i>Adicionar
                                                 </button>
-
-                                                {{-- ADICIONAR (Só Owner) --}}
-                                                @if($isOwner)
-                                                    <button class="btn btn-outline-primary fw-bold py-2" data-bs-toggle="modal"
-                                                        data-bs-target="#addParticipantModal">
-                                                        <i class="bi bi-person-plus me-2"></i>Adicionar
-                                                    </button>
-                                                @endif
-                                            </div>
-                                        @endif
-
+                                            @endif
+                                        </div>
                                     @endif
 
-                                    {{-- CENÁRIO A: UTILIZADOR JÁ TEM STATUS (Inscrito/Pendente/Pagamento) --}}
                                     @if($status)
                                         @if($status === 'confirmed')
-                                            <div
-                                                class="alert alert-success text-center mb-3 border-0 bg-success bg-opacity-10 text-success fw-bold">
+                                            <div class="alert alert-success text-center mb-3 border-0 bg-success bg-opacity-10 text-success fw-bold">
                                                 <i class="bi bi-check-circle-fill me-1"></i> Confirmado
                                             </div>
                                             @if(!$isOwner)
                                                 <form action="{{ route('events.leave', $event->id) }}" method="POST">
                                                     @csrf @method('DELETE')
-                                                    <button type="submit" class="btn btn-link text-danger text-decoration-none w-100 small"
-                                                        onclick="return confirm('Sair do evento?')">
+                                                    <button type="submit" class="btn btn-link text-danger text-decoration-none w-100 small" onclick="return confirm('Sair do evento?')">
                                                         Sair do Evento
                                                     </button>
                                                 </form>
                                             @else
                                                 <div class="text-center text-muted small mt-2">
-                                                    <i class="bi bi-star-fill text-warning me-1"></i> És o organizador deste evento.
+                                                    <i class="bi bi-star-fill text-warning me-1"></i> És o organizador.
                                                 </div>
                                             @endif
-
                                         @elseif($status === 'pending')
-                                            <div
-                                                class="alert alert-warning text-center mb-3 border-0 bg-warning bg-opacity-10 text-warning fw-bold">
+                                            <div class="alert alert-warning text-center mb-3 border-0 bg-warning bg-opacity-10 text-warning fw-bold">
                                                 <i class="bi bi-hourglass-split me-1"></i> Aguarda Aprovação
                                             </div>
                                             <form action="{{ route('events.leave', $event->id) }}" method="POST">
                                                 @csrf @method('DELETE')
-                                                <button type="submit" class="btn btn-outline-secondary w-100 rounded-pill btn-sm">Cancelar
-                                                    Pedido</button>
+                                                <button type="submit" class="btn btn-outline-secondary w-100 rounded-pill btn-sm">Cancelar Pedido</button>
                                             </form>
-
                                         @elseif($status === 'awaiting_payment')
                                             <div class="alert alert-info text-center mb-2 border-0 bg-info bg-opacity-10 text-info fw-bold">
                                                 <i class="bi bi-check-circle me-1"></i> Candidatura Aceite!
                                             </div>
                                             @can('purchaseTicket', $event)
-                                                <a href="{{ route('events.checkout', $event->id) }}"
-                                                    class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale mb-2">
+                                                <a href="{{ route('events.checkout', $event->id) }}" class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale mb-2">
                                                     <i class="bi bi-credit-card me-2"></i>Pagar ({{ $event->price }} €)
                                                 </a>
                                             @endcan
                                         @endif
-
-                                        {{-- CENÁRIO B: UTILIZADOR NÃO INSCRITO --}}
                                     @else
-
-                                        {{-- B1. Evento Terminado --}}
-                                        @if($event->status === 'finished')
-                                            <div class="text-center py-3">
-                                                <button class="btn btn-secondary w-100 disabled" disabled>
-                                                    <i class="bi bi-flag-fill me-2"></i> Evento Terminado
+                                        @if($event->requires_approval)
+                                            <form action="{{ route('events.join', $event->id) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                                    {{ $event->hasValidTicket(Auth::id()) ? 'Re-candidatar (Tenho Bilhete)' : 'Candidatar-me' }}
+                                                    @if($event->price > 0 && !$event->hasValidTicket(Auth::id()))
+                                                        <span class="fw-normal opacity-75">({{ $event->price }} €)</span>
+                                                    @endif
                                                 </button>
-                                                <small class="text-muted mt-2 d-block">O evento já ocorreu.</small>
+                                            </form>
+                                            <div class="text-center mt-2">
+                                                <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Requer aprovação</small>
                                             </div>
-
-                                            {{-- B2. Evento Ativo --}}
                                         @else
-                                            @if($event->requires_approval)
+                                            @if($event->price > 0 && !$event->hasValidTicket(Auth::id()) && Auth::user()->can('purchaseTicket', $event))
+                                                <a href="{{ route('events.checkout', $event->id) }}" class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                                    <i class="bi bi-ticket-perforated-fill me-2"></i>Comprar Bilhete ({{ $event->price }} €)
+                                                </a>
+                                            @else
                                                 <form action="{{ route('events.join', $event->id) }}" method="POST">
                                                     @csrf
-                                                    <button type="submit"
-                                                        class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
-                                                        {{ $event->hasValidTicket(Auth::id()) ? 'Re-candidatar (Tenho Bilhete)' : 'Candidatar-me' }}
-                                                        @if($event->price > 0 && !$event->hasValidTicket(Auth::id()))
-                                                            <span class="fw-normal opacity-75">({{ $event->price }} €)</span>
+                                                    <button type="submit" class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
+                                                        @if($event->hasValidTicket(Auth::id()) && $event->price > 0)
+                                                            <i class="bi bi-ticket-fill me-2"></i>Entrar (Bilhete Existente)
+                                                        @else
+                                                            Juntar-me ao Evento
                                                         @endif
                                                     </button>
                                                 </form>
-                                                <div class="text-center mt-2">
-                                                    <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Requer aprovação</small>
-                                                </div>
-                                            @else
-                                                {{-- Entrada Direta ou Compra --}}
-                                                @if($event->price > 0 && !$event->hasValidTicket(Auth::id()) && Auth::user()->can('purchaseTicket', $event))
-                                                    <a href="{{ route('events.checkout', $event->id) }}"
-                                                        class="btn btn-success w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
-                                                        <i class="bi bi-ticket-perforated-fill me-2"></i>Comprar Bilhete ({{ $event->price }} €)
-                                                    </a>
-                                                @else
-                                                    <form action="{{ route('events.join', $event->id) }}" method="POST">
-                                                        @csrf
-                                                        <button type="submit"
-                                                            class="btn btn-primary w-100 fw-bold py-3 rounded-pill shadow-sm hover-scale">
-                                                            @if($event->hasValidTicket(Auth::id()) && $event->price > 0)
-                                                                <i class="bi bi-ticket-fill me-2"></i>Entrar (Bilhete Existente)
-                                                            @else
-                                                                Juntar-me ao Evento
-                                                            @endif
-                                                        </button>
-                                                    </form>
-                                                @endif
                                             @endif
                                         @endif
                                     @endif
-
-                                @endif {{-- Fim do check Cancelado --}}
-
+                                @endif
                             @else
                                 {{-- GUEST --}}
                                 <div class="text-center">
-                                    @if($event->status === 'cancelled')
-                                        <p class="mb-3 text-danger fw-bold">Evento Cancelado</p>
-                                        <button class="btn btn-secondary w-100 rounded-pill" disabled>Inscrições Fechadas</button>
-                                    @elseif($event->status === 'finished')
-                                        <p class="mb-3 text-muted fw-bold">Evento Terminado</p>
-                                        <button class="btn btn-secondary w-100 rounded-pill" disabled>Inscrições Fechadas</button>
-                                    @else
-                                        <p class="mb-3 text-muted">Queres participar?</p>
-                                        <a href="{{ route('login') }}" class="btn btn-primary w-100 rounded-pill">Fazer Login</a>
-                                    @endif
+                                    <p class="mb-3 text-muted">Queres participar?</p>
+                                    <a href="{{ route('login') }}" class="btn btn-primary w-100 rounded-pill">Fazer Login</a>
                                 </div>
                             @endauth
                         </div>
@@ -721,25 +636,17 @@
                     <div class="card border-0 shadow-sm rounded-4 mb-4">
                         <div class="card-body p-4">
                             <h5 class="fw-bold mb-4">Detalhes</h5>
-
-                            {{-- Organizador --}}
                             <div class="d-flex align-items-center mb-3">
-                                <div class="bg-light p-2 rounded-circle me-3 text-primary"><i
-                                        class="bi bi-person-circle fs-5"></i></div>
+                                <div class="bg-light p-2 rounded-circle me-3 text-primary"><i class="bi bi-person-circle fs-5"></i></div>
                                 <div>
-                                    <small class="text-muted d-block text-uppercase"
-                                        style="font-size: 0.7rem;">Organizador</small>
+                                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Organizador</small>
                                     <span class="fw-semibold">{{ $event->creator->name ?? 'N/A' }}</span>
                                 </div>
                             </div>
-
-                            {{-- Preço --}}
                             <div class="d-flex align-items-center mb-3">
-                                <div class="bg-light p-2 rounded-circle me-3 text-success"><i class="bi bi-tag fs-5"></i>
-                                </div>
+                                <div class="bg-light p-2 rounded-circle me-3 text-success"><i class="bi bi-tag fs-5"></i></div>
                                 <div>
-                                    <small class="text-muted d-block text-uppercase"
-                                        style="font-size: 0.7rem;">Preço</small>
+                                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Preço</small>
                                     @if($event->price > 0)
                                         <span class="fw-semibold">{{ $event->price }} €</span>
                                     @else
@@ -747,37 +654,24 @@
                                     @endif
                                 </div>
                             </div>
-
-                            {{-- Capacidade --}}
                             <div class="d-flex align-items-center mb-3">
-                                <div class="bg-light p-2 rounded-circle me-3 text-warning"><i class="bi bi-people fs-5"></i>
-                                </div>
+                                <div class="bg-light p-2 rounded-circle me-3 text-warning"><i class="bi bi-people fs-5"></i></div>
                                 <div>
-                                    <small class="text-muted d-block text-uppercase"
-                                        style="font-size: 0.7rem;">Capacidade</small>
+                                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Capacidade</small>
                                     <span class="fw-semibold">{{ $event->capacity }} pessoas</span>
                                 </div>
                             </div>
-
-                            {{-- Visibilidade --}}
                             <div class="d-flex align-items-center mb-3">
-                                <div class="bg-light p-2 rounded-circle me-3 text-info"><i class="bi bi-globe fs-5"></i>
-                                </div>
+                                <div class="bg-light p-2 rounded-circle me-3 text-info"><i class="bi bi-globe fs-5"></i></div>
                                 <div>
-                                    <small class="text-muted d-block text-uppercase"
-                                        style="font-size: 0.7rem;">Visibilidade</small>
-                                    <span
-                                        class="fw-semibold text-capitalize">{{ $event->visibility === 'public' ? 'Público' : 'Privado' }}</span>
+                                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Visibilidade</small>
+                                    <span class="fw-semibold text-capitalize">{{ $event->visibility === 'public' ? 'Público' : 'Privado' }}</span>
                                 </div>
                             </div>
-
-                            {{-- ESTADO DO EVENTO--}}
                             <div class="d-flex align-items-center mb-3">
-                                <div class="bg-light p-2 rounded-circle me-3 text-secondary"><i
-                                        class="bi bi-info-circle fs-5"></i></div>
+                                <div class="bg-light p-2 rounded-circle me-3 text-secondary"><i class="bi bi-info-circle fs-5"></i></div>
                                 <div>
-                                    <small class="text-muted d-block text-uppercase"
-                                        style="font-size: 0.7rem;">Estado</small>
+                                    <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Estado</small>
                                     @if($event->status === 'cancelled')
                                         <span class="badge bg-danger">Cancelado</span>
                                     @elseif($event->status === 'scheduled')
@@ -787,77 +681,49 @@
                                     @endif
                                 </div>
                             </div>
-
-                            {{-- Tipo de Inscrição --}}
                             <div class="d-flex align-items-center">
                                 @if($event->requires_approval)
-                                    <div class="bg-light p-2 rounded-circle me-3 text-danger"><i
-                                            class="bi bi-shield-lock fs-5"></i></div>
+                                    <div class="bg-light p-2 rounded-circle me-3 text-danger"><i class="bi bi-shield-lock fs-5"></i></div>
                                     <div>
-                                        <small class="text-muted d-block text-uppercase"
-                                            style="font-size: 0.7rem;">Inscrição</small>
+                                        <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Inscrição</small>
                                         <span class="fw-semibold text-danger">Requer Aprovação</span>
                                     </div>
                                 @else
-                                    <div class="bg-light p-2 rounded-circle me-3 text-secondary"><i
-                                            class="bi bi-door-open fs-5"></i></div>
+                                    <div class="bg-light p-2 rounded-circle me-3 text-secondary"><i class="bi bi-door-open fs-5"></i></div>
                                     <div>
-                                        <small class="text-muted d-block text-uppercase"
-                                            style="font-size: 0.7rem;">Inscrição</small>
+                                        <small class="text-muted d-block text-uppercase" style="font-size: 0.7rem;">Inscrição</small>
                                         <span class="fw-semibold text-dark">Automática</span>
                                     </div>
                                 @endif
                             </div>
-
                         </div>
                     </div>
 
                     {{-- CARD DE FICHEIROS --}}
                     <div class="card border-0 shadow-sm rounded-4 mb-4">
                         <div class="card-body p-4">
-
-                            {{-- Cabeçalho com Contador --}}
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="fw-bold mb-0">Ficheiros Partilhados</h5>
                                 <span class="badge bg-primary rounded-pill">{{ $event->files->count() }}</span>
                             </div>
-
                             @if($event->files->isEmpty())
-                                <p class="text-muted small text-center py-2">
-                                    Ainda não há ficheiros.
-                                </p>
+                                <p class="text-muted small text-center py-2">Ainda não há ficheiros.</p>
                             @else
-                                {{-- Lista de Ícones --}}
                                 <div class="d-flex flex-wrap gap-2 mb-3">
                                     @foreach($event->files->take(10) as $file)
-                                        <a href="{{ $file->getUrl() }}" target="_blank" class="text-decoration-none"
-                                            data-bs-toggle="tooltip" title="{{ $file->name }}">
-
+                                        <a href="{{ $file->getUrl() }}" target="_blank" class="text-decoration-none" data-bs-toggle="tooltip" title="{{ $file->name }}">
                                             @if($file->isImage())
-                                                <img src="{{ $file->getUrl() }}" alt="{{ $file->name }}"
-                                                    class="border border-2 border-white shadow-sm object-fit-cover rounded-3"
-                                                    style="width: 40px; height: 40px;">
+                                                <img src="{{ $file->getUrl() }}" alt="{{ $file->name }}" class="border border-2 border-white shadow-sm object-fit-cover rounded-3" style="width: 40px; height: 40px;">
                                             @else
-                                                <div class="d-flex align-items-center justify-content-center bg-light border shadow-sm rounded-3 text-secondary"
-                                                    style="width: 40px; height: 40px;">
+                                                <div class="d-flex align-items-center justify-content-center bg-light border shadow-sm rounded-3 text-secondary" style="width: 40px; height: 40px;">
                                                     <i class="bi bi-file-earmark-text small"></i>
                                                 </div>
                                             @endif
-
                                         </a>
                                     @endforeach
-                                    @if($event->files->count() > 10)
-                                        <div class="bg-light border d-flex align-items-center justify-content-center text-muted small fw-bold rounded-3"
-                                            style="width: 40px; height: 40px;">
-                                            +{{ $event->files->count() - 10 }}
-                                        </div>
-                                    @endif
                                 </div>
+                                <a href="{{ route('events.files', $event->id) }}" class="btn btn-light btn-sm w-100 text-muted">Ver Todos</a>
                             @endif
-                            {{-- Botão Ver Todos --}}
-                            <a href="{{ route('events.files', $event->id) }}" class="btn btn-light btn-sm w-100 text-muted">
-                                Ver Todos
-                            </a>
                         </div>
                     </div>
 
@@ -875,22 +741,19 @@
                             @else
                                 <div class="d-flex flex-wrap gap-2 mb-3">
                                     @foreach($confirmedAttendees->take(10) as $attendee)
-                                        <a href="{{ route('users.show', $attendee->id) }}" data-bs-toggle="tooltip"
-                                            title="{{ $attendee->name }}">
+                                        <a href="{{ route('users.show', $attendee->id) }}" data-bs-toggle="tooltip" title="{{ $attendee->name }}">
                                             <img src="{{ $attendee->getProfileImage() }}" alt="Foto de {{ $attendee->name }}"
                                                 class="rounded-circle border border-2 border-white shadow-sm attendee-avatar object-fit-cover"
                                                 width="40" height="40">
                                         </a>
                                     @endforeach
                                     @if($confirmedAttendees->count() > 10)
-                                        <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center text-muted small fw-bold"
-                                            style="width: 40px; height: 40px;">
+                                        <div class="rounded-circle bg-light border d-flex align-items-center justify-content-center text-muted small fw-bold" style="width: 40px; height: 40px;">
                                             +{{ $confirmedAttendees->count() - 10 }}
                                         </div>
                                     @endif
                                 </div>
-                                <button type="button" class="btn btn-light btn-sm w-100 text-muted" data-bs-toggle="modal"
-                                    data-bs-target="#attendeesModal">
+                                <button type="button" class="btn btn-light btn-sm w-100 text-muted" data-bs-toggle="modal" data-bs-target="#attendeesModal">
                                     Ver Todos
                                 </button>
                             @endif
@@ -900,28 +763,22 @@
                     {{-- AÇÕES DE ADMIN / OWNER --}}
                     @if(Auth::check())
                         <div class="d-grid gap-2">
-
-                            {{-- SÓ MOSTRAR EDIÇÃO SE NÃO CANCELADO --}}
                             @if($event->status !== 'cancelled')
                                 @can('createPoll', $event)
-                                    <button class="btn btn-outline-dark btn-sm rounded-pill" data-bs-toggle="modal"
-                                        data-bs-target="#createPollModal">
+                                    <button class="btn btn-outline-dark btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#createPollModal">
                                         <i class="bi bi-bar-chart-fill me-1"></i> Criar Votação
                                     </button>
                                 @endcan
-
                                 @can('update', $event)
-                                    <a href="{{ route('events.edit', $event->id) }}"
-                                        class="btn btn-outline-success btn-sm rounded-pill">
+                                    <a href="{{ route('events.edit', $event->id) }}" class="btn btn-outline-success btn-sm rounded-pill">
                                         <i class="bi bi-pencil-fill me-1"></i> Editar Evento
                                     </a>
                                 @endcan
                             @endif
 
-                            {{-- BOTÃO DE CANCELAR --}}
                             @can('cancel', $event)
                                 <form action="{{ route('events.cancel', $event->id) }}" method="POST" class="w-100"
-                                    onsubmit="return confirm('ATENÇÃO: Tens a certeza que queres CANCELAR este evento? Isto irá bloquear novas inscrições.');">
+                                    onsubmit="return confirm('ATENÇÃO: Tens a certeza que queres CANCELAR este evento?');">
                                     @csrf @method('PATCH')
                                     <button type="submit" class="btn btn-danger btn-sm w-100 rounded-pill">
                                         <i class="bi bi-x-octagon-fill me-1"></i> Cancelar Evento
@@ -955,9 +812,9 @@
     </div>
 
 
-    {{-- POP UPS--}}
+    {{-- MODAIS --}}
 
-    {{-- 1. POOL POP UP --}}
+    {{-- 1. POLL POP UP --}}
     @can('createPoll', $event)
         <div class="modal fade" id="createPollModal" tabindex="-1">
             <div class="modal-dialog modal-dialog-centered">
@@ -970,8 +827,7 @@
                         <form id="pollForm" action="{{ route('poll.store', $event->id) }}" method="POST">
                             @csrf
                             <label class="form-label fw-bold small text-uppercase">Pergunta</label>
-                            <input class="form-control mb-3 bg-light" type="text" name="content"
-                                placeholder="Ex: Onde vamos jantar?" required>
+                            <input class="form-control mb-3 bg-light" type="text" name="content" placeholder="Ex: Onde vamos jantar?" required>
 
                             <label class="form-label fw-bold small text-uppercase">Opções</label>
                             <div id="options-container">
@@ -982,8 +838,7 @@
                                     <input class="form-control" type="text" name="options[]" placeholder="Opção 2" required>
                                 </div>
                             </div>
-                            <button type="button" class="btn btn-sm btn-outline-secondary mt-2 add-option-btn"><i
-                                    class="bi bi-plus"></i> Mais Opção</button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary mt-2 add-option-btn"><i class="bi bi-plus"></i> Mais Opção</button>
 
                             <div class="d-grid mt-4">
                                 <button type="submit" class="btn btn-primary rounded-pill">Publicar Votação</button>
@@ -995,7 +850,7 @@
         </div>
     @endcan
 
-    {{-- 2. ATENDEES POP UP--}}
+    {{-- 2. ATTENDEES POP UP --}}
     <div class="modal fade" id="attendeesModal" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content border-0 shadow rounded-4">
@@ -1006,27 +861,19 @@
                 <div class="modal-body">
                     <div class="d-flex flex-column gap-2">
                         @forelse($event->attendees->where('pivot.status', 'confirmed') as $attendee)
-                            <div id="attendee-row-{{ $attendee->id }}"
-                                class="d-flex align-items-center p-2 rounded-3 hover-bg-light">
-                                {{-- Refatoração Imagem --}}
-                                <img src="{{ $attendee->getProfileImage() }}" alt="Foto de {{ $attendee->name }}" class="rounded-circle me-3 object-fit-cover"
-                                    width="45" height="45">
+                            <div id="attendee-row-{{ $attendee->id }}" class="d-flex align-items-center p-2 rounded-3 hover-bg-light">
+                                <img src="{{ $attendee->getProfileImage() }}" alt="{{ $attendee->name }}"
+                                    class="rounded-circle me-3 object-fit-cover" width="45" height="45">
                                 <div class="flex-grow-1">
-                                    <a href="{{ route('users.show', $attendee->id) }}"
-                                        class="fw-bold text-dark text-decoration-none">{{ $attendee->name }}</a>
-
-                                    <div class="text-muted small">Membro desde
-                                        {{ $attendee->pivot->joined_at ? \Carbon\Carbon::parse($attendee->pivot->joined_at)->format('Y') : '-' }}
-                                    </div>
+                                    <a href="{{ route('users.show', $attendee->id) }}" class="fw-bold text-dark text-decoration-none">{{ $attendee->name }}</a>
+                                    <div class="text-muted small">Membro desde {{ $attendee->pivot->joined_at ? \Carbon\Carbon::parse($attendee->pivot->joined_at)->format('Y') : '-' }}</div>
                                 </div>
                                 @can('removeAttendee', $event)
                                     @if($attendee->id !== Auth::id())
-                                        <form
-                                            action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}"
+                                        <form action="{{ route('events.attendee.remove', ['event' => $event->id, 'user' => $attendee->id]) }}"
                                             method="POST" onsubmit="return handleKick(event, {{ $attendee->id }})">
                                             @csrf @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-light text-danger rounded-circle"
-                                                title="Remover">
+                                            <button type="submit" class="btn btn-sm btn-light text-danger rounded-circle" title="Remover">
                                                 <i class="bi bi-person-x-fill"></i>
                                             </button>
                                         </form>
@@ -1086,10 +933,8 @@
                         @csrf
                         <div class="modal-body">
                             <div class="alert alert-light border mb-3">
-                                <small class="text-muted"><i class="bi bi-info-circle"></i> Estás a reportar um comentário
-                                    específico.</small>
+                                <small class="text-muted"><i class="bi bi-info-circle"></i> Estás a reportar um comentário específico.</small>
                             </div>
-
                             <label class="form-label fw-bold">Qual é o problema?</label>
                             <select name="reason" class="form-select mb-3" required>
                                 <option value="" selected disabled>Seleciona o motivo...</option>
@@ -1099,12 +944,9 @@
                                 <option value="misleading">Enganoso</option>
                                 <option value="other">Outro</option>
                             </select>
-
                             <label class="form-label fw-bold">Detalhes (Opcional)</label>
-                            <textarea name="details" class="form-control" rows="4"
-                                placeholder="Explica porque é que este comentário deve ser removido..."></textarea>
+                            <textarea name="details" class="form-control" rows="4" placeholder="Explica o problema..."></textarea>
                         </div>
-
                         <div class="modal-footer">
                             <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancelar</button>
                             <button type="submit" class="btn btn-danger">Enviar Reporte</button>
@@ -1120,16 +962,15 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow rounded-4">
                 <div class="modal-header border-0">
-                    <h5 class="modal-title fw-bold">Enviar Convite</h5><button type="button" class="btn-close"
-                        data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold">Enviar Convite</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form action="{{ route('events.invite', $event->id) }}" method="POST">
                         @csrf
                         <div class="input-group mb-3">
                             <span class="input-group-text bg-white border-end-0"><i class="bi bi-envelope"></i></span>
-                            <input type="email" name="email" class="form-control border-start-0 ps-0"
-                                placeholder="email@exemplo.com" required>
+                            <input type="email" name="email" class="form-control border-start-0 ps-0" placeholder="email@exemplo.com" required>
                         </div>
                         <div class="d-grid"><button type="submit" class="btn btn-primary rounded-pill">Enviar</button></div>
                     </form>
@@ -1143,19 +984,17 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow rounded-4">
                 <div class="modal-header border-0">
-                    <h5 class="modal-title fw-bold">Adicionar Manualmente</h5><button type="button" class="btn-close"
-                        data-bs-dismiss="modal"></button>
+                    <h5 class="modal-title fw-bold">Adicionar Manualmente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <form action="{{ route('events.addUser', $event->id) }}" method="POST">
                         @csrf
                         <div class="input-group mb-3">
                             <span class="input-group-text bg-white border-end-0"><i class="bi bi-person-plus"></i></span>
-                            <input type="email" name="email" class="form-control border-start-0 ps-0"
-                                placeholder="email@utilizador.com" required>
+                            <input type="email" name="email" class="form-control border-start-0 ps-0" placeholder="email@utilizador.com" required>
                         </div>
-                        <div class="d-grid"><button type="submit"
-                                class="btn btn-warning text-white rounded-pill">Adicionar</button></div>
+                        <div class="d-grid"><button type="submit" class="btn btn-warning text-white rounded-pill">Adicionar</button></div>
                     </form>
                 </div>
             </div>
@@ -1176,17 +1015,14 @@
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label small fw-bold text-uppercase text-muted">Título (Opcional)</label>
-                                <input type="text" name="subject" class="form-control bg-light"
-                                    placeholder="Ex: Alteração de Horário">
+                                <input type="text" name="subject" class="form-control bg-light" placeholder="Ex: Alteração de Horário">
                             </div>
                             <div class="mb-3">
                                 <label class="form-label small fw-bold text-uppercase text-muted">Mensagem</label>
-                                <textarea name="content" class="form-control bg-light" rows="4" required
-                                    placeholder="Escreve aqui o aviso para todos os participantes..."></textarea>
+                                <textarea name="content" class="form-control bg-light" rows="4" required placeholder="Escreve aqui o aviso..."></textarea>
                             </div>
                             <div class="d-grid">
-                                <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill">Publicar
-                                    Aviso</button>
+                                <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill">Publicar Aviso</button>
                             </div>
                         </form>
                     </div>
@@ -1198,7 +1034,6 @@
 @endsection
 
 @push('scripts')
-
     @if($event->latitude && $event->longitude)
         <script>
             window.eventLocationData = {
@@ -1207,9 +1042,7 @@
                 title: {!! json_encode($event->title) !!}
             };
         </script>
-
-        <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async" async
-            defer></script>
+        <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async" async defer></script>
     @endif
 
     <script>
@@ -1217,5 +1050,4 @@
     </script>
 
     <script src="{{ asset('js/event_poll.js') }}"></script>
-
 @endpush

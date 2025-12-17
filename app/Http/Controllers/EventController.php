@@ -469,6 +469,10 @@ class EventController extends Controller
             return back()->with('error', 'Não podes convidar-te a ti próprio.');
         }
 
+        if ($receiver->isAdmin()) {
+            return back()->with('error', 'Não é possível convidar administradores para eventos.');
+        }
+
         if ($event->attendees->contains($receiver->id)) {
             return back()->with('error', 'Esse utilizador já faz parte do evento.');
         }
