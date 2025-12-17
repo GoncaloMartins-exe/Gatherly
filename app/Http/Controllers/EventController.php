@@ -206,7 +206,7 @@ class EventController extends Controller
         // Input de Estado
         $statusFilter = $request->input('status', 'all');
 
-        // 2. Query Base (Apenas visibilidade pública inicialmente)
+        // 2. Query Base
         $query = Event::where('visibility', 'public');
 
         // Lógica do Filtro de Estado
@@ -281,7 +281,7 @@ class EventController extends Controller
 
         Gate::authorize('delete', $event);
 
-        // REGRA FINANCEIRA: Se há bilhetes vendidos, PROIBIDO APAGAR.
+        // Se há bilhetes vendidos, PROIBIDO APAGAR.
         if ($event->tickets()->exists()) {
             return back()->with('error', 'Não é possível eliminar um evento que já tem bilhetes vendidos. Por favor, cancela o evento.');
         }

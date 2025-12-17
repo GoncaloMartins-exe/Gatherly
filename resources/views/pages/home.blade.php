@@ -26,7 +26,7 @@
                 </div>
                 {{-- Imagem --}}
                 <div class="col-md-5 d-none d-md-block text-center">
-                    <img src="{{ asset('images/Logotipo Gatherly1.png') }}" 
+                    <img src="{{ asset('images/Logotipo_Gatherly1.png') }}" 
                          alt="Gatherly Logo" 
                          class="img-fluid" 
                          style="max-height: 300px; width: auto;">

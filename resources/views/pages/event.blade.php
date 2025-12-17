@@ -189,7 +189,7 @@
                                             </div>
 
                                             {{-- Dropdown de Ações --}}
-                                            @if(Auth::check() && (Auth::user()->can('view', $poll) || Auth::user()->can('update', $poll) || Auth::user()->can('delete', $poll)))
+                                            @if(Auth::user()->can('view', $poll) || Auth::user()->can('update', $poll) || Auth::user()->can('delete', $poll)))
                                                 <div class="dropdown">
                                                     <button class="btn btn-sm btn-light rounded-circle" type="button"
                                                         data-bs-toggle="dropdown">
@@ -954,7 +954,7 @@
     </div>
 
 
-    {{-- pOP UPS--}}
+    {{-- POP UPS--}}
 
     {{-- 1. POOL POP UP --}}
     @can('createPoll', $event)
