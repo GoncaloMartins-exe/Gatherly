@@ -22,6 +22,7 @@ use App\Http\Controllers\StaticPageController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\FAQController;
 use App\Http\Controllers\EventMessageController;
+use App\Http\Controllers\ChatController;
 
 /*
 |--------------------
@@ -58,16 +59,16 @@ Route::middleware('auth')->group(function () {
 
     // 1. PERFIL
     Route::controller(ProfileController::class)->prefix('profile')->group(function () {
-        Route::get('/', 'show')->name('profile.show');      
-        Route::get('/edit', 'edit')->name('profile.edit');   
-        Route::patch('/', 'update')->name('profile.update'); 
+        Route::get('/', 'show')->name('profile.show');
+        Route::get('/edit', 'edit')->name('profile.edit');
+        Route::patch('/', 'update')->name('profile.update');
         Route::get('/delete-account', 'deleteAccountPage')->name('profile.delete_account');
         Route::delete('/', 'destroy')->name('profile.destroy');
     });
 
     // 2. NOTIFICAÇÕES
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
-    
+
     Route::middleware(['auth'])->group(function () {
         Route::patch('/notifications/{id}/read', [NotificationController::class, 'markAsRead'])
             ->name('notifications.read');
@@ -104,18 +105,18 @@ Route::middleware('auth')->group(function () {
     Route::controller(App\Http\Controllers\TicketController::class)->group(function () {
         // Página de Checkout
         Route::get('/events/{id}/checkout', 'showCheckout')->name('events.checkout');
-        
+
         // Processar Pagamento
         Route::post('/events/{id}/purchase', 'purchase')->name('events.purchase');
     });
-    
+
     // Votações 
     Route::post('/events/{id}/poll', [PollController::class, 'store'])->name('poll.store');
 
     // Reportar
     Route::post('/events/{id}/report', [ReportController::class, 'store'])->name('events.report');
     Route::post('/comments/{comment}/report', [ReportController::class, 'storeComment'])->name('comments.report');
-    
+
     // Comentários
     Route::controller(CommentController::class)->group(function () {
         Route::post('/events/{event}/comments', 'store')->name('events.comments.store');
@@ -123,13 +124,19 @@ Route::middleware('auth')->group(function () {
         Route::delete('/events/{event}/comments/{comment}', 'destroy')->name('events.comments.destroy');
         Route::post('/comments/{comment}/vote', 'vote')->name('comments.vote');
     });
+
+    // Rota para ver a página de chat
+    Route::get('/events/{id}/chat', [ChatController::class, 'show'])->name('events.chat');
+
+    // Rota para enviar mensagem
+    Route::post('/events/{id}/chat/send', [ChatController::class, 'sendMessage'])->name('chat.send');
 });
 
 // --- ADMIN---
 Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->group(function () {
     // Dashboard
     Route::get('/users', 'index')->name('admin.users');
-    
+
     // Gestão de Users
     Route::get('/users/create', 'create')->name('admin.users.create');
     Route::post('/users', 'store')->name('admin.users.store');
@@ -144,7 +151,7 @@ Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->
     // Adicionar Categorias
     Route::post('/categories', 'storeCategory')->name('admin.categories.store');
     Route::delete('/categories/{category}', 'destroyCategory')->name('admin.categories.delete');
-}); 
+});
 
 // Rota para eliminar comentários via Admin
 Route::delete('/admin/comments/{id}', [CommentController::class, 'destroyAdmin'])
@@ -153,16 +160,16 @@ Route::delete('/admin/comments/{id}', [CommentController::class, 'destroyAdmin']
 
 // Guardar as alterações
 Route::put('/events/{id}', [EventController::class, 'update'])
-     ->middleware('auth')
-     ->name('events.update');
+    ->middleware('auth')
+    ->name('events.update');
 
 // Remover um participante
 Route::delete('/events/{event}/attendee/{user}', [EventController::class, 'removeAttendee'])
-     ->middleware('auth')
-     ->name('events.attendee.remove');
+    ->middleware('auth')
+    ->name('events.attendee.remove');
 
 // Gestão de Candidaturas
-Route::controller(EventController::class)->middleware('auth')->group(function() {
+Route::controller(EventController::class)->middleware('auth')->group(function () {
     Route::patch('/events/{event}/attendee/{user}/accept', 'acceptRequest')->name('events.attendee.accept');
     Route::delete('/events/{event}/attendee/{user}/reject', 'rejectRequest')->name('events.attendee.reject');
 });

@@ -46,7 +46,8 @@ class NotificationService
                 'ticket_gift',
                 'file_uploaded',
                 'event_cancelled',
-                'event_message'
+                'event_message',
+                'chat_message'
                 => $detailData['event_id'] = $relatedEntityId,
 
                 'poll' => $detailData['poll_id'] = $relatedEntityId,

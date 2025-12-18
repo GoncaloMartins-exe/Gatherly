@@ -31,10 +31,12 @@ class EventController extends Controller
         $isOwner = $event->isOwner($user); 
         $isParticipant = $user ? $event->attendees->contains($user->id) : false;
 
+        $unreadCount = $event->countUnreadMessagesFor($user);
+
         $openPolls = $event->polls()->where('is_open', true)->with('options')->get();
         $closedPolls = $event->polls()->where('is_open', false)->with('options.votes')->get();
 
-        return view('pages.event', compact('event', 'isOwner', 'isParticipant', 'openPolls', 'closedPolls'));
+        return view('pages.event', compact('event', 'isOwner', 'isParticipant', 'openPolls', 'closedPolls', 'unreadCount'));
     }
 
     /**

@@ -32,7 +32,8 @@ DROP TABLE IF EXISTS Transaction CASCADE;
 DROP TABLE IF EXISTS UpdateNotification CASCADE;
 DROP TABLE IF EXISTS Report CASCADE;
 DROP TABLE IF EXISTS comment_votes CASCADE;
-DROP TABLE IF EXISTS event_messages;
+DROP TABLE IF EXISTS event_messages CASCADE;
+DROP TABLE IF EXISTS group_messages CASCADE;
 
 -- Drop Types
 DROP TYPE IF EXISTS Priority_message;
@@ -74,7 +75,8 @@ CREATE TYPE Notification_type AS ENUM (
     'participant_added',
     'comment_vote',
     'event_cancelled',
-    'event_message'
+    'event_message',
+    'chat_message'
 );
 
 --Users
@@ -119,6 +121,7 @@ CREATE TABLE UserEvent (
     user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
     status user_event_status_enum NOT NULL DEFAULT 'pending',
     joined_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    last_read_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW(),
     PRIMARY KEY (event_id, user_id)
 );
 
@@ -244,7 +247,7 @@ CREATE TABLE UpdateNotification (
 
     CHECK (
     (
-        type IN ('event_update_request', 'event_approval_request', 'event_update_accepted', 'event_update_rejected', 'event_edited', 'participant_added', 'ticket_gift', 'file_uploaded', 'event_cancelled', 'event_message')
+        type IN ('event_update_request', 'event_approval_request', 'event_update_accepted', 'event_update_rejected', 'event_edited', 'participant_added', 'ticket_gift', 'file_uploaded', 'event_cancelled', 'event_message', 'chat_message')
         AND event_id IS NOT NULL 
         AND poll_id IS NULL 
         AND comment_id IS NULL 
@@ -312,6 +315,18 @@ CREATE TABLE event_messages (
     updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW()
 );
 
+CREATE TABLE group_messages (
+    id SERIAL PRIMARY KEY,
+    event_id INTEGER NOT NULL,
+    user_id INTEGER NOT NULL,
+    content TEXT NOT NULL,
+    created_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW(),
+    updated_at TIMESTAMP WITHOUT TIME ZONE DEFAULT NOW(),
+    
+    CONSTRAINT fk_event_message FOREIGN KEY (event_id) REFERENCES event (id) ON DELETE CASCADE,
+    CONSTRAINT fk_user_message FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
 CREATE UNIQUE INDEX idx_unique_comment_report
 ON Report (reporter_user_id, comment_id)
 WHERE comment_id IS NOT NULL;
@@ -343,6 +358,8 @@ CREATE INDEX idx_reports_comment_id ON Report USING btree (comment_id);
 
 -- IDX07
 CREATE INDEX idx_reports_status_comment_event ON Report USING btree (status, comment_id, event_id);
+
+CREATE INDEX idx_group_messages_event_id ON group_messages(event_id);
 
 -- Full-Text Search IDX01
 

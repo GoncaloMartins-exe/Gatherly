@@ -44,8 +44,9 @@ class Event extends Model
     
     public function attendees(): BelongsToMany {
         return $this->belongsToMany(User::class, 'userevent', 'event_id', 'user_id')
-            ->withPivot('status', 'joined_at');
+            ->withPivot('status', 'joined_at', 'last_read_at');
     }
+
     public function categories(): BelongsToMany {
         return $this->belongsToMany(Category::class, 'eventcategory', 'event_id', 'category_id');
     }
@@ -296,5 +297,37 @@ class Event extends Model
         );
 
         return ['status' => 'success', 'msg' => 'Utilizador adicionado com sucesso!'];
+    }
+
+    public function chat_messages()
+    {
+        return $this->hasMany(\App\Models\GroupMessage::class, 'event_id');
+    }
+
+    public function countUnreadMessagesFor(?User $user): int
+    {
+        if (!$user) {
+            return 0;
+        }
+
+        // 1. Obter o participante para saber a data de última leitura
+        $participant = $this->attendees()
+            ->where('user_id', $user->id)
+            ->first();
+
+        if (!$participant) {
+            return 0; 
+        }
+
+        // 2. Definir a data de referência 
+        $lastRead = $participant->pivot->last_read_at 
+                    ?? $participant->pivot->joined_at 
+                    ?? '1970-01-01 00:00:00';
+
+        // 3. Contar usando a relação 'chat_messages'
+        return $this->chat_messages()
+            ->where('created_at', '>', $lastRead)
+            ->where('user_id', '!=', $user->id) 
+            ->count();
     }
 }

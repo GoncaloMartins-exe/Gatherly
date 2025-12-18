@@ -75,6 +75,11 @@
             'color' => 'text-warning',
             'bg' => 'bg-warning-subtle'
         ],
+        'chat_message' => [
+            'icon' => 'bi-chat-quote-fill',
+            'color' => 'text-info',
+            'bg' => 'bg-info-subtle'
+        ],
         default => [
             'icon' => 'bi-bell-fill',
             'color' => 'text-secondary',
@@ -147,6 +152,11 @@
                 $link = route('events.show', $eventId);
             }
             break;
+        case 'chat_message':
+            if ($eventId) {
+                $link = route('events.chat', $eventId);
+            }
+            break;
 
         default:
             if ($eventId) {
@@ -176,6 +186,7 @@
         'comment_vote' => 'Reação ao Comentário',
         'event_cancelled' => 'Evento Cancelado',
         'event_message' => 'Novo Aviso',
+        'chat_message' => 'Nova Mensagem',
         default => 'Atualização'
     };
 @endphp

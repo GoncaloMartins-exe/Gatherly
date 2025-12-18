@@ -66,6 +66,11 @@ class User extends Authenticatable
     public function attendedEvents(): BelongsToMany {
         return $this->belongsToMany(Event::class, 'userevent', 'user_id', 'event_id')->withPivot('status', 'joined_at')->as('membership');
     }
+
+    public function events(): BelongsToMany {
+        return $this->belongsToMany(Event::class, 'userevent', 'user_id', 'event_id')
+                    ->withPivot('status', 'joined_at', 'last_read_at'); 
+    }
     
     public function tickets(): HasMany { return $this->hasMany(Ticket::class, 'user_id'); }
     public function reportsMade(): HasMany { return $this->hasMany(Report::class, 'reporter_user_id'); }
