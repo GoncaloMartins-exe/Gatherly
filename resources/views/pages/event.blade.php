@@ -1138,16 +1138,53 @@
 @endsection
 
 @push('scripts')
-    @if($event->latitude && $event->longitude)
-        <script>
-            window.eventLocationData = {
-                lat: {{ $event->latitude }},
-                lng: {{ $event->longitude }},
-                title: {!! json_encode($event->title) !!}
+    {{-- 1. Script de Lógica do Mapa --}}
+    <script>
+        (function() {
+            const renderMap = () => {
+                const mapElement = document.getElementById('event-map');
+                // Se a div não existir, aborta
+                if (!mapElement) {
+                    return;
+                }
+                // Dados Blade
+                const lat = {{ $event->latitude ?? 'null' }};
+                const lng = {{ $event->longitude ?? 'null' }};
+
+                if (lat === null || lng === null) {
+                    return;
+                }
+                const position = { lat: lat, lng: lng };
+                // Criar o Mapa
+                const map = new google.maps.Map(mapElement, {
+                    zoom: 15,
+                    center: position,
+                    mapId: 'DEMO_MAP_ID',
+                    disableDefaultUI: false,
+                });
+                // Adicionar Marcador
+                new google.maps.Marker({
+                    position: position,
+                    map: map,
+                    title: "{!! $event->title !!}",
+                    animation: google.maps.Animation.DROP 
+                });
             };
+            window.initEventMap = function() {
+                if (document.readyState === "complete" || document.readyState === "interactive") {
+                    renderMap();
+                } else {
+                    document.addEventListener("DOMContentLoaded", renderMap);
+                }
+            };
+        })();
+    </script>
+
+    {{-- 2. Carregar API da Google  --}}
+    @if($event->latitude && $event->longitude)
+        <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async&callback=initEventMap"
+                async defer>
         </script>
-        <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async" async
-            defer></script>
     @endif
 
     <script>
