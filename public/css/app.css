@@ -330,7 +330,7 @@ a:hover {
     background-color: #403d3d3a;
     border-color: var(--bs-primary);
     color: white;
-    box-shadow: 0 4px 10px rgba(#757474, 0.4);
+    box-shadow: 0 4px 10px rgba(117, 116, 116, 0.4);
     transform: translateY(-2px);
 }
 

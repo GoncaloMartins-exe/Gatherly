@@ -671,16 +671,16 @@ TRUNCATE TABLE Category RESTART IDENTITY CASCADE;
 -- 2. USERS (20 Personas Reais)
 -- ================================================================================================
 INSERT INTO Users (name, email, password, bio, profile_picture, is_blocked) VALUES
-('Alice Admin', 'alice@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Community Manager. Keeping Gatherly safe & fun.', 'profile_pictures/user_01.png', FALSE),
-('Bob Creator', 'bob@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Tech Event Organizer. Python & AI enthusiast.', 'profile_pictures/user_02.png', FALSE),
-('Tiago Silva', 'tiago@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Músico e produtor. Sempre na Casa da Música.', 'profile_pictures/user_03.png', FALSE),
-('Sofia Martins', 'sofia@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Amante da natureza. Gerês é a minha segunda casa.', 'profile_pictures/user_04.png', FALSE),
-('Miguel Costa', 'miguel@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Full-stack Dev @ Farfetch. React, Vue & Laravel.', 'profile_pictures/user_05.png', FALSE),
-('Beatriz Ferreira', 'beatriz@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Digital Nomad atualmente no Porto. UX/UI Design.', 'profile_pictures/user_06.png', FALSE),
-('Ricardo Gomes', 'ricardo@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Foodie. Em busca da melhor Francesinha.', 'profile_pictures/user_07.png', FALSE),
-('Catarina Dias', 'catarina@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Instrutora de Yoga e Mindfulness.', 'profile_pictures/user_08.png', FALSE),
-('Diogo Almeida', 'diogo@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Gamer competitivo. CS:GO & LoL.', 'profile_pictures/user_09.png', FALSE),
-('Inês Santos', 'ines@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Estudante de Belas Artes. Teatro e Cinema.', 'profile_pictures/user_10.png', FALSE),
+('Alice Admin', 'alice@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Community Manager. Keeping Gatherly safe & fun.', 'seed/users/user_01.png', FALSE),
+('Bob Creator', 'bob@gatherly.app', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Tech Event Organizer. Python & AI enthusiast.', 'seed/users/user_02.png', FALSE),
+('Tiago Silva', 'tiago@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Músico e produtor. Sempre na Casa da Música.', 'seed/users/user_03.png', FALSE),
+('Sofia Martins', 'sofia@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Amante da natureza. Gerês é a minha segunda casa.', 'seed/users/user_04.png', FALSE),
+('Miguel Costa', 'miguel@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Full-stack Dev @ Farfetch. React, Vue & Laravel.', 'seed/users/user_05.png', FALSE),
+('Beatriz Ferreira', 'beatriz@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Digital Nomad atualmente no Porto. UX/UI Design.', 'seed/users/user_06.png', FALSE),
+('Ricardo Gomes', 'ricardo@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Foodie. Em busca da melhor Francesinha.', 'seed/users/user_07.png', FALSE),
+('Catarina Dias', 'catarina@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Instrutora de Yoga e Mindfulness.', 'seed/users/user_08.png', FALSE),
+('Diogo Almeida', 'diogo@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Gamer competitivo. CS:GO & LoL.', 'seed/users/user_09.png', FALSE),
+('Inês Santos', 'ines@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Estudante de Belas Artes. Teatro e Cinema.', 'seed/users/user_10.png', FALSE),
 ('João Pereira', 'joao@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Crypto & Blockchain.', NULL, FALSE),
 ('Ana Rodrigues', 'ana@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Arquiteta.', NULL, FALSE),
 ('Pedro Oliveira', 'pedro@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Surfista em Matosinhos.', NULL, FALSE),
@@ -713,52 +713,52 @@ INSERT INTO Category (name, description) VALUES
 -- 1. Tech Conference
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Porto Tech Hub 2025', 'A maior conferência de tecnologia do norte. 3 dias de código, networking e inovação na FEUP.', 
-(NOW() + INTERVAL '20 days'), (NOW() + INTERVAL '23 days'), 'FEUP, Porto', 'public', 'scheduled', 500, 15.00, 2, FALSE, 'events/event_01.png', 41.1780, -8.5980);
+(NOW() + INTERVAL '20 days'), (NOW() + INTERVAL '23 days'), 'FEUP, Porto', 'public', 'scheduled', 500, 15.00, 2, FALSE, 'seed/events/event_01.png', 41.1780, -8.5980);
 
 -- 2. Jazz
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Noite de Jazz e Vinho', 'Uma noite relaxante com artistas locais e prova de vinhos do Douro.', 
-(NOW() + INTERVAL '5 days' + INTERVAL '19 hours'), (NOW() + INTERVAL '5 days' + INTERVAL '23 hours'), 'Casa da Música, Porto', 'public', 'scheduled', 200, 10.00, 3, FALSE, 'events/event_02.png', 41.1589, -8.6307);
+(NOW() + INTERVAL '5 days' + INTERVAL '19 hours'), (NOW() + INTERVAL '5 days' + INTERVAL '23 hours'), 'Casa da Música, Porto', 'public', 'scheduled', 200, 10.00, 3, FALSE, 'seed/events/event_02.png', 41.1589, -8.6307);
 
 -- 3. Caminhada
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Trilho das Cascatas do Gerês', 'Caminhada de 15km a visitar as cascatas do Tahiti. Trazer botas e água.', 
-(NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), (NOW() + INTERVAL '2 weeks' + INTERVAL '16 hours'), 'Gerês, Braga', 'public', 'scheduled', 20, 0.00, 4, FALSE, 'events/event_03.png', 41.7230, -8.1560);
+(NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), (NOW() + INTERVAL '2 weeks' + INTERVAL '16 hours'), 'Gerês, Braga', 'public', 'scheduled', 20, 0.00, 4, FALSE, 'seed/events/event_03.png', 41.7230, -8.1560);
 
 -- 4. Sunset
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Ribeira Sunset Jam', 'Música ao vivo e cocktails junto ao rio Douro. Apareçam!', 
-(NOW() - INTERVAL '1 hour'), (NOW() + INTERVAL '4 hours'), 'Ribeira, Porto', 'public', 'ongoing', 300, 0.00, 6, FALSE, 'events/event_04.png', 41.1400, -8.6130);
+(NOW() - INTERVAL '1 hour'), (NOW() + INTERVAL '4 hours'), 'Ribeira, Porto', 'public', 'ongoing', 300, 0.00, 6, FALSE, 'seed/events/event_04.png', 41.1400, -8.6130);
 
 -- 5. Jantar Exclusivo
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Jantar de Fundadores', 'Jantar de networking exclusivo para fundadores de startups.', 
-(NOW() + INTERVAL '10 days' + INTERVAL '20 hours'), (NOW() + INTERVAL '10 days' + INTERVAL '23 hours'), 'Yeatman Hotel, Gaia', 'private', 'scheduled', 15, 50.00, 2, TRUE, 'events/event_05.png', 41.1330, -8.6130);
+(NOW() + INTERVAL '10 days' + INTERVAL '20 hours'), (NOW() + INTERVAL '10 days' + INTERVAL '23 hours'), 'Yeatman Hotel, Gaia', 'private', 'scheduled', 15, 50.00, 2, TRUE, 'seed/events/event_05.png', 41.1330, -8.6130);
 
 -- 6. Cancelado (INSERIDO COMO SCHEDULED PRIMEIRO PARA PERMITIR INSCRITOS)
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Festival de Verão', 'Cancelado devido à previsão de tempestade.', 
-(NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '12 hours'), 'Praia de Matosinhos', 'public', 'scheduled', 1000, 20.00, 5, FALSE, 'events/event_06.png', 41.1780, -8.6900);
+(NOW() + INTERVAL '3 days'), (NOW() + INTERVAL '3 days' + INTERVAL '12 hours'), 'Praia de Matosinhos', 'public', 'scheduled', 1000, 20.00, 5, FALSE, 'seed/events/event_06.png', 41.1780, -8.6900);
 
 -- 7. Histórico (INSERIDO COMO SCHEDULED PRIMEIRO)
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Passagem de Ano 2025', 'Festa nos Aliados.', 
-'2025-01-01 00:00:00', '2025-01-01 06:00:00', 'Aliados, Porto', 'public', 'scheduled', 5000, 0.00, 2, FALSE, 'events/event_07.png', 41.1470, -8.6110);
+'2025-01-01 00:00:00', '2025-01-01 06:00:00', 'Aliados, Porto', 'public', 'scheduled', 5000, 0.00, 2, FALSE, 'seed/events/event_07.png', 41.1470, -8.6110);
 
 -- 8. Gaming
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path) VALUES
 ('Torneio LoL Online', '5v5 Summoners Rift. Prémios para o top 3.', 
-(NOW() + INTERVAL '4 days'), (NOW() + INTERVAL '4 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 100, 5.00, 9, FALSE, 'events/event_08.png');
+(NOW() + INTERVAL '4 days'), (NOW() + INTERVAL '4 days' + INTERVAL '5 hours'), 'Online', 'public', 'scheduled', 100, 5.00, 9, FALSE, 'seed/events/event_08.png');
 
 -- 9. Yoga
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Yoga ao Amanhecer', 'Começa o dia com energia positiva.', 
-(NOW() + INTERVAL '1 day' + INTERVAL '8 hours'), (NOW() + INTERVAL '1 day' + INTERVAL '10 hours'), 'Parque da Cidade', 'public', 'scheduled', 30, 5.00, 8, FALSE, 'events/event_09.png', 41.1680, -8.6790);
+(NOW() + INTERVAL '1 day' + INTERVAL '8 hours'), (NOW() + INTERVAL '1 day' + INTERVAL '10 hours'), 'Parque da Cidade', 'public', 'scheduled', 30, 5.00, 8, FALSE, 'seed/events/event_09.png', 41.1680, -8.6790);
 
 -- 10. Francesinha
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path) VALUES
 ('Tour da Francesinha', 'Vamos provar os melhores molhos da cidade.', 
-(NOW() + INTERVAL '6 days'), (NOW() + INTERVAL '6 days' + INTERVAL '3 hours'), 'Santiago, Porto', 'public', 'scheduled', 10, 15.00, 7, TRUE, 'events/event_10.png');
+(NOW() + INTERVAL '6 days'), (NOW() + INTERVAL '6 days' + INTERVAL '3 hours'), 'Santiago, Porto', 'public', 'scheduled', 10, 15.00, 7, TRUE, 'seed/events/event_10.png');
 
 -- Categorias
 INSERT INTO EventCategory (event_id, category_id) VALUES

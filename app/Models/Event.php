@@ -18,9 +18,20 @@ class Event extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'title', 'description', 'start_date', 'end_date', 'location', 'visibility',
-        'status', 'capacity', 'price', 'creator_id', 'requires_approval',
-        'latitude', 'longitude', 'image_path',
+        'title',
+        'description',
+        'start_date',
+        'end_date',
+        'location',
+        'visibility',
+        'status',
+        'capacity',
+        'price',
+        'creator_id',
+        'requires_approval',
+        'latitude',
+        'longitude',
+        'image_path',
     ];
 
     protected function casts(): array
@@ -34,44 +45,76 @@ class Event extends Model
     }
 
     // --- RELATIONS ---
-    public function creator(): BelongsTo { return $this->belongsTo(User::class, 'creator_id'); }
-    public function comments(): HasMany { return $this->hasMany(Comment::class, 'event_id'); }
-    public function invitations(): HasMany { return $this->hasMany(Invitation::class, 'event_id'); }
-    public function polls(): HasMany { return $this->hasMany(Poll::class, 'event_id'); }
-    public function tickets(): HasMany { return $this->hasMany(Ticket::class, 'event_id'); }
-    public function files(): HasMany { return $this->hasMany(File::class, 'event_id'); }
-    public function reportsReceived(): HasMany { return $this->hasMany(Report::class, 'event_id'); }
-    
-    public function attendees(): BelongsToMany {
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class, 'event_id');
+    }
+    public function invitations(): HasMany
+    {
+        return $this->hasMany(Invitation::class, 'event_id');
+    }
+    public function polls(): HasMany
+    {
+        return $this->hasMany(Poll::class, 'event_id');
+    }
+    public function tickets(): HasMany
+    {
+        return $this->hasMany(Ticket::class, 'event_id');
+    }
+    public function files(): HasMany
+    {
+        return $this->hasMany(File::class, 'event_id');
+    }
+    public function reportsReceived(): HasMany
+    {
+        return $this->hasMany(Report::class, 'event_id');
+    }
+
+    public function attendees(): BelongsToMany
+    {
         return $this->belongsToMany(User::class, 'userevent', 'event_id', 'user_id')
             ->withPivot('status', 'joined_at', 'last_read_at');
     }
 
-    public function categories(): BelongsToMany {
+    public function categories(): BelongsToMany
+    {
         return $this->belongsToMany(Category::class, 'eventcategory', 'event_id', 'category_id');
     }
 
     // --- SCOPES ---
-    public function scopeSearch($query, $term) {
-        if (!$term) return $query;
+    public function scopeSearch($query, $term)
+    {
+        if (!$term)
+            return $query;
         return $query->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$term])
             ->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$term]);
     }
-    public function scopeFilterByLocation($query, $location) {
-        if ($location) return $query->whereRaw("to_tsvector('english', location) @@ to_tsquery('english', ?)", [$location . ':*']);
+    public function scopeFilterByLocation($query, $location)
+    {
+        if ($location)
+            return $query->whereRaw("to_tsvector('english', location) @@ to_tsquery('english', ?)", [$location . ':*']);
         return $query;
     }
-    public function scopeFilterByPrice($query, $priceType, $min = null, $max = null) {
-        if ($priceType === 'free') return $query->where('price', 0);
+    public function scopeFilterByPrice($query, $priceType, $min = null, $max = null)
+    {
+        if ($priceType === 'free')
+            return $query->where('price', 0);
         if ($priceType === 'paid') {
             $query->where('price', '>', 0);
-            if ($min !== null && is_numeric($min)) $query->where('price', '>=', $min);
-            if ($max !== null && is_numeric($max)) $query->where('price', '<=', $max);
+            if ($min !== null && is_numeric($min))
+                $query->where('price', '>=', $min);
+            if ($max !== null && is_numeric($max))
+                $query->where('price', '<=', $max);
             return $query;
         }
         return $query;
     }
-    public function scopeSortBy($query, $sortOption) {
+    public function scopeSortBy($query, $sortOption)
+    {
         return match ($sortOption) {
             'date_asc' => $query->orderBy('start_date', 'asc'),
             'date_desc' => $query->orderBy('start_date', 'desc'),
@@ -84,23 +127,45 @@ class Event extends Model
 
     // --- HELPER METHODS ---
 
-    public function isOwner($user) {
+    public function isOwner($user)
+    {
         return $user && $this->creator_id === $user->id;
     }
 
-    public function hasValidTicket($userId) {
-        if (!$userId) return false;
+    public function hasValidTicket($userId)
+    {
+        if (!$userId)
+            return false;
         return Ticket::where('event_id', $this->id)->where('user_id', $userId)->where('status', '!=', 'cancelled')->exists();
     }
 
-    public function getEventImage() {
-        if ($this->image_path && Storage::disk('public')->exists($this->image_path)) {
+    public function getEventImage()
+    {
+        // 1. Se não houver caminho definido, retorna placeholder
+        if (!$this->image_path) {
+            return 'https://placehold.co/1200x500/e9ecef/495057?text=Sem+Imagem';
+        }
+
+        // 2. NOVO: Se o caminho começar por 'seed/', assume que está na pasta public/seed
+        if (str_starts_with($this->image_path, 'seed/')) {
+            return asset($this->image_path);
+        }
+
+        // 3. Se for um URL externo completo
+        if (str_starts_with($this->image_path, 'http')) {
+            return $this->image_path;
+        }
+
+        // 4. Verifica se é um upload real na pasta storage
+        if (Storage::disk('public')->exists($this->image_path)) {
             return asset('storage/' . $this->image_path);
         }
+
+        // 5. Se não encontrar nada, retorna placeholder
         return 'https://placehold.co/1200x500/e9ecef/495057?text=Sem+Imagem';
     }
-
-    public function messages() {
+    public function messages()
+    {
         return $this->hasMany(EventMessage::class)->orderBy('created_at', 'desc');
     }
 
@@ -126,7 +191,7 @@ class Event extends Model
         if (!empty($categories)) {
             $event->categories()->attach($categories);
         }
-        
+
         // 4. Adicionar Owner como participante
         $event->attendees()->attach($creatorId, [
             'status' => 'confirmed',
@@ -222,7 +287,7 @@ class Event extends Model
         // Caso 1: Requer Aprovação
         if ($this->requires_approval) {
             $this->attendees()->attach($user->id, ['status' => 'pending', 'joined_at' => now()]);
-            
+
             NotificationService::send(
                 userId: $this->creator_id,
                 type: 'event_update_request',
@@ -262,7 +327,7 @@ class Event extends Model
         if ($user->isAdmin()) {
             return ['status' => 'error', 'msg' => 'Não é possível adicionar administradores a eventos.'];
         }
-        
+
         if ($this->attendees()->where('user_id', $user->id)->exists()) {
             return ['status' => 'error', 'msg' => 'O utilizador já pertence a este evento.'];
         }
@@ -281,8 +346,10 @@ class Event extends Model
 
         if ($this->price > 0) {
             Ticket::create([
-                'user_id' => $user->id, 'event_id' => $this->id,
-                'status' => 'valid', 'purchase_date' => now(),
+                'user_id' => $user->id,
+                'event_id' => $this->id,
+                'status' => 'valid',
+                'purchase_date' => now(),
             ]);
             $messageSuffix = " Foi-te oferecido um bilhete para o evento.";
             $notifType = 'ticket_gift';
@@ -316,18 +383,18 @@ class Event extends Model
             ->first();
 
         if (!$participant) {
-            return 0; 
+            return 0;
         }
 
         // 2. Definir a data de referência 
-        $lastRead = $participant->pivot->last_read_at 
-                    ?? $participant->pivot->joined_at 
-                    ?? '1970-01-01 00:00:00';
+        $lastRead = $participant->pivot->last_read_at
+            ?? $participant->pivot->joined_at
+            ?? '1970-01-01 00:00:00';
 
         // 3. Contar usando a relação 'chat_messages'
         return $this->chat_messages()
             ->where('created_at', '>', $lastRead)
-            ->where('user_id', '!=', $user->id) 
+            ->where('user_id', '!=', $user->id)
             ->count();
     }
 }
