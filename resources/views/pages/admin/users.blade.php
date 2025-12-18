@@ -4,6 +4,19 @@
 
 @section('content')
     <div class="container">
+        {{-- 1. ALERTAS --}}
+        @if(session('success'))
+            <div class="alert alert-success border-0 shadow-sm mb-4">
+                <i class="bi bi-check-circle-fill me-2"></i> {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger border-0 shadow-sm mb-4">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ session('error') }}
+            </div>
+        @endif
+
         {{-- Tabs --}}
         <ul class="nav nav-tabs mb-4" id="adminTabs" role="tablist">
             <li class="nav-item" role="presentation">
@@ -16,6 +29,13 @@
                 <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reportsTab" type="button"
                     role="tab" aria-controls="reportsTab" aria-selected="false">
                     Gestão de Reports
+                </button>
+            </li>
+            {{-- Categorias --}}
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="categories-tab" data-bs-toggle="tab" data-bs-target="#categoriesTab" type="button"
+                    role="tab" aria-controls="categoriesTab" aria-selected="false">
+                    Gestão de Categorias
                 </button>
             </li>
         </ul>
@@ -36,10 +56,6 @@
                         <button class="btn btn-outline-primary" type="submit">Pesquisar</button>
                     </form>
                 </div>
-
-                @if(session('success'))
-                    <div class="alert alert-success">{{ session('success') }}</div>
-                @endif
 
                 <div class="card shadow-sm">
                     <div class="card-body p-0">
@@ -97,7 +113,6 @@
                                                     <button type="submit" class="btn btn-sm btn-outline-danger">Eliminar</button>
                                                 </form>
                                             @endif
-                                        </td>
                                         </td>
                                     </tr>
                                 @endforeach
@@ -165,20 +180,12 @@
                                             <ul class="dropdown-menu shadow">
                                                 <li><a class="dropdown-item" href="#"
                                                         onclick="filterByReason('all', this)">Todos</a></li>
-                                                <li>
-                                                    <hr class="dropdown-divider">
-                                                </li>
-                                                <li><a class="dropdown-item" href="#"
-                                                        onclick="filterByReason('spam', this)">Spam</a></li>
-                                                <li><a class="dropdown-item" href="#"
-                                                        onclick="filterByReason('fraud', this)">Fraude</a></li>
-                                                <li><a class="dropdown-item" href="#"
-                                                        onclick="filterByReason('inappropriate', this)">Inapropriado</a>
-                                                </li>
-                                                <li><a class="dropdown-item" href="#"
-                                                        onclick="filterByReason('misleading', this)">Enganoso</a></li>
-                                                <li><a class="dropdown-item" href="#"
-                                                        onclick="filterByReason('other', this)">Outro</a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item" href="#" onclick="filterByReason('spam', this)">Spam</a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="filterByReason('fraud', this)">Fraude</a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="filterByReason('inappropriate', this)">Inapropriado</a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="filterByReason('misleading', this)">Enganoso</a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="filterByReason('other', this)">Outro</a></li>
                                             </ul>
                                         </div>
                                     </th>
@@ -192,15 +199,10 @@
                                             <ul class="dropdown-menu shadow">
                                                 <li><a class="dropdown-item" href="#"
                                                         onclick="filterByStatus('all', this)">Todos</a></li>
-                                                <li>
-                                                    <hr class="dropdown-divider">
-                                                </li>
-                                                <li><a class="dropdown-item" href="#"
-                                                        onclick="filterByStatus('pending', this)">Pendente</a></li>
-                                                <li><a class="dropdown-item" href="#"
-                                                        onclick="filterByStatus('action_taken', this)">Ação Tomada</a></li>
-                                                <li><a class="dropdown-item" href="#"
-                                                        onclick="filterByStatus('rejected', this)">Rejeitado</a></li>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item" href="#" onclick="filterByStatus('pending', this)">Pendente</a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="filterByStatus('action_taken', this)">Ação Tomada</a></li>
+                                                <li><a class="dropdown-item" href="#" onclick="filterByStatus('rejected', this)">Rejeitado</a></li>
                                             </ul>
                                         </div>
                                     </th>
@@ -215,8 +217,7 @@
                             </thead>
                             <tbody>
                                 @php
-                                    function reasonColor($reason)
-                                    {
+                                    function reasonColor($reason) {
                                         return match ($reason) {
                                             'inappropriate' => 'bg-danger text-white',
                                             'fraud' => 'bg-warning text-dark',
@@ -226,9 +227,7 @@
                                             default => 'bg-light text-dark',
                                         };
                                     }
-
-                                    function translateReason($reason)
-                                    {
+                                    function translateReason($reason) {
                                         return match ($reason) {
                                             'inappropriate' => 'Inapropriado',
                                             'fraud' => 'Fraude',
@@ -238,9 +237,7 @@
                                             default => ucfirst($reason),
                                         };
                                     }
-
-                                    function translateStatus($status)
-                                    {
+                                    function translateStatus($status) {
                                         return match ($status) {
                                             'pending' => 'Pendente',
                                             'action_taken' => 'Ação Tomada',
@@ -333,6 +330,57 @@
                     </nav>
                 </div>
             </div>
+
+            {{-- Categories Tab (NOVO) --}}
+            <div class="tab-pane fade" id="categoriesTab" role="tabpanel" aria-labelledby="categories-tab">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="mb-0">Gestão de Categorias</h4>
+                    <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+                        <i class="bi bi-plus-lg"></i> Adicionar Categoria
+                    </button>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body p-0">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Nº Eventos Associados</th>
+                                    <th class="text-end">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($categories as $category)
+                                    <tr>
+                                        <td>{{ $category->id }}</td>
+                                        <td class="fw-bold">{{ $category->name }}</td>
+                                        <td>{{ $category->events()->count() }}</td>
+                                        <td class="text-end">
+                                            <form action="{{ route('admin.categories.delete', $category->id) }}" method="POST"
+                                                class="d-inline"
+                                                onsubmit="return confirm('Tem a certeza? Se houver eventos nesta categoria, ela não poderá ser apagada.');">
+                                                @csrf @method('DELETE')
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="text-center text-muted py-4">
+                                            Nenhuma categoria encontrada.
+                                        </td>
+                                    </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
 
@@ -406,6 +454,32 @@
 
                     <button type="button" class="btn btn-secondary ms-auto" data-bs-dismiss="modal">Fechar</button>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    {{-- Category POP-UP --}}
+    <div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content shadow">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold">Adicionar Nova Categoria</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form action="{{ route('admin.categories.store') }}" method="POST">
+                    @csrf
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="categoryName" class="form-label">Nome da Categoria</label>
+                            <input type="text" class="form-control" id="categoryName" name="name" required
+                                placeholder="Ex: Conferência, Workshop...">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success">Criar Categoria</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

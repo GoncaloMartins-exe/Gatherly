@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Report;
+use App\Models\Category; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
@@ -30,7 +31,7 @@ class AdminController extends Controller
         } else {
             $users->orderBy('id', 'asc');
         }
-        // Define a chave de paginação específica
+        
         $users = $users->paginate(10, ['*'], 'users_page');
 
         // Reports
@@ -38,7 +39,10 @@ class AdminController extends Controller
             ->orderByDesc('created_at')
             ->paginate(10, ['*'], 'reports_page');
 
-        return view('pages.admin.users', compact('users', 'query', 'reports'));
+        // Recuperar as categorias para enviar para a view
+        $categories = Category::orderBy('name', 'asc')->get();
+
+        return view('pages.admin.users', compact('users', 'query', 'reports', 'categories'));
     }
 
     /**
@@ -167,5 +171,33 @@ class AdminController extends Controller
         $user->save();
 
         return redirect()->route('admin.users')->with('success', 'Perfil do utilizador atualizado com sucesso.');
+    }
+
+    // --- MÉTODOS DE CATEGORIAS ---
+
+    public function storeCategory(Request $request)
+    {
+        Gate::authorize('admin.view'); 
+
+        $validated = $request->validate([
+            'name' => 'required|string|max:50|unique:category,name',
+        ]);
+
+        Category::create($validated);
+
+        return redirect()->back()->with('success', 'Categoria criada com sucesso.');
+    }
+
+    public function destroyCategory(Category $category)
+    {
+        Gate::authorize('admin.view');
+
+        if ($category->events()->exists()) {
+            return back()->with('error', 'Não é possível apagar esta categoria porque existem eventos associados a ela.');
+        }
+
+        $category->delete();
+
+        return redirect()->back()->with('success', 'Categoria eliminada.');
     }
 }

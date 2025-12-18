@@ -140,6 +140,10 @@ Route::prefix('admin')->middleware('auth')->controller(AdminController::class)->
 
     // Atualizar status do report via modal
     Route::patch('/reports/{report}/status', 'updateReportStatus')->name('admin.reports.status');
+
+    // Adicionar Categorias
+    Route::post('/categories', 'storeCategory')->name('admin.categories.store');
+    Route::delete('/categories/{category}', 'destroyCategory')->name('admin.categories.delete');
 }); 
 
 // Rota para eliminar comentários via Admin
