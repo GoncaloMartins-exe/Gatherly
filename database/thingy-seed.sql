@@ -100,7 +100,7 @@ CREATE TABLE password_reset_tokens (
 CREATE TABLE Event (
     id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     title VARCHAR(100) NOT NULL,
-    description VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
     start_date TIMESTAMP NOT NULL,
     end_date TIMESTAMP NOT NULL,
     location VARCHAR(100) NOT NULL,

@@ -1,393 +1,258 @@
-let currentTypeFilter = 'all';
 let currentStatusFilter = 'all';
 let currentReasonFilter = 'all';
-let currentSortDirection = 'asc';
+let currentSortDirection = 'desc';
 
 document.addEventListener('DOMContentLoaded', function () {
     
-    // --- Lógica de Tabs ---
-    const activeTabId = localStorage.getItem('activeAdminTab');
-    if (activeTabId) {
-        const triggerEl = document.querySelector('#' + activeTabId);
-        if (triggerEl) {
-            const tabInstance = new bootstrap.Tab(triggerEl);
-            tabInstance.show();
-        }
-    }
-
-    // Forçar a Tab "Reports" se houver filtros na URL
+    // --- 1. GESTÃO DE TABS (PRIORIDADE AO SERVIDOR) ---
+    let tabToActivate = activeTabFromServer; 
+    
+    // Só verifica localStorage se o servidor disse 'users' (default) e não há queries
+    // Isto impede que o localStorage sobreponha uma ação explicita do backend
     const urlParams = new URLSearchParams(window.location.search);
+    const hasParams = urlParams.has('active_tab') || urlParams.has('reports_page') || urlParams.has('users_page') || urlParams.has('categories_page');
     
-    if (urlParams.has('reports_page') || urlParams.has('report_filter_type')) {
-        const reportsTabButton = document.getElementById('reports-tab');
-        const reportsTabContent = document.getElementById('reportsTab');
-        const usersTabButton = document.getElementById('users-tab');
-        const usersTabContent = document.getElementById('usersTab');
-
-        if (reportsTabButton && reportsTabContent && usersTabButton && usersTabContent) {
-             usersTabButton.classList.remove('active');
-             usersTabContent.classList.remove('show', 'active');
-             usersTabButton.setAttribute('aria-selected', 'false');
-
-             reportsTabButton.classList.add('active');
-             reportsTabContent.classList.add('show', 'active');
-             reportsTabButton.setAttribute('aria-selected', 'true');
-        }
+    if (!hasParams) {
+        const storedTab = localStorage.getItem('activeAdminTab');
+        if (storedTab) tabToActivate = storedTab.replace('-tab', '');
     }
-    
-    const tabButtons = document.querySelectorAll('button[data-bs-toggle="tab"]');
-    tabButtons.forEach(btn => {
-        btn.addEventListener('shown.bs.tab', function (event) {
-            localStorage.setItem('activeAdminTab', event.target.id);
-        });
+
+    const triggerEl = document.querySelector(`#${tabToActivate}-tab`);
+    if (triggerEl) {
+        const tabInstance = new bootstrap.Tab(triggerEl);
+        tabInstance.show();
+    }
+
+    // Listener para guardar no localStorage (apenas para conforto visual sem reload)
+    document.querySelectorAll('button[data-bs-toggle="tab"]').forEach(btn => {
+        btn.addEventListener('shown.bs.tab', (e) => localStorage.setItem('activeAdminTab', e.target.id));
     });
 
-    // --- Indicador de Ordenação ---
-    const indicator = document.getElementById('reportDateSortIndicator');
-    if (indicator) {
-        indicator.innerHTML = currentSortDirection === 'asc' 
-            ? '<i class="bi bi-caret-down-fill small-icon"></i>'
-            : '<i class="bi bi-caret-up-fill small-icon"></i>';
-    }
-    
-    sortReportsByDate(true); 
-
-    // --- Lógica do Modal ---
-    const statusSelect = document.getElementById('modalReportStatusSelect');
-    const updateBtn = document.getElementById('updateReportStatusBtn');
-    const modalEl = document.getElementById('reportModal');
-    const blockUserBtn = document.getElementById('btnBlockUser');
-    
-    const statusTranslations = {
-        'pending': 'Pendente',
-        'action_taken': 'Ação Tomada',
-        'rejected': 'Rejeitado'
-    };
-
-    const reasonTranslations = {
-        'spam': 'Spam',
-        'fraud': 'Fraude',
-        'inappropriate': 'Inapropriado',
-        'misleading': 'Enganoso',
-        'other': 'Outro'
-    };
-
-    function updateBlockButtonUI(isBlocked) {
-        if (!blockUserBtn) return;
-        
-        blockUserBtn.dataset.isBlocked = isBlocked;
-
-        if (isBlocked) {
-            blockUserBtn.classList.remove('btn-outline-danger');
-            blockUserBtn.classList.add('btn-success');
-            blockUserBtn.innerHTML = '<i class="bi bi-person-check-fill"></i> <span class="ms-1">Desbloquear</span>';
-            blockUserBtn.title = "Desbloquear este utilizador";
-        } else {
-            blockUserBtn.classList.remove('btn-success');
-            blockUserBtn.classList.add('btn-outline-danger');
-            blockUserBtn.innerHTML = '<i class="bi bi-person-slash-fill"></i> <span class="ms-1">Bloquear</span>';
-            blockUserBtn.title = "Bloquear este utilizador";
-        }
-    }
-
-    if (modalEl) {
-        const bsModal = new bootstrap.Modal(modalEl);
-
-        document.querySelectorAll('.verReportBtn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                const reportId = this.dataset.id;
-
-                document.getElementById('modalReportId').textContent = reportId;
-
-                const modalEvent = document.getElementById('modalReportEvent');
-                modalEvent.textContent = this.dataset.event;
-                modalEvent.href = this.dataset.eventlink || "#";
-                modalEvent.classList.toggle('text-muted', !this.dataset.eventlink);
-
-                document.getElementById('modalReportReporter').textContent = this.dataset.reporter;
-
-                const reason = this.dataset.reason.toLowerCase();
-                const modalReason = document.getElementById('modalReportReason');
-                
-                modalReason.textContent = reasonTranslations[reason] || (reason.charAt(0).toUpperCase() + reason.slice(1));
-                
-                modalReason.className = "badge " + ({
-                    fraud: "bg-warning text-dark",
-                    spam: "bg-info text-dark",
-                    inappropriate: "bg-danger text-white",
-                    misleading: "bg-secondary text-white",
-                    other: "bg-primary text-white"
-                }[reason] || "bg-light text-dark");
-
-                document.getElementById('modalReportDetails').textContent = this.dataset.details || '—';
-
-                statusSelect.value = this.dataset.status.toLowerCase();
-                updateBtn.dataset.reportId = reportId;
-
-                document.getElementById('modalReportDate').textContent = this.dataset.date || '—';
-
-                const commentId = this.getAttribute('data-comment-id');
-                const commentContent = this.getAttribute('data-comment-content'); 
-
-                const commentAuthorId = this.getAttribute('data-comment-author-id');
-                const commentAuthorName = this.getAttribute('data-comment-author-name');
-                const isBlocked = this.getAttribute('data-comment-author-blocked') === '1';
-                
-                const commentSection = document.getElementById('modalCommentSection');
-                const commentContentDiv = document.getElementById('modalCommentContent');
-                const deleteForm = document.getElementById('modalDeleteCommentForm');
-
-                const authorNameSpan = document.getElementById('modalCommentAuthorName');
-                const authorIdSpan = document.getElementById('modalCommentAuthorId');
-
-                if (commentId) {
-                    if(commentSection) commentSection.classList.remove('d-none');
-                    if(commentContentDiv) commentContentDiv.textContent = commentContent;
-                    
-                    if(authorNameSpan) authorNameSpan.textContent = commentAuthorName || 'Desconhecido';
-                    if(authorIdSpan) authorIdSpan.textContent = commentAuthorId || '-';
-                    
-                    if(blockUserBtn) {
-                        blockUserBtn.dataset.userId = commentAuthorId;
-                        blockUserBtn.disabled = false;
-                        updateBlockButtonUI(isBlocked);
-                    }
-                    
-                    if(deleteForm) {
-                        deleteForm.classList.remove('d-none');
-                        deleteForm.action = '/admin/comments/' + commentId; 
-                    }
-                } else {
-                    if(commentSection) commentSection.classList.add('d-none');
-                    if(commentContentDiv) commentContentDiv.textContent = '';
-                    if(deleteForm) deleteForm.classList.add('d-none');
-                }
-
-                bsModal.show();
-            });
-        });
-
-        // Lógica de Atualizar Status (AJAX)
-        updateBtn.addEventListener('click', function () {
-            const reportId = this.dataset.reportId;
-            const newStatus = statusSelect.value;
-            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-            fetch(`/admin/reports/${reportId}/status`, {
-                method: 'PATCH',
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken,
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({ status: newStatus })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.success) {
-                    const row = document.querySelector(`.verReportBtn[data-id="${reportId}"]`).closest('tr');
-                    
-                    const displayStatus = statusTranslations[newStatus] || newStatus;
-                    
-                    const statusColumnIndex = 5;
-
-                    if(row.children[statusColumnIndex]) {
-                        row.children[statusColumnIndex].textContent = displayStatus;
-                    }
-                    
-                    row.setAttribute('data-status', newStatus); 
-
-                    const btn = row.querySelector('.verReportBtn');
-                    btn.dataset.status = newStatus;
-
-                    applyFilters(); 
-
-                    bsModal.hide();
-                } else {
-                    alert(data.message || 'Erro ao atualizar status.');
-                }
-            })
-            .catch(err => {
-                console.error(err);
-                alert('Erro na requisição. Verifica o console para detalhes.');
-            });
-        });
-
-        if (blockUserBtn) {
-            blockUserBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-
-                const userId = this.dataset.userId;
-                const currentlyBlocked = this.dataset.isBlocked === 'true'; 
-                const actionText = currentlyBlocked ? "desbloquear" : "bloquear";
-
-                if (!userId) { alert('Erro: ID não encontrado.'); return; }
-
-                if (!confirm(`Tem a certeza que deseja ${actionText} este utilizador?`)) {
-                    return;
-                }
-
-                const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-                
-                fetch(`/admin/users/${userId}/block`, { 
-                    method: 'PATCH',
-                    headers: {
-                        'X-CSRF-TOKEN': csrfToken,
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json'
-                    }
-                })
-                .then(res => {
-                    if (!res.ok) throw new Error(`Erro HTTP: ${res.status}`);
-                    return res.json();
-                })
-                .then(data => {
-                    if (data.success) {
-                        alert(data.message);
-                        
-                        updateBlockButtonUI(!currentlyBlocked);
-                        
-                        document.querySelectorAll(`.verReportBtn[data-comment-author-id="${userId}"]`).forEach(btn => {
-                            btn.setAttribute('data-comment-author-blocked', currentlyBlocked ? '0' : '1');
-                        });
-
-                        const userListBtn = document.querySelector(`.user-list-block-btn[data-user-id="${userId}"]`);
-                        
-                        if (userListBtn) {
-                            const isNowBlocked = !currentlyBlocked;
-
-                            if (isNowBlocked) {
-                                userListBtn.classList.remove('btn-warning');
-                                userListBtn.classList.add('btn-success');
-                                userListBtn.textContent = 'Desbloquear';
-                            } else {
-                                userListBtn.classList.remove('btn-success');
-                                userListBtn.classList.add('btn-warning');
-                                userListBtn.textContent = 'Bloquear';
-                            }
-                        }
-
-                    } else {
-                        alert(data.message || 'Erro ao alterar estado do utilizador.');
-                    }
-                })
-                .catch(err => {
-                    console.error('Erro no Fetch:', err);
-                    alert('Erro na requisição.');
-                });
-            });
-        }
-    }
+    // --- 2. RESTO DA INICIALIZAÇÃO ---
+    updateSortIndicator();
+    sortReportsByDate(false);
+    setupModalListeners();
 });
 
-function applyFilters() {
-    const rows = document.querySelectorAll('.report-row');
+// --- FILTROS ---
 
-    rows.forEach(row => {
-        const rowType = row.getAttribute('data-type');
-        const rowStatus = row.getAttribute('data-status');
-        const rowReason = row.getAttribute('data-reason');
-
-        const activeTypeFilter = new URLSearchParams(window.location.search).get('report_filter_type') || 'all';
-
-        const typeMatch = (activeTypeFilter === 'all') || (rowType === activeTypeFilter);
-        const statusMatch = (currentStatusFilter === 'all') || (rowStatus === currentStatusFilter);
-        const reasonMatch = (currentReasonFilter === 'all') || (rowReason === currentReasonFilter);
-
-        if (typeMatch && statusMatch && reasonMatch) {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
-    });
-}
-
+// SERVER-SIDE: Filtro por TIPO (Recarrega a página)
 window.filterReports = function(type, button) {
-    document.querySelectorAll('#reportsTab .filter-btn').forEach(btn => {
-        btn.classList.remove('btn-primary');
-        btn.classList.add('btn-outline-primary');
-    });
-    button.classList.remove('btn-outline-primary');
-    button.classList.add('btn-primary');
-    
-    const typeColumns = document.querySelectorAll('.report-type-col');
-    const showTypeColumn = type === 'all';
-    
-    typeColumns.forEach(col => {
-        col.style.display = showTypeColumn ? 'table-cell' : 'none';
-    });
-
+    button.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
     const url = new URL(window.location.href);
     
-    if (type !== 'all') {
-        url.searchParams.set('report_filter_type', type);
-    } else {
-        url.searchParams.delete('report_filter_type');
-    }
+    if (type !== 'all') url.searchParams.set('report_filter_type', type);
+    else url.searchParams.delete('report_filter_type');
     
-    url.searchParams.delete('reports_page');
-
+    url.searchParams.delete('reports_page'); // Reset paginação
+    url.searchParams.set('active_tab', 'reports'); // FORÇA A TAB REPORTS
+    
     window.location.href = url.toString();
 };
 
-window.filterByStatus = function(status, item) {    
+// CLIENT-SIDE: Filtro por STATUS e MOTIVO
+window.filterByStatus = function(status, item) {    
     currentStatusFilter = status;
-    
-    const button = item.closest('.dropdown').querySelector('.dropdown-toggle');
-    const displayStatus = (status === 'all') ? 'Status' : item.innerText.trim();
-    button.childNodes[0].textContent = displayStatus + ' ';
-    applyFilters();
+    updateDropdownLabel(item, 'STATUS');
+    applyClientFilters();
 };
 
 window.filterByReason = function(reason, item) {
     currentReasonFilter = reason;
-    
-    const button = item.closest('.dropdown').querySelector('.dropdown-toggle');
-    const displayReason = (reason === 'all') ? 'Motivo' : item.innerText.trim();
-    button.childNodes[0].textContent = displayReason + ' ';
-    applyFilters();
+    updateDropdownLabel(item, 'MOTIVO');
+    applyClientFilters();
 };
 
-window.toggleDateSort = function(element) {
-    currentSortDirection = currentSortDirection === 'desc' ? 'asc' : 'desc';
+function updateDropdownLabel(item, defaultText) {
+    const btn = item.closest('.dropdown').querySelector('.dropdown-toggle');
+    const text = item.innerText.trim();
+    btn.innerText = (text === 'Todos') ? defaultText : text;
+}
 
-    const indicator = document.getElementById('reportDateSortIndicator');
-    if (currentSortDirection === 'desc') {
-        indicator.innerHTML = '<i class="bi bi-caret-up-fill small-icon"></i>'; 
-    } else {
-        indicator.innerHTML = '<i class="bi bi-caret-down-fill small-icon"></i>';
-    }
+function applyClientFilters() {
+    const rows = document.querySelectorAll('.report-row');
+    let visibleCount = 0;
 
-    sortReportsByDate();
-};
-
-function sortReportsByDate(initialSort = false) {
-    const tableBody = document.querySelector('#reportsTab .table tbody');
-    if (!tableBody) return;
-
-    const rows = Array.from(tableBody.querySelectorAll('.report-row'));
-
-    rows.sort((a, b) => {
-        const dateA = a.dataset.timestamp ? parseInt(a.dataset.timestamp) : 0;
-        const dateB = b.dataset.timestamp ? parseInt(b.dataset.timestamp) : 0;
-
-        const idA = parseInt(a.querySelector('.verReportBtn').dataset.id || 0);
-        const idB = parseInt(b.querySelector('.verReportBtn').dataset.id || 0);
+    rows.forEach(row => {
+        const sMatch = (currentStatusFilter === 'all') || (row.dataset.status === currentStatusFilter);
+        const rMatch = (currentReasonFilter === 'all') || (row.dataset.reason === currentReasonFilter);
         
-        let comparison = 0;
-
-        if (dateA > dateB) { comparison = 1; } 
-        else if (dateA < dateB) { comparison = -1; }
-        
-        if (comparison === 0) {
-            if (idA > idB) { comparison = 1; } 
-            else if (idA < idB) { comparison = -1; }
+        if (sMatch && rMatch) {
+            row.style.display = '';
+            visibleCount++;
+        } else {
+            row.style.display = 'none';
         }
-        
-        return currentSortDirection === 'asc' ? comparison : comparison * -1;
     });
 
-    rows.forEach(row => tableBody.appendChild(row));
-    
-    applyFilters();
+    const noMsg = document.getElementById('noReportsFilteredMsg');
+    if (noMsg) noMsg.style.display = (visibleCount === 0 && rows.length > 0) ? '' : 'none';
+}
+
+// --- ORDENAÇÃO ---
+
+window.toggleDateSort = function() {
+    currentSortDirection = currentSortDirection === 'desc' ? 'asc' : 'desc';
+    updateSortIndicator();
+    sortReportsByDate(true);
+};
+
+function updateSortIndicator() {
+    const el = document.getElementById('reportDateSortIndicator');
+    if(el) el.innerHTML = currentSortDirection === 'asc' ? '<i class="bi bi-arrow-up"></i>' : '<i class="bi bi-arrow-down"></i>';
+}
+
+function sortReportsByDate(doSort) {
+    const tbody = document.querySelector('#reportsTable tbody');
+    if (!tbody) return;
+
+    const rows = Array.from(tbody.querySelectorAll('.report-row'));
+    if (rows.length === 0) return;
+
+    rows.sort((a, b) => {
+        const tA = parseInt(a.dataset.timestamp || 0);
+        const tB = parseInt(b.dataset.timestamp || 0);
+        return currentSortDirection === 'asc' ? tA - tB : tB - tA;
+    });
+
+    rows.forEach(row => tbody.insertBefore(row, tbody.firstChild));
+}
+
+// --- MODAL ---
+
+function setupModalListeners() {
+    const modalEl = document.getElementById('reportModal');
+    if (!modalEl) return;
+
+    const bsModal = new bootstrap.Modal(modalEl);
+    const statusSelect = document.getElementById('modalReportStatusSelect');
+    const updateBtn = document.getElementById('updateReportStatusBtn');
+    const blockUserBtn = document.getElementById('btnBlockUser');
+
+    // Botões "Analisar"
+    document.querySelectorAll('.verReportBtn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const d = this.dataset;
+
+            document.getElementById('modalReportId').textContent = d.id;
+            const link = document.getElementById('modalReportEvent');
+            link.textContent = d.event;
+            link.href = d.eventlink || '#';
+            
+            document.getElementById('modalReportReporter').textContent = d.reporter;
+            document.getElementById('modalReportDate').textContent = d.date;
+            document.getElementById('modalReportReason').textContent = d.reason.toUpperCase();
+            document.getElementById('modalReportDetails').textContent = d.details || 'Sem detalhes.';
+
+            statusSelect.value = d.status;
+            updateBtn.dataset.reportId = d.id;
+
+            const section = document.getElementById('modalCommentSection');
+            if (d.commentId) {
+                section.classList.remove('d-none');
+                document.getElementById('modalCommentContent').textContent = d.commentContent;
+                document.getElementById('modalCommentAuthorName').textContent = d.commentAuthorName;
+                document.getElementById('modalCommentAuthorId').textContent = d.commentAuthorId;
+                
+                document.getElementById('modalDeleteCommentForm').action = `/admin/comments/${d.commentId}`;
+                configureBlockButton(blockUserBtn, d.commentAuthorBlocked === '1', d.commentAuthorId);
+            } else {
+                section.classList.add('d-none');
+            }
+
+            bsModal.show();
+        });
+    });
+
+    // Salvar Status
+    updateBtn.addEventListener('click', function() {
+        const id = this.dataset.reportId;
+        const status = statusSelect.value;
+        const btn = this;
+        
+        btn.disabled = true;
+        btn.innerHTML = '...';
+
+        fetch(`/admin/reports/${id}/status`, {
+            method: 'PATCH',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({ status: status })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if(data.success) {
+                const rowBtn = document.querySelector(`.verReportBtn[data-id="${id}"]`);
+                if(rowBtn) {
+                    rowBtn.dataset.status = status;
+                    rowBtn.closest('tr').dataset.status = status;
+                    const badge = rowBtn.closest('tr').querySelector('.status-cell span');
+                    badge.className = `badge ${getStatusClass(status)}`;
+                    badge.textContent = getStatusText(status);
+                    applyClientFilters();
+                }
+                bsModal.hide();
+            } else {
+                alert('Erro ao atualizar.');
+            }
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = 'Guardar';
+        });
+    });
+
+    // Bloquear User
+    if(blockUserBtn) {
+        blockUserBtn.addEventListener('click', function() {
+            const id = this.dataset.userId;
+            const isBlocked = this.dataset.isBlocked === 'true';
+            if(!confirm(isBlocked ? 'Desbloquear utilizador?' : 'Bloquear utilizador?')) return;
+
+            fetch(`/admin/users/${id}/block`, {
+                method: 'PATCH',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                }
+            })
+            .then(r => r.json())
+            .then(data => {
+                if(data.success) {
+                    configureBlockButton(this, !isBlocked, id);
+                    document.querySelectorAll(`.verReportBtn[data-comment-author-id="${id}"]`).forEach(btn => {
+                        btn.dataset.commentAuthorBlocked = (!isBlocked) ? '1' : '0';
+                    });
+                    alert(data.message);
+                }
+            });
+        });
+    }
+}
+
+function configureBlockButton(btn, isBlocked, userId) {
+    btn.dataset.userId = userId;
+    btn.dataset.isBlocked = isBlocked;
+    if (isBlocked) {
+        btn.className = 'btn btn-sm btn-success text-start';
+        btn.innerHTML = '<i class="bi bi-unlock me-2"></i>Desbloquear Autor';
+    } else {
+        btn.className = 'btn btn-sm btn-outline-warning text-start';
+        btn.innerHTML = '<i class="bi bi-person-slash me-2"></i>Bloquear Autor';
+    }
+}
+
+function getStatusClass(s) {
+    if(s === 'pending') return 'bg-warning text-dark';
+    if(s === 'action_taken') return 'bg-success';
+    return 'bg-secondary';
+}
+function getStatusText(s) {
+    if(s === 'pending') return 'Pendente';
+    if(s === 'action_taken') return 'Resolvido';
+    return 'Rejeitado';
 }

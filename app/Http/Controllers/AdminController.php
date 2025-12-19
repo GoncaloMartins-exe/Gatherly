@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Report;
-use App\Models\Category; 
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
@@ -19,32 +19,56 @@ class AdminController extends Controller
         // 1. Autorização
         Gate::authorize('admin.view');
 
-        // 2. Pesquisa 
-        $query = $request->input('query');
+        // 2. Determinar a Tab Ativa (para o Blade e JS saberem onde ficar)
+        $activeTab = $request->input('active_tab', 'users');
 
-        // Users
-        $users = User::query();
+        // 3. Pesquisa de Users
+        $query = $request->input('query');
+        $usersQuery = User::query();
 
         if ($query) {
-            $users->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$query])
+            $usersQuery->whereRaw("tsvectors @@ plainto_tsquery('english', ?)", [$query])
                 ->orderByRaw("ts_rank(tsvectors, plainto_tsquery('english', ?)) DESC", [$query]);
         } else {
-            $users->orderBy('id', 'asc');
+            $usersQuery->orderBy('id', 'asc');
         }
-        
-        $users = $users->paginate(10, ['*'], 'users_page');
 
-        // Reports
-        $reports = Report::with(['event', 'reporter'])
-            ->orderByDesc('created_at')
-            ->paginate(10, ['*'], 'reports_page');
+        // Paginação de Users: Mantém os parâmetros da URL (como query e active_tab)
+        $users = $usersQuery->paginate(10, ['*'], 'users_page')->withQueryString();
 
-        // Recuperar as categorias para enviar para a view
-        $categories = Category::orderBy('name', 'asc')->get();
 
-        return view('pages.admin.users', compact('users', 'query', 'reports', 'categories'));
+        // 4. Reports com Filtro de Servidor (CORREÇÃO DAS PÁGINAS VAZIAS)
+        $reportFilter = $request->input('report_filter_type', 'all');
+        $reportsQuery = Report::with(['event', 'reporter', 'comment.user']);
+
+        if ($reportFilter === 'comment') {
+            $reportsQuery->whereNotNull('comment_id'); // Apenas reports de comentários
+        } elseif ($reportFilter === 'event') {
+            $reportsQuery->whereNull('comment_id');    // Apenas reports de eventos
+        }
+
+        $reports = $reportsQuery->orderByDesc('created_at')
+            ->paginate(10, ['*'], 'reports_page')
+            ->withQueryString(); // Mantém o report_filter_type e active_tab nos links
+
+
+        // 5. Categorias (Também paginadas para manter consistência)
+        $categories = Category::withCount('events')
+            ->orderBy('name', 'asc')
+            ->paginate(10, ['*'], 'categories_page')
+            ->withQueryString();
+
+
+        // 6. Retorno da View
+        return view('pages.admin.users', [
+            'users' => $users,
+            'query' => $query,
+            'reports' => $reports,
+            'categories' => $categories,
+            'activeTab' => $activeTab, // Variável crucial enviada para o Blade
+            'reportFilter' => $reportFilter
+        ]);
     }
-
     /**
      * Alternar bloqueio (Ban/Unban).
      */
@@ -177,7 +201,7 @@ class AdminController extends Controller
 
     public function storeCategory(Request $request)
     {
-        Gate::authorize('admin.view'); 
+        Gate::authorize('admin.view');
 
         $validated = $request->validate([
             'name' => 'required|string|max:50|unique:category,name',
