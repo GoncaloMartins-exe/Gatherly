@@ -1,26 +1,26 @@
+// Variáveis globais para este script
 let map, marker, autocomplete;
 
-function initFormMap() {
+// Função principal chamada pelo Callback da API do Google
+window.initFormMap = function() {
     const mapElement = document.getElementById("map");
     
-    // Se não houver elemento mapa nesta página, sai (evita erros em páginas sem mapa)
+    // Se não houver elemento mapa nesta página, sai (evita erros)
     if (!mapElement) return;
 
-    // 1. Tentar obter valores existentes
+    // 1. Tentar obter valores existentes (ex: Edição ou Old Input)
     const latInput = document.getElementById('latitude');
     const lngInput = document.getElementById('longitude');
     
-    // Coordenadas padrão (Porto)
+    // Coordenadas padrão (Porto/FEUP)
     let initialLat = 41.1496; 
     let initialLng = -8.6110; 
 
-    // Se os inputs tiverem valores válidos (ex: Edição ou Old Input após erro), usa-os
+    // Se os inputs tiverem valores válidos, usa-os
     if (latInput && latInput.value && lngInput && lngInput.value) {
-        // Converter para float para garantir que o mapa aceita
         const parsedLat = parseFloat(latInput.value);
         const parsedLng = parseFloat(lngInput.value);
         
-        // Só usa se forem números válidos
         if (!isNaN(parsedLat) && !isNaN(parsedLng)) {
             initialLat = parsedLat;
             initialLng = parsedLng;
@@ -34,18 +34,20 @@ function initFormMap() {
         center: initialPos,
         zoom: 13,
         mapTypeControl: false,
-        streetViewControl: false
+        streetViewControl: false,
+        mapId: "FORM_MAP_ID" // Opcional, mas boa prática
     });
 
-    // 3. Colocar Marcador
+    // 3. Colocar Marcador (Draggable para permitir arrastar)
     marker = new google.maps.Marker({
         position: initialPos,
         map: map,
         draggable: true, 
-        animation: google.maps.Animation.DROP
+        animation: google.maps.Animation.DROP,
+        title: "Arrasta-me!"
     });
 
-    // 4. Configurar Autocomplete
+    // 4. Configurar Autocomplete (Barra de Pesquisa)
     const input = document.getElementById("location");
     if (input) {
         autocomplete = new google.maps.places.Autocomplete(input);
@@ -71,7 +73,7 @@ function initFormMap() {
         });
     }
 
-    // Listeners do Marcador e Mapa
+    // Listeners: Atualizar inputs quando o marcador é arrastado ou mapa clicado
     marker.addListener("dragend", () => {
         updateHiddenInputs(marker.getPosition());
     });
@@ -81,33 +83,19 @@ function initFormMap() {
         updateHiddenInputs(e.latLng);
     });
     
-    // Forçar atualização dos inputs logo no início (caso seja edição)
-    // Isto garante que se o user não mexer no mapa, os valores vão na mesma
-    if (latInput.value && lngInput.value) {
-        // Já estão preenchidos, não fazemos nada
-    } else {
-        // Se estiverem vazios, preenche com o default (Porto) ou deixa vazio?
-        // Deixar vazio é melhor para validação 'required', mas preencher evita erros.
-        // Vamos preencher com a posição inicial do pin
-        updateHiddenInputs({ lat: () => initialLat, lng: () => initialLng });
-    }
-}
+    // Inicializar os inputs hidden com a posição atual
+    updateHiddenInputs({ lat: () => initialLat, lng: () => initialLng });
+};
 
+// Função auxiliar para preencher os inputs hidden
 function updateHiddenInputs(location) {
-    // location pode ser um objeto Google LatLng ou um objeto simples nosso
+    // location pode ser um objeto Google LatLng (função) ou um objeto simples (propriedade)
     const lat = typeof location.lat === 'function' ? location.lat() : location.lat;
     const lng = typeof location.lng === 'function' ? location.lng() : location.lng;
 
-    document.getElementById("latitude").value = lat;
-    document.getElementById("longitude").value = lng;
+    const latInput = document.getElementById("latitude");
+    const lngInput = document.getElementById("longitude");
+
+    if (latInput) latInput.value = lat;
+    if (lngInput) lngInput.value = lng;
 }
-
-function updateHiddenInputs(location) {
-    const lat = typeof location.lat === 'function' ? location.lat() : location.lat;
-    const lng = typeof location.lng === 'function' ? location.lng() : location.lng;
-
-    document.getElementById("latitude").value = lat;
-    document.getElementById("longitude").value = lng;
-}
-
-window.initFormMap = initFormMap;

@@ -226,39 +226,75 @@ window.prepareCommentReport = function(commentId) {
     if (form) form.action = url;
 }
 
-// Lógica do Google Maps
-function initEventMap() {
+// 1. Função chamada pela API do Google Maps 
+window.initEventMap = function() {
     const mapElement = document.getElementById("event-map");
-    if (!mapElement || typeof window.eventLocationData === 'undefined') return;
+
+    // Validações de segurança
+    if (!mapElement) return;
+    if (!window.eventLocationData || window.eventLocationData.lat === null) return;
 
     const eventLocation = { 
-        lat: window.eventLocationData.lat, 
-        lng: window.eventLocationData.lng 
+        lat: parseFloat(window.eventLocationData.lat), 
+        lng: parseFloat(window.eventLocationData.lng) 
     };
 
     const map = new google.maps.Map(mapElement, {
         zoom: 15,
         center: eventLocation,
+        mapId: "EVENT_MAP_ID", // Resolve warnings de AdvancedMarker
         mapTypeControl: false,
         streetViewControl: true
     });
 
-    new google.maps.Marker({
-        position: eventLocation,
-        map: map,
-        title: window.eventLocationData.title,
-        animation: google.maps.Animation.DROP
-    });
-}
-
-const checkGoogleMapsInterval = setInterval(() => {
-    if (typeof google !== 'undefined' && typeof google.maps !== 'undefined') {
-        clearInterval(checkGoogleMapsInterval); 
-        initEventMap(); 
+    // Tenta usar o novo AdvancedMarkerElement, fallback para Marker antigo
+    try {
+        new google.maps.marker.AdvancedMarkerElement({
+            position: eventLocation,
+            map: map,
+            title: window.eventLocationData.title
+        });
+    } catch (e) {
+        new google.maps.Marker({
+            position: eventLocation,
+            map: map,
+            title: window.eventLocationData.title,
+            animation: google.maps.Animation.DROP
+        });
     }
-}, 100);
+};
 
-// Lógica de Voto 
+// 2. Preparar Report de Comentário
+window.prepareCommentReport = function(commentId) {
+    if (!window.commentReportRoute) {
+        console.error('Rota commentReportRoute não definida.');
+        return;
+    }
+    var url = window.commentReportRoute.replace(':id', commentId);
+    var form = document.getElementById('reportCommentForm');
+    if (form) form.action = url;
+};
+
+// 3. Funções de Edição
+window.editComment = function(commentId) {
+    const content = document.getElementById('comment-content-' + commentId);
+    const form = document.getElementById('edit-form-' + commentId);
+    if(content && form) {
+        content.classList.add('d-none');
+        form.classList.remove('d-none');
+    }
+};
+
+window.cancelEdit = function(commentId) {
+    const content = document.getElementById('comment-content-' + commentId);
+    const form = document.getElementById('edit-form-' + commentId);
+    if(content && form) {
+        form.classList.add('d-none');
+        content.classList.remove('d-none');
+    }
+};
+
+// 4. Lógica de Voto
 async function handleVote(commentId, type) {
     try {
         const csrfMeta = document.querySelector('meta[name="csrf-token"]');
@@ -312,9 +348,9 @@ function updateVoteInterface(commentId, data, clickedType) {
 
     if (!btnUp || !btnDown) return;
 
+    // Reset classes
     btnUp.classList.remove('text-primary', 'text-muted');
     btnDown.classList.remove('text-danger', 'text-muted');
-    
     if(iconUp) iconUp.classList.remove('bi-hand-thumbs-up-fill', 'bi-hand-thumbs-up');
     if(iconDown) iconDown.classList.remove('bi-hand-thumbs-down-fill', 'bi-hand-thumbs-down');
     

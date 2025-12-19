@@ -804,9 +804,8 @@
                                         </a>
                                     @endforeach
                                 </div>
-                                <a href="{{ route('events.files', $event->id) }}"
-                                    class="btn btn-light btn-sm w-100 text-muted">Ver Todos</a>
                             @endif
+                            <a href="{{ route('events.files', $event->id) }}" class="btn btn-light btn-sm w-100 text-muted">Ver Todos</a>
                         </div>
                     </div>
 
@@ -1138,58 +1137,27 @@
 @endsection
 
 @push('scripts')
-    {{-- 1. Script de Lógica do Mapa --}}
+    {{-- 1. Passar Variáveis do PHP para o JavaScript Globalmente --}}
     <script>
-        (function() {
-            const renderMap = () => {
-                const mapElement = document.getElementById('event-map');
-                // Se a div não existir, aborta
-                if (!mapElement) {
-                    return;
-                }
-                // Dados Blade
-                const lat = {{ $event->latitude ?? 'null' }};
-                const lng = {{ $event->longitude ?? 'null' }};
+        // Definir rota globalmente
+        window.commentReportRoute = "{{ route('comments.report', ':id') }}";
 
-                if (lat === null || lng === null) {
-                    return;
-                }
-                const position = { lat: lat, lng: lng };
-                // Criar o Mapa
-                const map = new google.maps.Map(mapElement, {
-                    zoom: 15,
-                    center: position,
-                    mapId: 'DEMO_MAP_ID',
-                    disableDefaultUI: false,
-                });
-                // Adicionar Marcador
-                new google.maps.Marker({
-                    position: position,
-                    map: map,
-                    title: "{!! $event->title !!}",
-                    animation: google.maps.Animation.DROP 
-                });
-            };
-            window.initEventMap = function() {
-                if (document.readyState === "complete" || document.readyState === "interactive") {
-                    renderMap();
-                } else {
-                    document.addEventListener("DOMContentLoaded", renderMap);
-                }
-            };
-        })();
+        // Definir dados do mapa globalmente
+        window.eventLocationData = {
+            lat: {{ $event->latitude ?? 'null' }},
+            lng: {{ $event->longitude ?? 'null' }},
+            title: @json($event->title) 
+        };
     </script>
 
-    {{-- 2. Carregar API da Google  --}}
+    {{-- 2. Carregar o teu Script de Lógica --}}
+    <script src="{{ asset('js/event_poll.js') }}"></script>
+
+    {{-- 3. Carregar API da Google --}}
     @if($event->latitude && $event->longitude)
-        <script src="https://maps.googleapis.com/maps/api/js?key={{ env('GOOGLE_MAPS_API_KEY') }}&loading=async&callback=initEventMap"
-                async defer>
+        <script 
+            src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google.maps_api_key') }}&loading=async&libraries=marker&callback=initEventMap"
+            async defer>
         </script>
     @endif
-
-    <script>
-        const commentReportRoute = "{{ route('comments.report', ':id') }}";
-    </script>
-
-    <script src="{{ asset('js/event_poll.js') }}"></script>
 @endpush
