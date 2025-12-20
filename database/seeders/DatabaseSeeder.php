@@ -48,7 +48,7 @@ class DatabaseSeeder extends Seeder
         // =================================================================
         // 2. GERAÇÃO 
         // =================================================================
-        $this->command->info('🚀 A iniciar o Populate Ultra-Realista...');
+        $this->command->info('A iniciar o Populate Ultra-Realista...');
 
         $newUsers = User::factory(60)->create();
         $allUsers = User::all();
@@ -193,7 +193,7 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        $this->command->info('✅ CONCLUÍDO! O Gatherly está super realista.');
+        $this->command->info('✅ CONCLUÍDO!');
     }
 }
 
