@@ -9,13 +9,19 @@ set -euo pipefail
 
 cd /var/www
 
-# Ensure Laravel runtime directories exist
-mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache
+# 1. Garantir que TODA a estrutura de pastas existe (incluindo a de uploads)
 mkdir -p storage/app/public
 mkdir -p storage/framework/{cache,sessions,views} 
+mkdir -p bootstrap/cache
 
+# 2. Corrigir permissões antes de tentar criar o link
+chown -R www-data:www-data storage bootstrap/cache
+
+# 3. Limpar links antigos ou pastas que possam causar conflito
 rm -rf public/storage
-php artisan storage:link
+
+# 4. Criar o link simbólico de forma limpa
+php artisan storage:link --force || true
 
 chown -R www-data:www-data storage bootstrap/cache public/storage
 
