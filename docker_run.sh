@@ -1,57 +1,42 @@
 #!/usr/bin/env bash
-# -------------------------------------------------------------------
-# docker_run.sh — Entrypoint script for LBAW Laravel + Nginx container
-#
-# This script prepares Laravel’s caches for production
-# and starts both PHP-FPM (background) and Nginx (foreground).
-# -------------------------------------------------------------------
 set -euo pipefail
 
 cd /var/www
 
-# 1. Garantir que TODA a estrutura de pastas existe (incluindo a de uploads)
+# 1. Garantir que as pastas de destino e do sistema existem
 mkdir -p storage/app/public
 mkdir -p storage/framework/{cache,sessions,views} 
 mkdir -p bootstrap/cache
+mkdir -p public  # Garante que a pasta public existe
 
-# 2. Corrigir permissões antes de tentar criar o link
-chown -R www-data:www-data storage bootstrap/cache
+# 2. Corrigir permissões iniciais
+chown -R www-data:www-data storage bootstrap/cache public
 
 # 3. Limpar links antigos ou pastas que possam causar conflito
 rm -rf public/storage
 
-# 4. Criar o link simbólico de forma limpa
-php artisan storage:link --force || true
+# 4. Criar o link simbólico de forma forçada
+# Usamos o comando nativo do linux 'ln' se o artisan falhar por algum motivo
+php artisan storage:link --force || ln -s /var/www/storage/app/public /var/www/public/storage
 
-chown -R www-data:www-data storage bootstrap/cache public/storage
+# 5. Corrigir permissões apenas no que existe
+chown -R www-data:www-data storage bootstrap/cache
+if [ -e public/storage ]; then
+    chown -h www-data:www-data public/storage
+fi
 
-# Clear and cache Laravel configuration for faster boot
-php artisan config:clear
-php artisan route:clear
-php artisan view:clear
-php artisan cache:clear
-
-# Rebuild optimized caches
+# Limpar e fazer cache
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
-# -------------------------------------------------------------------
-# Configuração do CRON 
-# -------------------------------------------------------------------
-
-# 1. TRUQUE IMPORTANTE: Copiar as variáveis de ambiente do Docker para onde o Cron as consiga ler.
+# --- Configuração do CRON ---
 printenv >> /etc/environment
-
-# 2. Configurar o Cron Job
 echo "* * * * * cd /var/www && /usr/local/bin/php artisan schedule:run >> /var/www/storage/logs/cron.log 2>&1" > cronfile
-
 crontab cronfile
 rm cronfile
 cron
 
-# Start PHP-FPM in background
+# Iniciar serviços
 php-fpm -D
-
-# Start nginx in foreground (keeps container alive)
 exec nginx -g "daemon off;"
