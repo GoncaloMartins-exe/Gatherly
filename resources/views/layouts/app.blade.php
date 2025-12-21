@@ -28,7 +28,6 @@
 
     {{-- Script Principal --}}
     @vite(['resources/js/app.js']) 
-    @stack('scripts')
 </head>
 
 <body class="d-flex flex-column min-vh-100 bg-light">

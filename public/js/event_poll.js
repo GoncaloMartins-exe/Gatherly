@@ -247,7 +247,6 @@ window.initEventMap = function() {
         streetViewControl: true
     });
 
-    // Tenta usar o novo AdvancedMarkerElement, fallback para Marker antigo
     try {
         new google.maps.marker.AdvancedMarkerElement({
             position: eventLocation,

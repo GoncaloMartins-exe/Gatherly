@@ -1,3 +1,4 @@
+{
 // Variáveis globais para este script
 let map, marker, autocomplete;
 
@@ -5,10 +6,10 @@ let map, marker, autocomplete;
 window.initFormMap = function() {
     const mapElement = document.getElementById("map");
     
-    // Se não houver elemento mapa nesta página, sai (evita erros)
+    // Se não houver elemento mapa nesta página, sai 
     if (!mapElement) return;
 
-    // 1. Tentar obter valores existentes (ex: Edição ou Old Input)
+    // 1. Tentar obter valores existentes
     const latInput = document.getElementById('latitude');
     const lngInput = document.getElementById('longitude');
     
@@ -35,10 +36,10 @@ window.initFormMap = function() {
         zoom: 13,
         mapTypeControl: false,
         streetViewControl: false,
-        mapId: "FORM_MAP_ID" // Opcional, mas boa prática
+        mapId: "FORM_MAP_ID" 
     });
 
-    // 3. Colocar Marcador (Draggable para permitir arrastar)
+    // 3. Colocar Marcador
     marker = new google.maps.Marker({
         position: initialPos,
         map: map,
@@ -47,7 +48,7 @@ window.initFormMap = function() {
         title: "Arrasta-me!"
     });
 
-    // 4. Configurar Autocomplete (Barra de Pesquisa)
+    // 4. Configurar Autocomplete 
     const input = document.getElementById("location");
     if (input) {
         autocomplete = new google.maps.places.Autocomplete(input);
@@ -73,7 +74,6 @@ window.initFormMap = function() {
         });
     }
 
-    // Listeners: Atualizar inputs quando o marcador é arrastado ou mapa clicado
     marker.addListener("dragend", () => {
         updateHiddenInputs(marker.getPosition());
     });
@@ -89,7 +89,7 @@ window.initFormMap = function() {
 
 // Função auxiliar para preencher os inputs hidden
 function updateHiddenInputs(location) {
-    // location pode ser um objeto Google LatLng (função) ou um objeto simples (propriedade)
+    // location pode ser um objeto Google LatLng (função) ou um objeto simples
     const lat = typeof location.lat === 'function' ? location.lat() : location.lat;
     const lng = typeof location.lng === 'function' ? location.lng() : location.lng;
 
@@ -98,4 +98,5 @@ function updateHiddenInputs(location) {
 
     if (latInput) latInput.value = lat;
     if (lngInput) lngInput.value = lng;
+}
 }

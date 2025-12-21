@@ -31,9 +31,19 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/image_preview.js') }}"></script>
-
-    <script src="{{ asset('js/event_map_form.js') }}"></script>
+    <script src="{{ asset('js/image_preview.js') }}" defer></script>
+    <script src="{{ asset('js/event_map_form.js') }}" defer></script>
     
-    <script src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google.maps_api_key') }}&loading=async&libraries=places&callback=initFormMap" async defer></script>
+    @once
+        <script 
+            src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google.maps_api_key') }}&loading=async&libraries=places,marker&callback=initAllMaps" 
+            async defer>
+        </script>
+        <script>
+            window.initAllMaps = function() {
+                if (typeof window.initFormMap === "function") window.initFormMap();
+                if (typeof window.initEventMap === "function") window.initEventMap();
+            };
+        </script>
+    @endonce
 @endpush

@@ -86,8 +86,8 @@
                         <span class="text-primary">Resumo</span>
                     </h4>
                     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
-                        <img src="{{ $event->image_path ? asset('storage/' . $event->image_path) : 'https://placehold.co/600x200' }}"
-                            class="card-img-top" style="height: 150px; object-fit: cover;">
+                        <img src="{{ $event->getEventImage() }}" class="card-img-top"
+                            style="height: 150px; object-fit: cover;" alt="{{ $event->title }}">
                         <div class="card-body">
                             <h6 class="my-0 fw-bold">{{ $event->title }}</h6>
                             <small class="text-muted">{{ $event->start_date->format('d M Y, H:i') }}</small>

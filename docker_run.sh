@@ -13,7 +13,8 @@ cd /var/www
 mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache
 chown -R www-data:www-data storage bootstrap/cache
 
-php artisan storage:link || true
+rm -rf public/storage
+php artisan storage:link
 
 # Clear and cache Laravel configuration for faster boot
 php artisan config:clear

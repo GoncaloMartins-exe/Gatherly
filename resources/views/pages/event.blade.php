@@ -1137,12 +1137,9 @@
 @endsection
 
 @push('scripts')
-    {{-- 1. Passar Variáveis do PHP para o JavaScript Globalmente --}}
+    {{-- 1. Dados e Rotas Globais --}}
     <script>
-        // Definir rota globalmente
         window.commentReportRoute = "{{ route('comments.report', ':id') }}";
-
-        // Definir dados do mapa globalmente
         window.eventLocationData = {
             lat: {{ $event->latitude ?? 'null' }},
             lng: {{ $event->longitude ?? 'null' }},
@@ -1150,14 +1147,22 @@
         };
     </script>
 
-    {{-- 2. Carregar o teu Script de Lógica --}}
-    <script src="{{ asset('js/event_poll.js') }}"></script>
+    {{-- 2. Lógica de Sondagens e Comentários --}}
+    <script src="{{ asset('js/event_poll.js') }}" defer></script>
 
-    {{-- 3. Carregar API da Google --}}
+    {{-- 3. API Google Maps --}}
     @if($event->latitude && $event->longitude)
-        <script 
-            src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google.maps_api_key') }}&loading=async&libraries=marker&callback=initEventMap"
-            async defer>
-        </script>
+        @once
+            <script 
+                src="https://maps.googleapis.com/maps/api/js?key={{ config('services.google.maps_api_key') }}&loading=async&libraries=marker,places&callback=initAllMaps"
+                async defer>
+            </script>
+            <script>
+                window.initAllMaps = function() {
+                    if (typeof window.initEventMap === "function") window.initEventMap();
+                    if (typeof window.initFormMap === "function") window.initFormMap();
+                };
+            </script>
+        @endonce
     @endif
 @endpush

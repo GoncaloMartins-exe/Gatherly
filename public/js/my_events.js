@@ -67,7 +67,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // 1º Prioridade: Parâmetro URL
     if (paramTab) {
-        // Se vier só "tickets" convertemos para o ID correto "pills-tickets"
         tabToOpen = paramTab === 'tickets' ? 'pills-tickets' : paramTab;
     } 
     // 2º Prioridade: Detetar mensagem de sucesso de compra 
