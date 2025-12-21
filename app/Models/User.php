@@ -23,9 +23,10 @@ class User extends Authenticatable
         'profile_picture',
         'bio',
         'is_blocked',
+        'google_id',
     ];
 
-    protected $hidden = ['password'];
+    protected $hidden = ['password', 'google_id'];
 
     protected function casts(): array
     {
@@ -126,9 +127,9 @@ class User extends Authenticatable
             return asset($this->profile_picture);
         }
 
-        // 3. URLs Externos 
         if (str_starts_with($this->profile_picture, 'http')) {
-            return $this->profile_picture;
+            // Forçamos a substituição de http por https
+            return str_replace('http://', 'https://', $this->profile_picture);
         }
 
         // 4. Uploads normais

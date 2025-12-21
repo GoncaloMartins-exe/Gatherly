@@ -84,11 +84,12 @@ CREATE TABLE Users (
     id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
-    password VARCHAR(255) NOT NULL,
-    profile_picture VARCHAR(255),
+    password VARCHAR(255),
+    profile_picture TEXT,
     is_blocked BOOLEAN DEFAULT FALSE,
     bio VARCHAR(255),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    google_id VARCHAR(255) UNIQUE
 );
 
 CREATE TABLE password_reset_tokens (

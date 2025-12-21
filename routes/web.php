@@ -205,3 +205,7 @@ Route::get('/faq', [FAQController::class, 'index'])->name('faq');
 // Mensagens fixadas
 Route::post('/events/{id}/message', [EventMessageController::class, 'store'])->name('events.message.store')->middleware('auth');
 Route::delete('/events/message/{id}', [EventMessageController::class, 'destroy'])->name('events.message.destroy')->middleware('auth');
+
+// Login Google
+Route::get('auth/google', [App\Http\Controllers\Auth\GoogleController::class, 'redirect'])->name('google.login');
+Route::get('auth/google/call-back', [App\Http\Controllers\Auth\GoogleController::class, 'callbackGoogle']);

@@ -20,7 +20,7 @@ class LoginController extends Controller
     }
 
     public function authenticate(Request $request): RedirectResponse
-    {
+    {  
         // 1. Validar
         $credentials = $request->validate([
             'email' => ['required', 'email'],
