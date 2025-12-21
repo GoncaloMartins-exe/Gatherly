@@ -11,10 +11,13 @@ cd /var/www
 
 # Ensure Laravel runtime directories exist
 mkdir -p storage/framework/{cache,sessions,views} bootstrap/cache
-chown -R www-data:www-data storage bootstrap/cache
+mkdir -p storage/app/public
+mkdir -p storage/framework/{cache,sessions,views} 
 
 rm -rf public/storage
 php artisan storage:link
+
+chown -R www-data:www-data storage bootstrap/cache public/storage
 
 # Clear and cache Laravel configuration for faster boot
 php artisan config:clear
