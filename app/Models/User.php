@@ -115,24 +115,16 @@ class User extends Authenticatable
 
     // --- HELPER METHODS ---
 
-    public function getProfileImage(): string
-    {
-        // 1. Se não tiver imagem, retorna o placeholder com a inicial
+    public function getProfileImage(): string {
         if (!$this->profile_picture) {
             return 'https://placehold.co/150x150/666/fff?text=' . strtoupper(substr($this->name, 0, 1));
         }
-
-        // 2. Lógica para imagens de Seed 
         if (str_starts_with($this->profile_picture, 'seed/')) {
             return asset($this->profile_picture);
         }
-
         if (str_starts_with($this->profile_picture, 'http')) {
-            // Forçamos a substituição de http por https
-            return str_replace('http://', 'https://', $this->profile_picture);
+            return str_replace('http://', 'https://', $this->profile_picture); // Força HTTPS
         }
-
-        // 4. Uploads normais
         return asset('storage/' . $this->profile_picture);
     }
 
