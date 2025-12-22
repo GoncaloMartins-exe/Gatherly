@@ -15,6 +15,15 @@ docker run -d --name lbaw25101 -p 8000:80 gitlab.up.pt:5050/lbaw/lbaw2526/lbaw25
 
 The application will then be available at `http://localhost:8000`
 
+### Credentials
+The following test accounts are available in the application:
+
+| Type          | Username  | Password |
+| ------------- | --------- | -------- |
+| Administrator | alice@gatherly.app    | password |
+| Event Organizer | bob@gatherly.app  | password |
+| Regular User   | ricardo@example.com     | password |
+
 ### Authors 
 - Gonçalo Martins, up202306967@up.pt
 - Henrique Vilarinho, up202307037@up.pt
