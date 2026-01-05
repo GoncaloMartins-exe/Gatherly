@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get schema name from environment (e.g., .env or .env.testing)
+        // Get schema name from environment
         $schema = env('DB_SCHEMA');
 
         // Load the raw SQL file
@@ -34,7 +34,6 @@ class DatabaseSeeder extends Seeder
         $sql = file_get_contents($path);
 
         // If DB_SCHEMA is set, expose it to the SQL script
-        // (the script reads it via current_setting('app.schema', true))
         if ($schema !== null) {
             DB::statement("SELECT set_config('app.schema', ?, false)", [$schema]);
         }
@@ -50,14 +49,25 @@ class DatabaseSeeder extends Seeder
         // =================================================================
         $this->command->info('A iniciar o Populate Ultra-Realista...');
 
+        // Criar utilizadores via factory
         $newUsers = User::factory(60)->create();
+        
+        // --- FILTRO DE ADMINS ---
+        $adminIds = User::whereHas('roles', function($query) {
+            $query->where('name', 'admin');
+        })->pluck('id')->toArray();
+
         $allUsers = User::all();
         $categories = Category::all();
 
-        $newUsers->each(function ($creator) use ($allUsers, $categories) {
+        $regularUsersPool = $allUsers->reject(fn($user) => in_array($user->id, $adminIds));
+
+        $newUsers->each(function ($creator) use ($allUsers, $categories, $adminIds, $regularUsersPool) {
             
+            if (in_array($creator->id, $adminIds)) return;
+
             Event::factory(rand(0, 2))->create(['creator_id' => $creator->id])
-                ->each(function ($event) use ($allUsers, $categories) {
+                ->each(function ($event) use ($allUsers, $categories, $adminIds, $regularUsersPool) {
 
                     // A. Categorias & Ficheiros
                     if ($categories->count()) $event->categories()->attach($categories->random(rand(1, 3))->pluck('id'));
@@ -72,7 +82,8 @@ class DatabaseSeeder extends Seeder
                     // C. PARTICIPANTES
                     $wanted = rand(10, 40);
                     $limit = min($wanted, max(0, $event->capacity - 1));
-                    $userPool = $allUsers->where('id', '!=', $event->creator_id);
+                    
+                    $userPool = $regularUsersPool->where('id', '!=', $event->creator_id);
                     $countToTake = min($limit, $userPool->count());
 
                     if ($countToTake > 0) {
@@ -174,7 +185,7 @@ class DatabaseSeeder extends Seeder
                 try {
                     Report::factory()->create([
                         'event_id' => $allEvents->random()->id,
-                        'reporter_user_id' => $allUsers->random()->id
+                        'reporter_user_id' => $regularUsersPool->random()->id
                     ]);
                 } catch (\Exception $e) {}
             }
@@ -187,7 +198,7 @@ class DatabaseSeeder extends Seeder
                     Report::factory()
                         ->forComment($allComments->random()) 
                         ->create([
-                            'reporter_user_id' => $allUsers->random()->id
+                            'reporter_user_id' => $regularUsersPool->random()->id
                         ]);
                 } catch (\Exception $e) {}
             }
@@ -196,7 +207,3 @@ class DatabaseSeeder extends Seeder
         $this->command->info('✅ CONCLUÍDO!');
     }
 }
-
-
-
-

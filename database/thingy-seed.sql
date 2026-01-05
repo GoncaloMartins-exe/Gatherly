@@ -285,7 +285,7 @@ CREATE TABLE Report (
     id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     event_id INT NOT NULL REFERENCES Event(id) ON DELETE CASCADE, 
     comment_id INT REFERENCES Comment(id) ON DELETE CASCADE,
-    reporter_user_id INT NOT NULL REFERENCES Users(id) ON DELETE CASCADE,
+    reporter_user_id INT REFERENCES Users(id) ON DELETE CASCADE,
     reason report_reason_enum NOT NULL,
     details TEXT,
     status report_status_enum NOT NULL DEFAULT 'pending',
@@ -719,17 +719,17 @@ INSERT INTO Event (title, description, start_date, end_date, location, visibilit
 -- 2. Jazz
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Noite de Jazz e Vinho', 'Uma noite relaxante com artistas locais e prova de vinhos do Douro.', 
-(NOW() + INTERVAL '5 days' + INTERVAL '19 hours'), (NOW() + INTERVAL '5 days' + INTERVAL '23 hours'), 'Casa da Música, Porto', 'public', 'scheduled', 200, 10.00, 3, FALSE, 'seed/events/event_02.png', 41.1589, -8.6307);
+(NOW() + INTERVAL '5 days' + INTERVAL '19 hours'), (NOW() + INTERVAL '5 days' + INTERVAL '23 hours'), 'Casa da Música, Porto', 'public', 'scheduled', 200, 10.00, 2, FALSE, 'seed/events/event_02.png', 41.1589, -8.6307);
 
 -- 3. Caminhada
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Trilho das Cascatas do Gerês', 'Caminhada de 15km a visitar as cascatas do Tahiti. Trazer botas e água.', 
-(NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), (NOW() + INTERVAL '2 weeks' + INTERVAL '16 hours'), 'Gerês, Braga', 'public', 'scheduled', 20, 0.00, 4, FALSE, 'seed/events/event_03.png', 41.7230, -8.1560);
+(NOW() + INTERVAL '2 weeks' + INTERVAL '8 hours'), (NOW() + INTERVAL '2 weeks' + INTERVAL '16 hours'), 'Gerês, Braga', 'public', 'scheduled', 20, 0.00, 2, FALSE, 'seed/events/event_03.png', 41.7230, -8.1560);
 
 -- 4. Sunset
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Ribeira Sunset Jam', 'Música ao vivo e cocktails junto ao rio Douro. Apareçam!', 
-(NOW() - INTERVAL '1 hour'), (NOW() + INTERVAL '4 hours'), 'Ribeira, Porto', 'public', 'ongoing', 300, 0.00, 6, FALSE, 'seed/events/event_04.png', 41.1400, -8.6130);
+(NOW() - INTERVAL '1 hour'), (NOW() + INTERVAL '4 hours'), 'Ribeira, Porto', 'public', 'ongoing', 300, 0.00, 2, FALSE, 'seed/events/event_04.png', 41.1400, -8.6130);
 
 -- 5. Jantar Exclusivo
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
@@ -744,7 +744,7 @@ INSERT INTO Event (title, description, start_date, end_date, location, visibilit
 -- 7. Histórico (INSERIDO COMO SCHEDULED PRIMEIRO)
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Passagem de Ano 2025', 'Festa nos Aliados.', 
-'2025-01-01 00:00:00', '2025-01-01 06:00:00', 'Aliados, Porto', 'public', 'scheduled', 5000, 0.00, 2, FALSE, 'seed/events/event_07.png', 41.1470, -8.6110);
+'2027-01-01 00:00:00', '2027-01-01 06:00:00', 'Aliados, Porto', 'public', 'scheduled', 5000, 0.00, 2, FALSE, 'seed/events/event_07.png', 41.1470, -8.6110);
 
 -- 8. Gaming
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path) VALUES
@@ -754,12 +754,12 @@ INSERT INTO Event (title, description, start_date, end_date, location, visibilit
 -- 9. Yoga
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path, latitude, longitude) VALUES
 ('Yoga ao Amanhecer', 'Começa o dia com energia positiva.', 
-(NOW() + INTERVAL '1 day' + INTERVAL '8 hours'), (NOW() + INTERVAL '1 day' + INTERVAL '10 hours'), 'Parque da Cidade', 'public', 'scheduled', 30, 5.00, 8, FALSE, 'seed/events/event_09.png', 41.1680, -8.6790);
+(NOW() + INTERVAL '1 day' + INTERVAL '8 hours'), (NOW() + INTERVAL '1 day' + INTERVAL '10 hours'), 'Parque da Cidade', 'public', 'scheduled', 30, 0.00, 2, TRUE, 'seed/events/event_09.png', 41.1680, -8.6790);
 
 -- 10. Francesinha
 INSERT INTO Event (title, description, start_date, end_date, location, visibility, status, capacity, price, creator_id, requires_approval, image_path) VALUES
 ('Tour da Francesinha', 'Vamos provar os melhores molhos da cidade.', 
-(NOW() + INTERVAL '6 days'), (NOW() + INTERVAL '6 days' + INTERVAL '3 hours'), 'Santiago, Porto', 'public', 'scheduled', 10, 15.00, 7, TRUE, 'seed/events/event_10.png');
+(NOW() + INTERVAL '6 days'), (NOW() + INTERVAL '6 days' + INTERVAL '3 hours'), 'Santiago, Porto', 'public', 'scheduled', 10, 15.00, 2, TRUE, 'seed/events/event_10.png');
 
 -- Categorias
 INSERT INTO EventCategory (event_id, category_id) VALUES
@@ -781,12 +781,12 @@ INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
 INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
 (1, 5, 'confirmed', NOW()), (1, 6, 'confirmed', NOW()), (1, 9, 'confirmed', NOW()), 
 (1, 11, 'confirmed', NOW()), (1, 12, 'pending', NOW()), (1, 13, 'confirmed', NOW()),
-(1, 14, 'confirmed', NOW()), (1, 1, 'confirmed', NOW());
+(1, 14, 'confirmed', NOW());
 
 -- Evento 2 (Jazz)
 INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
 (2, 2, 'confirmed', NOW()), (2, 7, 'confirmed', NOW()), (2, 10, 'confirmed', NOW()), 
-(2, 8, 'pending', NOW()), (2, 1, 'confirmed', NOW());
+(2, 8, 'pending', NOW());
 
 -- Evento 3 (Hike)
 INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
@@ -796,23 +796,28 @@ INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
 -- Evento 4 (Sunset)
 INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
 (4, 3, 'confirmed', NOW()), (4, 5, 'confirmed', NOW()), (4, 7, 'confirmed', NOW()),
-(4, 8, 'confirmed', NOW()), (4, 9, 'confirmed', NOW());
+(4, 8, 'confirmed', NOW()), (4, 2, 'confirmed', NOW()),(4, 9, 'confirmed', NOW());
 
 -- Evento 5 (Jantar Privado)
 INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
-(5, 6, 'awaiting_payment', NOW()), (5, 9, 'confirmed', NOW()), (5, 1, 'confirmed', NOW());
+(5, 6, 'awaiting_payment', NOW()), (5, 9, 'confirmed', NOW());
 
 -- Evento 6 (Cancelado - Adicionamos participantes ANTES de cancelar)
 INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
-(6, 1, 'confirmed', NOW()), (6, 2, 'confirmed', NOW());
+(6, 3, 'confirmed', NOW()), (6, 2, 'confirmed', NOW());
 
 -- Evento 7 (Passado - Adicionamos participantes ANTES de finalizar)
 INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
 (7, 4, 'confirmed', NOW()), (7, 6, 'confirmed', NOW());
 
+-- Evento 9 (Yoga)
+INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
+(9, 3, 'confirmed', NOW()), (9, 5, 'confirmed', NOW()), (9, 7, 'confirmed', NOW()),
+(9, 2, 'confirmed', NOW()),(9, 9, 'confirmed', NOW());
+
 -- Evento 10 (Francesinha)
 INSERT INTO UserEvent (event_id, user_id, status, joined_at) VALUES
-(10, 2, 'pending', NOW()), (10, 5, 'rejected', NOW());
+(10, 2, 'confirmed', NOW()), (10, 5, 'rejected', NOW());
 
 -- ================================================================================================
 -- 5.1 ATUALIZAÇÃO DE ESTADOS DOS EVENTOS (TIMETRAVEL)
@@ -840,7 +845,7 @@ INSERT INTO Transaction (ticket_id, payment_method, status) VALUES
 -- Poll 1 (Tech)
 INSERT INTO Poll (content, event_id, is_open) VALUES ('Que tópico te interessa mais?', 1, TRUE);
 INSERT INTO PollOption (poll_id, option_text) VALUES (1, 'Laravel 11 & PHP'), (1, 'AI & Machine Learning'), (1, 'Cloud & DevOps');
-INSERT INTO Vote (user_id, option_id) VALUES (5, 1), (6, 2), (9, 2), (11, 1), (2, 3), (1, 2), (13, 3);
+INSERT INTO Vote (user_id, option_id) VALUES (5, 1), (6, 2), (9, 2), (11, 1), (2, 3), (13, 3);
 
 -- Poll 2 (Tech)
 INSERT INTO Poll (content, event_id, is_open) VALUES ('Local para o After-Party?', 1, TRUE);
@@ -883,7 +888,11 @@ INSERT INTO Comment (content, user_id, event_id, created_at) VALUES
 ('Exato! Tragam portáteis carregados. Vai haver tomadas mas nunca se sabe.', 2, 1, NOW() - INTERVAL '20 hours'),
 ('Alguém vai de comboio desde Lisboa? Podíamos combinar.', 9, 1, NOW() - INTERVAL '5 hours'),
 ('A previsão diz chuva... mantemos?', 13, 3, NOW() - INTERVAL '1 day'),
-('Não somos feitos de açúcar! Levem impermeável.', 4, 3, NOW() - INTERVAL '12 hours');
+('Não somos feitos de açúcar! Levem impermeável.', 4, 3, NOW() - INTERVAL '12 hours'),
+
+('Sim, o Bob disse que era "hands-on", por isso leva.', 3, 4, NOW() - INTERVAL '1 day'),
+('Não somos feitos de açúcar! Levem impermeável.', 5, 4, NOW() - INTERVAL '12 hours'),
+('Alguém vai de comboio desde Lisboa? Podíamos combinar.', 7, 4, NOW() - INTERVAL '5 hours');
 
 INSERT INTO comment_votes (user_id, comment_id, is_upvote) VALUES
 (6, 1, TRUE), (2, 1, TRUE), (9, 1, TRUE), (11, 1, TRUE),
@@ -922,7 +931,6 @@ INSERT INTO UpdateNotification (notification_id, type, message, event_id) SELECT
 -- 11. REPORTS
 -- ================================================================================================
 INSERT INTO Report (event_id, comment_id, reporter_user_id, reason, details, status) VALUES
-(6, NULL, 1, 'spam', 'Este festival parece falso, cancelaram sem aviso prévio.', 'pending'),
 (6, NULL, 3, 'fraud', 'Paguei bilhete e cancelaram. Quero reembolso e não respondem.', 'pending'),
 (6, NULL, 7, 'misleading', 'Prometiam artistas internacionais que negaram vir.', 'pending'),
 (6, NULL, 9, 'other', 'Não consigo contactar o organizador.', 'pending'),
